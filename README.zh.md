@@ -56,6 +56,8 @@
 
 图片裁剪与取景使用 MIT 许可的 [react-easy-crop](https://github.com/ValentineH/react-easy-crop)，不是手写的拖拽框。上限：40 枚自定义图标、名称 24 个字符、静态图片 12 MB；整个自定义图标文档不超过 3 MiB。
 
+两枚真实导出 —— 一枚 128×128 静态 PNG、一枚带 atlas 的 24 帧动态 WebP —— 连同原样的 `customIcons` 片段和导入步骤放在 [`examples/custom-icons/`](examples/custom-icons/)。它们来自真实配置档，不是为文档重画的示意图。
+
 ![新建自定义图标：类型 tab、名称、方形裁剪与缩放](docs/preview-custom-icon-demo.png)
 
 提供方覆盖存在 `providerIcons`，模型覆盖存在 `modelIcons`，自定义图标存在 `customIcons`，三者互不冲突；提供方覆盖优先于官方渠道表，未知渠道仍回退为确定性的字母色块。

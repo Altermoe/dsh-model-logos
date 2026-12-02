@@ -297,6 +297,11 @@ Dependency direction (no cycles): `types` ← `runtime` ← everything;
 - Browser modules must not assume Node globals. `document`/`window` guards in the
   existing code stay.
 - 120-column lines, single quotes, semicolons — oxfmt enforces it.
+- `examples/` carries data-only samples, never bundle input. `examples/custom-icons/`
+  holds two real `customIcons` exports (one static, one motion) and the exact
+  importable YAML; `files` includes it so npm consumers get the examples too. Keep
+  each YAML data URL byte-identical to the decoded PNG/WebP file in the same
+  directory.
 
 ## 6. Verification log
 

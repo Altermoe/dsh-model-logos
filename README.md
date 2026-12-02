@@ -131,6 +131,11 @@ Cropping and framing use the MIT-licensed
 hand-rolled drag box. Limits: 40 custom icons, 24-character names and 12 MB source
 images; the whole custom-icon document is capped at 3 MiB.
 
+Two real exports — one static 128×128 PNG and one 24-frame animated WebP with its
+atlas — live in [`examples/custom-icons/`](examples/custom-icons/), together with
+the exact `customIcons` block and step-by-step import notes. They are copied from a
+profile, not redrawn for the docs.
+
 ![Create a custom icon: type tabs, name, square crop and zoom](docs/preview-custom-icon-demo.png)
 
 Provider overrides live in `providerIcons`, model overrides in `modelIcons`, and

@@ -168,6 +168,13 @@ a brand owner asks for removal, replace or remove the mark and regenerate the
 artwork module with `pnpm exec tsx scripts/import-logos.ts` (or, for a derived
 mark, `pnpm exec tsx scripts/derive-marks.ts`).
 
+## Example custom icons
+
+The two icons under `examples/custom-icons/` are personal demonstration artwork
+shipped as functional examples of the plugin's custom-icon feature. They are not
+brand marks and are not covered by the upstream artwork licenses above; they are
+included only as functional examples and carry no third-party license claim.
+
 ## react-easy-crop 6.2.5 — MIT
 
 - Package: `react-easy-crop` 6.2.5
