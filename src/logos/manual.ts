@@ -3,7 +3,7 @@
  *
  * Everything else lives in `src/logos/official.generated.ts`, which is produced
  * from the committed upstream files in `reference/official/`. This module adds
- * nine keys: three rebuilt from pinned sources by `scripts/derive-marks.ts` into
+ * ten keys: four rebuilt from pinned sources by `scripts/derive-marks.ts` into
  * `src/logos/derived.generated.ts` (re-exported below), and six drawn here.
  * Their provenance is recorded in THIRD_PARTY_LICENSES.md, and
  * `reference/official/manifest.json` lists the local ones as manual marks.
@@ -14,6 +14,7 @@
  *     groups, exactly as `nova` shares `AWS_SVG` with `aws`.
  *   - `gemini`: the official Lobe aurora, flattened into id-free colour bands
  *     because an inlined tile may not carry gradient definitions.
+ *   - `strata`: three bars from the Strata project’s own host UI icon.
  *   - `aws`: the Lobe AWS asset is the full wordmark and is illegible at 14px, so
  *     the official smile-arrow symbol is kept. `nova` reuses it because there is
  *     no distinct official Nova model mark.
@@ -30,7 +31,7 @@
  * external references.
  */
 import type { LogoSet } from '../types';
-import { GEMINI, GLM, ZHIPU } from './derived.generated';
+import { GEMINI, GLM, STRATA, ZHIPU } from './derived.generated';
 
 /** Official AWS smile-arrow symbol on the dark navy tile. */
 const AWS_SVG =
@@ -62,6 +63,7 @@ export const LOGOS: LogoSet = {
   glm: GLM,
   nova: { title: 'Nova', group: 'model', svg: AWS_SVG },
   radius: { title: 'Radius', group: 'vendor', svg: RADIUS_SVG },
+  strata: STRATA,
   volcengine: { title: 'Volcengine', group: 'vendor', svg: VOLCENGINE_SVG },
   xiaomi: { title: 'Xiaomi', group: 'vendor', svg: XIAOMI_SVG },
   zhipu: ZHIPU,

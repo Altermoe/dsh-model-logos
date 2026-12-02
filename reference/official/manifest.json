@@ -10,6 +10,24 @@
     "radius": 6
   },
   "marks": {
+    "ai2": {
+      "title": "Allen Institute for AI",
+      "group": "vendor",
+      "slug": "ai2",
+      "file": "ai2.svg",
+      "sha256": "1f9b7f91cb1f89401b07f5aa0adb20217bf6b1b8e47db6120654fda7ae20b319",
+      "mode": "mono",
+      "tile": "#F0529C",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "olmo",
+          "title": "OLMo",
+          "group": "model"
+        }
+      ]
+    },
     "alibaba": {
       "title": "Alibaba",
       "group": "vendor",
@@ -58,6 +76,36 @@
       "scale": 0.8,
       "aliases": []
     },
+    "arcee": {
+      "title": "Arcee AI",
+      "group": "vendor",
+      "slug": "arcee",
+      "file": "arcee.svg",
+      "sha256": "3f93dc04611941da19291fb663f935a85f6b1ac44af6449c7b99293df180cc03",
+      "mode": "mono",
+      "tile": "#008C8C",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "trinity",
+          "title": "Trinity",
+          "group": "model"
+        }
+      ]
+    },
+    "aya": {
+      "title": "Aya",
+      "group": "model",
+      "slug": "aya",
+      "file": "aya.svg",
+      "sha256": "23ead55cf937fa3fdbe8a2c002a11283af2a7b29f36330db02cc71368e918d45",
+      "mode": "mono",
+      "tile": "#416FDC",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
     "azure": {
       "title": "Microsoft Azure",
       "group": "vendor",
@@ -69,6 +117,24 @@
       "glyph": "#FFFFFF",
       "scale": 0.8,
       "aliases": []
+    },
+    "baai": {
+      "title": "BAAI",
+      "group": "vendor",
+      "slug": "baai",
+      "file": "baai.svg",
+      "sha256": "9750791f6dd17af093c6682e03761667cab7e0f08566c79b3f54759b5f46d909",
+      "mode": "mono",
+      "tile": "#121212",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "bge",
+          "title": "BGE",
+          "group": "model"
+        }
+      ]
     },
     "baidu": {
       "title": "Baidu",
@@ -112,6 +178,18 @@
       "scale": 0.8,
       "aliases": []
     },
+    "bfl": {
+      "title": "Black Forest Labs",
+      "group": "vendor",
+      "slug": "bfl",
+      "file": "bfl.svg",
+      "sha256": "c08f545c77c40f2447fb91d75f78db81dc2aeebb7291bb51ad2a982276219dc7",
+      "mode": "mono",
+      "tile": "#FFFFFF",
+      "glyph": "#111111",
+      "scale": 0.8,
+      "aliases": []
+    },
     "bytedance": {
       "title": "ByteDance",
       "group": "vendor",
@@ -132,6 +210,18 @@
       "sha256": "05af9593eca3fefdb30c5ad042040f008beea2b27e0a6b7315c319492f7a44ff",
       "mode": "mono",
       "tile": "#F15A29",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "chutes": {
+      "title": "Chutes",
+      "group": "vendor",
+      "slug": "chutes",
+      "file": "chutes.svg",
+      "sha256": "0fe386fe669b0902b97122d370f7031ac52d714f1ec841b3158242a2c341e0ca",
+      "mode": "mono",
+      "tile": "#141414",
       "glyph": "#FFFFFF",
       "scale": 0.8,
       "aliases": []
@@ -184,6 +274,54 @@
       "scale": 0.8,
       "aliases": []
     },
+    "deepcogito": {
+      "title": "Deep Cogito",
+      "group": "vendor",
+      "slug": "deepcogito",
+      "file": "deepcogito.svg",
+      "sha256": "3034229f495a45db3a0556c1e88c133dbae114419019ca1329e16b277d4bbde2",
+      "mode": "mono",
+      "tile": "#4E81EE",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "cogito",
+          "title": "Cogito",
+          "group": "model"
+        }
+      ]
+    },
+    "deepinfra": {
+      "title": "DeepInfra",
+      "group": "vendor",
+      "slug": "deepinfra-color",
+      "file": "deepinfra-color.svg",
+      "sha256": "bfc78853fe658f6446651d03218f3e809215fd7cb3bce841a6526de383286544",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "dotsstudio": {
+      "title": "Dots Studio",
+      "group": "vendor",
+      "slug": "dotsstudio",
+      "file": "dotsstudio.svg",
+      "sha256": "ed4e9c618a27ac16f2e1e8c16e6d217f3f7c01665afb068fe2f12164298b2310",
+      "mode": "mono",
+      "tile": "#A3E6D9",
+      "glyph": "#101010",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "dotsocr",
+          "title": "dots.ocr",
+          "group": "model"
+        }
+      ]
+    },
     "doubao": {
       "title": "Doubao",
       "group": "model",
@@ -193,6 +331,36 @@
       "mode": "mono",
       "tile": "#2A64FF",
       "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "essentialai": {
+      "title": "Essential AI",
+      "group": "vendor",
+      "slug": "essentialai",
+      "file": "essentialai.svg",
+      "sha256": "e0778f1357d696e8dea976d9b8d15b845201065c67933e6d949047e4b5af440c",
+      "mode": "mono",
+      "tile": "#31018C",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "rnj",
+          "title": "Rnj",
+          "group": "model"
+        }
+      ]
+    },
+    "featherless": {
+      "title": "Featherless.ai",
+      "group": "vendor",
+      "slug": "featherless-color",
+      "file": "featherless-color.svg",
+      "sha256": "45efbd887b9cfbef1bcef24c202df762ea2fa71a8fa5d96903cdad72a23a0965",
+      "mode": "color",
+      "tile": "#251D2A",
+      "glyph": "official",
       "scale": 0.8,
       "aliases": []
     },
@@ -206,6 +374,60 @@
       "tile": "#6720FF",
       "glyph": "#FFFFFF",
       "scale": 0.8,
+      "aliases": []
+    },
+    "fishaudio": {
+      "title": "Fish Audio",
+      "group": "vendor",
+      "slug": "fishaudio",
+      "file": "fishaudio.svg",
+      "sha256": "d391cb9bce59f44f99a56347f092922061d4df5ebfc53cec5bd20fc7859521f0",
+      "mode": "mono",
+      "tile": "#FFFFFF",
+      "glyph": "#111111",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "fishspeech",
+          "title": "Fish Speech",
+          "group": "model"
+        }
+      ]
+    },
+    "flux": {
+      "title": "FLUX",
+      "group": "model",
+      "slug": "flux",
+      "file": "flux.svg",
+      "sha256": "c7d557466f39a895b1cd0d233a64c092ef61ba052160af7db20af37464a9138a",
+      "mode": "mono",
+      "tile": "#FFFFFF",
+      "glyph": "#151515",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "friendli": {
+      "title": "FriendliAI",
+      "group": "vendor",
+      "slug": "friendli",
+      "file": "friendli.svg",
+      "sha256": "0ea6e5b955988d330951c463ea99babb3292e9859008cf8b66c85bf853d4a4aa",
+      "mode": "mono",
+      "tile": "#151423",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "gemma": {
+      "title": "Gemma",
+      "group": "model",
+      "slug": "gemma",
+      "file": "gemma.svg",
+      "sha256": "8f9b74f6bbbf17203da8d81c3a4bb8750dbf13afe3ab4c1d482e84be62cd03a6",
+      "mode": "mono",
+      "tile": "#174EA6",
+      "glyph": "#FFFFFF",
+      "scale": 0.94,
       "aliases": []
     },
     "github": {
@@ -292,6 +514,66 @@
       "scale": 0.8,
       "aliases": []
     },
+    "hyperbolic": {
+      "title": "Hyperbolic",
+      "group": "vendor",
+      "slug": "hyperbolic-color",
+      "file": "hyperbolic-color.svg",
+      "sha256": "459ebd5a986f2ba3dded01c29b97fb708893064ba64f5aa2131fd9690b32f503",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "ibm": {
+      "title": "IBM",
+      "group": "vendor",
+      "slug": "ibm",
+      "file": "ibm.svg",
+      "sha256": "62c37af8c3f191572921197a29c90687079e62d3033f503faae59cdc96af0fb2",
+      "mode": "mono",
+      "tile": "#0F62FE",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "granite",
+          "title": "Granite",
+          "group": "model"
+        }
+      ]
+    },
+    "internlm": {
+      "title": "InternLM",
+      "group": "model",
+      "slug": "internlm",
+      "file": "internlm.svg",
+      "sha256": "2507dd5e17f3ba47e0ed2c89181a677389a24620157aa4e56e9970dd5ecec2f9",
+      "mode": "mono",
+      "tile": "#1B3882",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "jina": {
+      "title": "Jina AI",
+      "group": "vendor",
+      "slug": "jina",
+      "file": "jina.svg",
+      "sha256": "dbb78d6217774ddde8c57a6f5c94a3294c59e99c4a1e6ec786e409648b9bdb84",
+      "mode": "mono",
+      "tile": "#111111",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "jinaembeddings",
+          "title": "Jina Embeddings",
+          "group": "model"
+        }
+      ]
+    },
     "kimi": {
       "title": "Kimi",
       "group": "model",
@@ -304,6 +586,54 @@
       "scale": 0.8,
       "aliases": []
     },
+    "lg": {
+      "title": "LG AI Research",
+      "group": "vendor",
+      "slug": "lg",
+      "file": "lg.svg",
+      "sha256": "170748b661b83c24cec2ccaf0bffacd37f16f1ee840c832518e5fc369308e379",
+      "mode": "mono",
+      "tile": "#C00C3F",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "exaone",
+          "title": "EXAONE",
+          "group": "model"
+        }
+      ]
+    },
+    "liquid": {
+      "title": "Liquid AI",
+      "group": "vendor",
+      "slug": "liquid",
+      "file": "liquid.svg",
+      "sha256": "4727b1cbd33bd256aca5be79a7d91a4f2753b2feb0dcfbb7b9fb3f23928c2467",
+      "mode": "mono",
+      "tile": "#FFFFFF",
+      "glyph": "#111111",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "lfm",
+          "title": "LFM",
+          "group": "model"
+        }
+      ]
+    },
+    "llava": {
+      "title": "LLaVA",
+      "group": "model",
+      "slug": "llava",
+      "file": "llava.svg",
+      "sha256": "63d4df7fd6c6094e8d55d21dccefc1f579c93dc21698c289125397a5a4849016",
+      "mode": "mono",
+      "tile": "#FFFFFF",
+      "glyph": "#222222",
+      "scale": 0.8,
+      "aliases": []
+    },
     "lmstudio": {
       "title": "LM Studio",
       "group": "vendor",
@@ -313,6 +643,18 @@
       "mode": "mono",
       "tile": "#5B3FD6",
       "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "longcat": {
+      "title": "LongCat",
+      "group": "model",
+      "slug": "longcat-color",
+      "file": "longcat-color.svg",
+      "sha256": "227f808520d700bc4dc762d8978a737ab149fb53cecb581d71548bacfd26722a",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
       "scale": 0.8,
       "aliases": []
     },
@@ -385,6 +727,48 @@
       "mode": "mono",
       "tile": "#12161F",
       "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "nebius": {
+      "title": "Nebius",
+      "group": "vendor",
+      "slug": "nebius",
+      "file": "nebius.svg",
+      "sha256": "4213ea25ec4c782688a7dafdad4bb828096151639077001c4df9c10a315f1af1",
+      "mode": "mono",
+      "tile": "#131A24",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "nousresearch": {
+      "title": "Nous Research",
+      "group": "vendor",
+      "slug": "nousresearch",
+      "file": "nousresearch.svg",
+      "sha256": "4dc3c7cdf13d2f0bdf16b872d76293f048010a00f580df68a85e1f9c4e500e5d",
+      "mode": "mono",
+      "tile": "#FFFFFF",
+      "glyph": "#111111",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "hermes",
+          "title": "Hermes",
+          "group": "model"
+        }
+      ]
+    },
+    "novita": {
+      "title": "Novita AI",
+      "group": "vendor",
+      "slug": "novita-color",
+      "file": "novita-color.svg",
+      "sha256": "e41321ff6a421b958c7f402f11ffcf44dbcef9c703c952736bcc92c0fd6624c4",
+      "mode": "color",
+      "tile": "#101413",
+      "glyph": "official",
       "scale": 0.8,
       "aliases": []
     },
@@ -484,6 +868,78 @@
       "scale": 0.8,
       "aliases": []
     },
+    "replicate": {
+      "title": "Replicate",
+      "group": "vendor",
+      "slug": "replicate",
+      "file": "replicate.svg",
+      "sha256": "ff02158db5bc4a693d7f690c36cd7d547b8ca3313accba0783b2d3af28dae1e6",
+      "mode": "mono",
+      "tile": "#111111",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "rwkv": {
+      "title": "RWKV",
+      "group": "model",
+      "slug": "rwkv",
+      "file": "rwkv.svg",
+      "sha256": "05b628092ddabd57e3dde0530d7ae151267a815a332ad0fe8f0a7d4fcc00a934",
+      "mode": "mono",
+      "tile": "#3431C3",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "sambanova": {
+      "title": "SambaNova",
+      "group": "vendor",
+      "slug": "sambanova-color",
+      "file": "sambanova-color.svg",
+      "sha256": "411ab881318738b7689e5fc6c4e0879a22913aabb9bc2125e3fc03f24e3214d5",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "sensenova": {
+      "title": "SenseNova",
+      "group": "model",
+      "slug": "sensenova-color",
+      "file": "sensenova-color.svg",
+      "sha256": "bd2e0f8e310ff6a5edcc56a85560221923262767ba76b660a193f45c40c123fa",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "siliconcloud": {
+      "title": "SiliconFlow (SiliconCloud)",
+      "group": "vendor",
+      "slug": "siliconcloud-color",
+      "file": "siliconcloud-color.svg",
+      "sha256": "a02d8d7ccb81739fbc720e2e5daaf149013dd5088605dc2dce1b71df0784d424",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "skywork": {
+      "title": "Skywork",
+      "group": "model",
+      "slug": "skywork-color",
+      "file": "skywork-color.svg",
+      "sha256": "fd389cf920bc9e81866d468f008e6571a02ca8c0dbf3db799041dc7905913ac8",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
+      "scale": 0.8,
+      "aliases": []
+    },
     "stepfun": {
       "title": "StepFun",
       "group": "model",
@@ -507,6 +963,24 @@
       "glyph": "#FFFFFF",
       "scale": 0.8,
       "aliases": []
+    },
+    "tii": {
+      "title": "Technology Innovation Institute",
+      "group": "vendor",
+      "slug": "tii",
+      "file": "tii.svg",
+      "sha256": "93030a4904ca3aa3535c08d115d579e9ada7f1bc02e3d57b6660558b87f975a3",
+      "mode": "mono",
+      "tile": "#6400FF",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "falcon",
+          "title": "Falcon",
+          "group": "model"
+        }
+      ]
     },
     "together": {
       "title": "Together AI",
@@ -532,6 +1006,24 @@
       "scale": 0.8,
       "aliases": []
     },
+    "upstage": {
+      "title": "Upstage",
+      "group": "vendor",
+      "slug": "upstage",
+      "file": "upstage.svg",
+      "sha256": "2b740c9457fdbe4b0e7e3ff2e10f99882314a813e1e81f8d291b7b61d56a2416",
+      "mode": "mono",
+      "tile": "#805DFA",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": [
+        {
+          "key": "solar",
+          "title": "Solar",
+          "group": "model"
+        }
+      ]
+    },
     "vercel": {
       "title": "Vercel",
       "group": "vendor",
@@ -541,6 +1033,18 @@
       "mode": "mono",
       "tile": "#000000",
       "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "vllm": {
+      "title": "vLLM",
+      "group": "vendor",
+      "slug": "vllm-color",
+      "file": "vllm-color.svg",
+      "sha256": "3f837bad8d7f85d19e860a089639289ddd7492e67dc1ac7bd0f129f8f19b8ae6",
+      "mode": "color",
+      "tile": "#FFFFFF",
+      "glyph": "official",
       "scale": 0.8,
       "aliases": []
     },
@@ -564,6 +1068,18 @@
       "sha256": "b04ad7dad52af2212c4567daf0ee6856f2c4625c92c680a27f9880295d558b71",
       "mode": "mono",
       "tile": "#FF6900",
+      "glyph": "#FFFFFF",
+      "scale": 0.8,
+      "aliases": []
+    },
+    "xinference": {
+      "title": "Xinference",
+      "group": "vendor",
+      "slug": "xinference",
+      "file": "xinference.svg",
+      "sha256": "cfe962cb02a55aaee029c9ea74ce97f440ca1ba42fc0aa39afb976b35e44374b",
+      "mode": "mono",
+      "tile": "#5C48D3",
       "glyph": "#FFFFFF",
       "scale": 0.8,
       "aliases": []
@@ -617,6 +1133,12 @@
       "title": "Radius",
       "group": "vendor",
       "reason": "no official mark found; hand-drawn letterform fallback"
+    },
+    {
+      "key": "strata",
+      "title": "Strata",
+      "group": "vendor",
+      "reason": "the upstream Strata project supplies its own three-bar mark in reference/derived/strata-mark-light.svg"
     },
     {
       "key": "volcengine",

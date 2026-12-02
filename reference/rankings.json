@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "collectedAt": "2026-11-11T06:18:03.794Z",
+  "collectedAt": "2026-12-02T07:18:02.131Z",
   "window": {
     "start": "2026-05-01",
     "end": "2026-10-31"
@@ -41,62 +41,11 @@
   ],
   "keys": [
     {
-      "key": "google",
-      "title": "Google",
-      "group": "vendor",
-      "rank": 1,
-      "score": 0.870534,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [],
-      "sources": {
-        "github": {
-          "value": 81532,
-          "handle": "google",
-          "url": "https://api.github.com/orgs/google"
-        },
-        "npm": {
-          "value": 30787253,
-          "handle": "@google/genai",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40google%2Fgenai"
-        },
-        "wikipedia": {
-          "value": 4450652,
-          "handle": "en:Google | zh:谷歌",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Google/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "Google",
-              "views": 4447236
-            },
-            "zh": {
-              "title": "谷歌",
-              "views": 3416
-            }
-          }
-        },
-        "huggingface": {
-          "value": 82263748,
-          "likes": 77019,
-          "downloads": 82186729,
-          "handle": "google",
-          "url": "https://huggingface.co/api/models?author=google&limit=1000"
-        },
-        "bilibili": {
-          "value": 6206381,
-          "numResults": 1000,
-          "sumTop20Plays": 6206381,
-          "handle": "谷歌",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%B0%B7%E6%AD%8C"
-        }
-      }
-    },
-    {
       "key": "anthropic",
       "title": "Anthropic",
       "group": "vendor",
-      "rank": 2,
-      "score": 0.868142,
+      "rank": 1,
+      "score": 0.908958,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -104,34 +53,34 @@
       ],
       "sources": {
         "github": {
-          "value": 95395,
+          "value": 102887,
           "handle": "anthropics",
           "url": "https://api.github.com/orgs/anthropics"
         },
         "npm": {
-          "value": 65073320,
+          "value": 69790388,
           "handle": "@anthropic-ai/sdk",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40anthropic-ai%2Fsdk"
         },
         "wikipedia": {
-          "value": 1793298,
+          "value": 1759280,
           "handle": "en:Anthropic | zh:Anthropic",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Anthropic/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Anthropic",
-              "views": 1685783
+              "views": 1654777
             },
             "zh": {
               "title": "Anthropic",
-              "views": 107515
+              "views": 104503
             }
           }
         },
         "bilibili": {
-          "value": 740419,
+          "value": 2556103,
           "numResults": 1000,
-          "sumTop20Plays": 740419,
+          "sumTop20Plays": 2556103,
           "handle": "Anthropic",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Anthropic"
         }
@@ -141,50 +90,101 @@
       "key": "openai",
       "title": "OpenAI",
       "group": "vendor",
-      "rank": 3,
-      "score": 0.831393,
+      "rank": 2,
+      "score": 0.87029,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 141942,
+          "value": 145991,
           "handle": "openai",
           "url": "https://api.github.com/orgs/openai"
         },
         "npm": {
-          "value": 55854658,
+          "value": 58495386,
           "handle": "openai",
           "url": "https://api.npmjs.org/downloads/point/last-week/openai"
         },
         "wikipedia": {
-          "value": 1454978,
+          "value": 1415226,
           "handle": "en:OpenAI | zh:OpenAI",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/OpenAI/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "OpenAI",
-              "views": 1383210
+              "views": 1347546
             },
             "zh": {
               "title": "OpenAI",
-              "views": 71768
+              "views": 67680
             }
           }
         },
         "huggingface": {
-          "value": 54809029,
-          "likes": 32618,
-          "downloads": 54776411,
+          "value": 53546834,
+          "likes": 33198,
+          "downloads": 53513636,
           "handle": "openai",
           "url": "https://huggingface.co/api/models?author=openai&limit=1000"
         },
         "bilibili": {
-          "value": 140156,
+          "value": 279678,
           "numResults": 1000,
-          "sumTop20Plays": 140156,
+          "sumTop20Plays": 279678,
           "handle": "OpenAI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=OpenAI"
+        }
+      }
+    },
+    {
+      "key": "google",
+      "title": "Google",
+      "group": "vendor",
+      "rank": 3,
+      "score": 0.866236,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 83197,
+          "handle": "google",
+          "url": "https://api.github.com/orgs/google"
+        },
+        "npm": {
+          "value": 33809436,
+          "handle": "@google/genai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40google%2Fgenai"
+        },
+        "wikipedia": {
+          "value": 4515566,
+          "handle": "en:Google | zh:谷歌",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Google/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Google",
+              "views": 4512282
+            },
+            "zh": {
+              "title": "谷歌",
+              "views": 3284
+            }
+          }
+        },
+        "huggingface": {
+          "value": 58054517,
+          "likes": 81940,
+          "downloads": 57972577,
+          "handle": "google",
+          "url": "https://huggingface.co/api/models?author=google&limit=1000"
+        },
+        "bilibili": {
+          "value": 579360,
+          "numResults": 1000,
+          "sumTop20Plays": 579360,
+          "handle": "谷歌",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%B0%B7%E6%AD%8C"
         }
       }
     },
@@ -193,7 +193,7 @@
       "title": "NVIDIA",
       "group": "vendor",
       "rank": 4,
-      "score": 0.816049,
+      "score": 0.859182,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -201,84 +201,38 @@
       ],
       "sources": {
         "github": {
-          "value": 32404,
+          "value": 33952,
           "handle": "nvidia",
           "url": "https://api.github.com/orgs/nvidia"
         },
         "wikipedia": {
-          "value": 1261677,
+          "value": 1145273,
           "handle": "en:Nvidia | zh:英伟达",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Nvidia/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Nvidia",
-              "views": 1134741
+              "views": 1022085
             },
             "zh": {
               "title": "英伟达",
-              "views": 126936
+              "views": 123188
             }
           }
         },
         "huggingface": {
-          "value": 34645936,
-          "likes": 69080,
-          "downloads": 34576856,
+          "value": 31384278,
+          "likes": 73863,
+          "downloads": 31310415,
           "handle": "nvidia",
           "url": "https://huggingface.co/api/models?author=nvidia&limit=1000"
         },
         "bilibili": {
-          "value": 1108978,
+          "value": 855102,
           "numResults": 1000,
-          "sumTop20Plays": 1108978,
+          "sumTop20Plays": 855102,
           "handle": "英伟达",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%8B%B1%E4%BC%9F%E8%BE%BE"
-        }
-      }
-    },
-    {
-      "key": "github",
-      "title": "GitHub",
-      "group": "vendor",
-      "rank": 5,
-      "score": 0.812995,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [
-        "huggingface"
-      ],
-      "sources": {
-        "github": {
-          "value": 94001,
-          "handle": "github",
-          "url": "https://api.github.com/orgs/github"
-        },
-        "npm": {
-          "value": 26098522,
-          "handle": "@octokit/rest",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40octokit%2Frest"
-        },
-        "wikipedia": {
-          "value": 782300,
-          "handle": "en:GitHub | zh:GitHub",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/GitHub/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "GitHub",
-              "views": 739360
-            },
-            "zh": {
-              "title": "GitHub",
-              "views": 42940
-            }
-          }
-        },
-        "bilibili": {
-          "value": 9132092,
-          "numResults": 1000,
-          "sumTop20Plays": 9132092,
-          "handle": "GitHub",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=GitHub"
         }
       }
     },
@@ -286,8 +240,8 @@
       "key": "meta",
       "title": "Meta",
       "group": "vendor",
-      "rank": 6,
-      "score": 0.773984,
+      "rank": 5,
+      "score": 0.85829,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -295,38 +249,84 @@
       ],
       "sources": {
         "github": {
-          "value": 37230,
+          "value": 37759,
           "handle": "meta",
           "url": "https://api.github.com/orgs/meta"
         },
         "wikipedia": {
-          "value": 797508,
+          "value": 763264,
           "handle": "en:Meta_Platforms | zh:Meta_Platforms",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Meta_Platforms/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Meta_Platforms",
-              "views": 746713
+              "views": 714351
             },
             "zh": {
               "title": "Meta_Platforms",
-              "views": 50795
+              "views": 48913
             }
           }
         },
         "huggingface": {
-          "value": 13357972,
-          "likes": 69280,
-          "downloads": 13288692,
+          "value": 10107116,
+          "likes": 72094,
+          "downloads": 10035022,
           "handle": "meta-llama",
           "url": "https://huggingface.co/api/models?author=meta-llama&limit=1000"
         },
         "bilibili": {
-          "value": 638406,
+          "value": 3151325,
           "numResults": 1000,
-          "sumTop20Plays": 638406,
+          "sumTop20Plays": 3151325,
           "handle": "Meta AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Meta%20AI"
+        }
+      }
+    },
+    {
+      "key": "github",
+      "title": "GitHub",
+      "group": "vendor",
+      "rank": 6,
+      "score": 0.841458,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "huggingface"
+      ],
+      "sources": {
+        "github": {
+          "value": 97730,
+          "handle": "github",
+          "url": "https://api.github.com/orgs/github"
+        },
+        "npm": {
+          "value": 25257938,
+          "handle": "@octokit/rest",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40octokit%2Frest"
+        },
+        "wikipedia": {
+          "value": 760750,
+          "handle": "en:GitHub | zh:GitHub",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/GitHub/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "GitHub",
+              "views": 718844
+            },
+            "zh": {
+              "title": "GitHub",
+              "views": 41906
+            }
+          }
+        },
+        "bilibili": {
+          "value": 7460835,
+          "numResults": 1000,
+          "sumTop20Plays": 7460835,
+          "handle": "GitHub",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=GitHub"
         }
       }
     },
@@ -335,47 +335,47 @@
       "title": "Microsoft",
       "group": "vendor",
       "rank": 7,
-      "score": 0.773032,
+      "score": 0.804297,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 133236,
+          "value": 135086,
           "handle": "microsoft",
           "url": "https://api.github.com/orgs/microsoft"
         },
         "npm": {
-          "value": 653024,
+          "value": 533624,
           "handle": "botbuilder",
           "url": "https://api.npmjs.org/downloads/point/last-week/botbuilder"
         },
         "wikipedia": {
-          "value": 1100385,
+          "value": 877930,
           "handle": "en:Microsoft | zh:微软",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Microsoft/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Microsoft",
-              "views": 1067667
+              "views": 848555
             },
             "zh": {
               "title": "微软",
-              "views": 32718
+              "views": 29375
             }
           }
         },
         "huggingface": {
-          "value": 40589069,
-          "likes": 59899,
-          "downloads": 40529170,
+          "value": 57096964,
+          "likes": 60994,
+          "downloads": 57035970,
           "handle": "microsoft",
           "url": "https://huggingface.co/api/models?author=microsoft&limit=1000"
         },
         "bilibili": {
-          "value": 1368584,
+          "value": 2787860,
           "numResults": 1000,
-          "sumTop20Plays": 1368584,
+          "sumTop20Plays": 2787860,
           "handle": "微软",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E5%BE%AE%E8%BD%AF"
         }
@@ -386,7 +386,7 @@
       "title": "Cloudflare",
       "group": "vendor",
       "rank": 8,
-      "score": 0.712879,
+      "score": 0.788862,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -394,78 +394,84 @@
       ],
       "sources": {
         "github": {
-          "value": 18852,
+          "value": 20070,
           "handle": "cloudflare",
           "url": "https://api.github.com/orgs/cloudflare"
         },
         "npm": {
-          "value": 39802006,
+          "value": 46843904,
           "handle": "wrangler",
           "url": "https://api.npmjs.org/downloads/point/last-week/wrangler"
         },
         "wikipedia": {
-          "value": 264593,
+          "value": 247777,
           "handle": "en:Cloudflare | zh:Cloudflare",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Cloudflare/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Cloudflare",
-              "views": 251285
+              "views": 235241
             },
             "zh": {
               "title": "Cloudflare",
-              "views": 13308
+              "views": 12536
             }
           }
         },
         "bilibili": {
-          "value": 2277446,
+          "value": 2552353,
           "numResults": 1000,
-          "sumTop20Plays": 2277446,
+          "sumTop20Plays": 2552353,
           "handle": "Cloudflare",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Cloudflare"
         }
       }
     },
     {
-      "key": "vercel",
-      "title": "Vercel",
+      "key": "ibm",
+      "title": "IBM",
       "group": "vendor",
       "rank": 9,
-      "score": 0.648209,
+      "score": 0.745203,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
-        "huggingface"
+        "npm"
       ],
       "sources": {
         "github": {
-          "value": 31895,
-          "handle": "vercel",
-          "url": "https://api.github.com/orgs/vercel"
-        },
-        "npm": {
-          "value": 43656329,
-          "handle": "ai",
-          "url": "https://api.npmjs.org/downloads/point/last-week/ai"
+          "value": 9107,
+          "handle": "IBM",
+          "url": "https://api.github.com/orgs/IBM"
         },
         "wikipedia": {
-          "value": 119526,
-          "handle": "en:Vercel",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Vercel/monthly/20260501/20261031",
+          "value": 441278,
+          "handle": "en:IBM | zh:IBM",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/IBM/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Vercel",
-              "views": 119526
+              "title": "IBM",
+              "views": 410194
+            },
+            "zh": {
+              "title": "IBM",
+              "views": 31084
             }
           }
         },
+        "huggingface": {
+          "value": 16158989,
+          "likes": 11527,
+          "downloads": 16147462,
+          "handle": "ibm-granite",
+          "url": "https://huggingface.co/api/models?author=ibm-granite&limit=1000"
+        },
         "bilibili": {
-          "value": 176122,
+          "value": 2215877,
           "numResults": 1000,
-          "sumTop20Plays": 176122,
-          "handle": "Vercel",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Vercel"
+          "sumTop20Plays": 2215877,
+          "handle": "IBM",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=IBM"
         }
       }
     },
@@ -474,7 +480,7 @@
       "title": "ByteDance",
       "group": "vendor",
       "rank": 10,
-      "score": 0.632299,
+      "score": 0.724707,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -482,38 +488,80 @@
       ],
       "sources": {
         "github": {
-          "value": 19297,
+          "value": 19438,
           "handle": "bytedance",
           "url": "https://api.github.com/orgs/bytedance"
         },
         "wikipedia": {
-          "value": 294241,
+          "value": 276374,
           "handle": "en:ByteDance | zh:字节跳动",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/ByteDance/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "ByteDance",
-              "views": 211647
+              "views": 209089
             },
             "zh": {
               "title": "字节跳动",
-              "views": 82594
+              "views": 67285
             }
           }
         },
         "huggingface": {
-          "value": 1185813,
-          "likes": 8652,
-          "downloads": 1177161,
+          "value": 1274598,
+          "likes": 8698,
+          "downloads": 1265900,
           "handle": "ByteDance",
           "url": "https://huggingface.co/api/models?author=ByteDance&limit=1000"
         },
         "bilibili": {
-          "value": 3057649,
+          "value": 2650807,
           "numResults": 1000,
-          "sumTop20Plays": 3057649,
+          "sumTop20Plays": 2650807,
           "handle": "字节跳动",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E5%AD%97%E8%8A%82%E8%B7%B3%E5%8A%A8"
+        }
+      }
+    },
+    {
+      "key": "vercel",
+      "title": "Vercel",
+      "group": "vendor",
+      "rank": 11,
+      "score": 0.703592,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "huggingface"
+      ],
+      "sources": {
+        "github": {
+          "value": 32438,
+          "handle": "vercel",
+          "url": "https://api.github.com/orgs/vercel"
+        },
+        "npm": {
+          "value": 42512459,
+          "handle": "ai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/ai"
+        },
+        "wikipedia": {
+          "value": 96052,
+          "handle": "en:Vercel",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Vercel/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Vercel",
+              "views": 96052
+            }
+          }
+        },
+        "bilibili": {
+          "value": 340012,
+          "numResults": 1000,
+          "sumTop20Plays": 340012,
+          "handle": "Vercel",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Vercel"
         }
       }
     },
@@ -521,155 +569,50 @@
       "key": "aws",
       "title": "AWS",
       "group": "vendor",
-      "rank": 11,
-      "score": 0.628296,
+      "rank": 12,
+      "score": 0.697488,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 17349,
+          "value": 17849,
           "handle": "aws",
           "url": "https://api.github.com/orgs/aws"
         },
         "npm": {
-          "value": 21687534,
+          "value": 22916290,
           "handle": "@aws-sdk/client-bedrock-runtime",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40aws-sdk%2Fclient-bedrock-runtime"
         },
         "wikipedia": {
-          "value": 279786,
+          "value": 251609,
           "handle": "en:Amazon_Web_Services | zh:亚马逊云计算服务",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Amazon_Web_Services/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Amazon_Web_Services",
-              "views": 272860
+              "views": 245353
             },
             "zh": {
               "title": "亚马逊云计算服务",
-              "views": 6926
+              "views": 6256
             }
           }
         },
         "huggingface": {
-          "value": 21259833,
-          "likes": 2181,
-          "downloads": 21257652,
+          "value": 16354496,
+          "likes": 2247,
+          "downloads": 16352249,
           "handle": "amazon",
           "url": "https://huggingface.co/api/models?author=amazon&limit=1000"
         },
         "bilibili": {
-          "value": 742639,
+          "value": 467560,
           "numResults": 1000,
-          "sumTop20Plays": 742639,
+          "sumTop20Plays": 467560,
           "handle": "AWS",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=AWS"
-        }
-      }
-    },
-    {
-      "key": "huggingface",
-      "title": "Hugging Face",
-      "group": "vendor",
-      "rank": 12,
-      "score": 0.591157,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [],
-      "sources": {
-        "github": {
-          "value": 70488,
-          "handle": "huggingface",
-          "url": "https://api.github.com/orgs/huggingface"
-        },
-        "npm": {
-          "value": 5055307,
-          "handle": "@huggingface/transformers",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40huggingface%2Ftransformers"
-        },
-        "wikipedia": {
-          "value": 573370,
-          "handle": "en:Hugging_Face | zh:Hugging_Face",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Hugging_Face/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "Hugging_Face",
-              "views": 554807
-            },
-            "zh": {
-              "title": "Hugging_Face",
-              "views": 18563
-            }
-          }
-        },
-        "huggingface": {
-          "value": 173890,
-          "likes": 295,
-          "downloads": 173595,
-          "handle": "huggingface",
-          "url": "https://huggingface.co/api/models?author=huggingface&limit=1000"
-        },
-        "bilibili": {
-          "value": 424117,
-          "numResults": 1000,
-          "sumTop20Plays": 424117,
-          "handle": "Hugging Face",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Hugging%20Face"
-        }
-      }
-    },
-    {
-      "key": "azure",
-      "title": "Microsoft Azure",
-      "group": "vendor",
-      "rank": 13,
-      "score": 0.582909,
-      "lowConfidence": false,
-      "inherited": [
-        "huggingface"
-      ],
-      "missing": [],
-      "sources": {
-        "github": {
-          "value": 15583,
-          "handle": "Azure",
-          "url": "https://api.github.com/orgs/Azure"
-        },
-        "npm": {
-          "value": 442382,
-          "handle": "@azure/openai",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40azure%2Fopenai"
-        },
-        "wikipedia": {
-          "value": 119452,
-          "handle": "en:Microsoft_Azure | zh:Microsoft_Azure",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Microsoft_Azure/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "Microsoft_Azure",
-              "views": 114275
-            },
-            "zh": {
-              "title": "Microsoft_Azure",
-              "views": 5177
-            }
-          }
-        },
-        "huggingface": {
-          "value": 40589069,
-          "likes": 59899,
-          "downloads": 40529170,
-          "handle": "microsoft",
-          "url": "https://huggingface.co/api/models?author=microsoft&limit=1000",
-          "inheritedFrom": "microsoft"
-        },
-        "bilibili": {
-          "value": 599599,
-          "numResults": 1000,
-          "sumTop20Plays": 599599,
-          "handle": "Azure",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Azure"
         }
       }
     },
@@ -677,8 +620,8 @@
       "key": "moonshot",
       "title": "Moonshot AI",
       "group": "vendor",
-      "rank": 14,
-      "score": 0.571808,
+      "rank": 13,
+      "score": 0.678896,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -686,36 +629,36 @@
       ],
       "sources": {
         "github": {
-          "value": 10076,
+          "value": 10278,
           "handle": "MoonshotAI",
           "url": "https://api.github.com/orgs/MoonshotAI"
         },
         "wikipedia": {
-          "value": 185344,
+          "value": 178167,
           "handle": "en:Moonshot_AI | zh:月之暗面",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Moonshot_AI/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Moonshot_AI",
-              "views": 183319
+              "views": 176388
             },
             "zh": {
               "title": "月之暗面",
-              "views": 2025
+              "views": 1779
             }
           }
         },
         "huggingface": {
-          "value": 2155351,
-          "likes": 27456,
-          "downloads": 2127895,
+          "value": 1837207,
+          "likes": 29761,
+          "downloads": 1807446,
           "handle": "moonshotai",
           "url": "https://huggingface.co/api/models?author=moonshotai&limit=1000"
         },
         "bilibili": {
-          "value": 1297651,
+          "value": 2061417,
           "numResults": 1000,
-          "sumTop20Plays": 1297651,
+          "sumTop20Plays": 2061417,
           "handle": "月之暗面",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E6%9C%88%E4%B9%8B%E6%9A%97%E9%9D%A2"
         }
@@ -725,48 +668,48 @@
       "key": "alibaba",
       "title": "Alibaba",
       "group": "vendor",
-      "rank": 15,
-      "score": 0.571575,
+      "rank": 14,
+      "score": 0.666008,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 21555,
+          "value": 21778,
           "handle": "alibaba",
           "url": "https://api.github.com/orgs/alibaba"
         },
         "npm": {
-          "value": 247595,
+          "value": 340610,
           "handle": "@alicloud/tea-util",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40alicloud%2Ftea-util"
         },
         "wikipedia": {
-          "value": 270820,
+          "value": 260145,
           "handle": "en:Alibaba_Group | zh:阿里巴巴集团",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Alibaba_Group/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Alibaba_Group",
-              "views": 227978
+              "views": 221314
             },
             "zh": {
               "title": "阿里巴巴集团",
-              "views": 42842
+              "views": 38831
             }
           }
         },
         "huggingface": {
-          "value": 5333048,
-          "likes": 3508,
-          "downloads": 5329540,
+          "value": 10274148,
+          "likes": 3528,
+          "downloads": 10270620,
           "handle": "Alibaba-NLP",
           "url": "https://huggingface.co/api/models?author=Alibaba-NLP&limit=1000"
         },
         "bilibili": {
-          "value": 2138742,
+          "value": 3292642,
           "numResults": 1000,
-          "sumTop20Plays": 2138742,
+          "sumTop20Plays": 3292642,
           "handle": "阿里巴巴",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E9%98%BF%E9%87%8C%E5%B7%B4%E5%B7%B4"
         }
@@ -776,50 +719,132 @@
       "key": "tencent",
       "title": "Tencent",
       "group": "vendor",
-      "rank": 16,
-      "score": 0.549479,
+      "rank": 15,
+      "score": 0.653865,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 15072,
+          "value": 15427,
           "handle": "Tencent",
           "url": "https://api.github.com/orgs/Tencent"
         },
         "npm": {
-          "value": 47629,
+          "value": 32417,
           "handle": "tencentcloud-sdk-nodejs",
           "url": "https://api.npmjs.org/downloads/point/last-week/tencentcloud-sdk-nodejs"
         },
         "wikipedia": {
-          "value": 362525,
+          "value": 355846,
           "handle": "en:Tencent | zh:腾讯",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Tencent/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Tencent",
-              "views": 317091
+              "views": 314753
             },
             "zh": {
               "title": "腾讯",
-              "views": 45434
+              "views": 41093
             }
           }
         },
         "huggingface": {
-          "value": 4638322,
-          "likes": 33969,
-          "downloads": 4604353,
+          "value": 4618632,
+          "likes": 39895,
+          "downloads": 4578737,
           "handle": "tencent",
           "url": "https://huggingface.co/api/models?author=tencent&limit=1000"
         },
         "bilibili": {
-          "value": 599779,
+          "value": 2072192,
           "numResults": 1000,
-          "sumTop20Plays": 599779,
+          "sumTop20Plays": 2072192,
           "handle": "腾讯",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%85%BE%E8%AE%AF"
+        }
+      }
+    },
+    {
+      "key": "nousresearch",
+      "title": "Nous Research",
+      "group": "vendor",
+      "rank": 16,
+      "score": 0.643614,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 10713,
+          "handle": "NousResearch",
+          "url": "https://api.github.com/orgs/NousResearch"
+        },
+        "huggingface": {
+          "value": 1121942,
+          "likes": 12908,
+          "downloads": 1109034,
+          "handle": "NousResearch",
+          "url": "https://huggingface.co/api/models?author=NousResearch&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "azure",
+      "title": "Microsoft Azure",
+      "group": "vendor",
+      "rank": 17,
+      "score": 0.641725,
+      "lowConfidence": false,
+      "inherited": [
+        "huggingface"
+      ],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 15696,
+          "handle": "Azure",
+          "url": "https://api.github.com/orgs/Azure"
+        },
+        "npm": {
+          "value": 513695,
+          "handle": "@azure/openai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40azure%2Fopenai"
+        },
+        "wikipedia": {
+          "value": 109331,
+          "handle": "en:Microsoft_Azure | zh:Microsoft_Azure",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Microsoft_Azure/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Microsoft_Azure",
+              "views": 104233
+            },
+            "zh": {
+              "title": "Microsoft_Azure",
+              "views": 5098
+            }
+          }
+        },
+        "huggingface": {
+          "value": 57096964,
+          "likes": 60994,
+          "downloads": 57035970,
+          "handle": "microsoft",
+          "url": "https://huggingface.co/api/models?author=microsoft&limit=1000",
+          "inheritedFrom": "microsoft"
+        },
+        "bilibili": {
+          "value": 255534,
+          "numResults": 1000,
+          "sumTop20Plays": 255534,
+          "handle": "Azure",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Azure"
         }
       }
     },
@@ -827,8 +852,8 @@
       "key": "ollama",
       "title": "Ollama",
       "group": "vendor",
-      "rank": 17,
-      "score": 0.526447,
+      "rank": 18,
+      "score": 0.632672,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -836,36 +861,87 @@
       ],
       "sources": {
         "github": {
-          "value": 10614,
+          "value": 10858,
           "handle": "ollama",
           "url": "https://api.github.com/orgs/ollama"
         },
         "npm": {
-          "value": 1151608,
+          "value": 1244918,
           "handle": "ollama",
           "url": "https://api.npmjs.org/downloads/point/last-week/ollama"
         },
         "wikipedia": {
-          "value": 111250,
+          "value": 101913,
           "handle": "en:Ollama | zh:Ollama",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Ollama/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Ollama",
-              "views": 104965
+              "views": 96470
             },
             "zh": {
               "title": "Ollama",
-              "views": 6285
+              "views": 5443
             }
           }
         },
         "bilibili": {
-          "value": 1405047,
+          "value": 1370715,
           "numResults": 1000,
-          "sumTop20Plays": 1405047,
+          "sumTop20Plays": 1370715,
           "handle": "Ollama",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Ollama"
+        }
+      }
+    },
+    {
+      "key": "huggingface",
+      "title": "Hugging Face",
+      "group": "vendor",
+      "rank": 19,
+      "score": 0.630564,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 71595,
+          "handle": "huggingface",
+          "url": "https://api.github.com/orgs/huggingface"
+        },
+        "npm": {
+          "value": 4387917,
+          "handle": "@huggingface/transformers",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40huggingface%2Ftransformers"
+        },
+        "wikipedia": {
+          "value": 571684,
+          "handle": "en:Hugging_Face | zh:Hugging_Face",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Hugging_Face/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Hugging_Face",
+              "views": 554907
+            },
+            "zh": {
+              "title": "Hugging_Face",
+              "views": 16777
+            }
+          }
+        },
+        "huggingface": {
+          "value": 111541,
+          "likes": 297,
+          "downloads": 111244,
+          "handle": "huggingface",
+          "url": "https://huggingface.co/api/models?author=huggingface&limit=1000"
+        },
+        "bilibili": {
+          "value": 206491,
+          "numResults": 1000,
+          "sumTop20Plays": 206491,
+          "handle": "Hugging Face",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Hugging%20Face"
         }
       }
     },
@@ -873,8 +949,8 @@
       "key": "zhipu",
       "title": "Zhipu AI",
       "group": "vendor",
-      "rank": 18,
-      "score": 0.507846,
+      "rank": 20,
+      "score": 0.629355,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -882,36 +958,36 @@
       ],
       "sources": {
         "github": {
-          "value": 6503,
+          "value": 6709,
           "handle": "zai-org",
           "url": "https://api.github.com/orgs/zai-org"
         },
         "wikipedia": {
-          "value": 59916,
+          "value": 54686,
           "handle": "en:Zhipu_AI | zh:智谱",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Zhipu_AI/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Zhipu_AI",
-              "views": 5832
+              "views": 3485
             },
             "zh": {
               "title": "智谱",
-              "views": 54084
+              "views": 51201
             }
           }
         },
         "huggingface": {
-          "value": 16913416,
-          "likes": 47332,
-          "downloads": 16866084,
+          "value": 12763157,
+          "likes": 48069,
+          "downloads": 12715088,
           "handle": "zai-org",
           "url": "https://huggingface.co/api/models?author=zai-org&limit=1000"
         },
         "bilibili": {
-          "value": 630936,
+          "value": 629232,
           "numResults": 1000,
-          "sumTop20Plays": 630936,
+          "sumTop20Plays": 629232,
           "handle": "智谱",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E6%99%BA%E8%B0%B1"
         }
@@ -921,8 +997,8 @@
       "key": "xiaomi",
       "title": "Xiaomi",
       "group": "vendor",
-      "rank": 19,
-      "score": 0.463965,
+      "rank": 21,
+      "score": 0.58198,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -930,80 +1006,38 @@
       ],
       "sources": {
         "github": {
-          "value": 4029,
+          "value": 4072,
           "handle": "Xiaomi",
           "url": "https://api.github.com/orgs/Xiaomi"
         },
         "wikipedia": {
-          "value": 236511,
+          "value": 234367,
           "handle": "en:Xiaomi | zh:小米集团",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Xiaomi/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Xiaomi",
-              "views": 233875
+              "views": 232058
             },
             "zh": {
               "title": "小米集团",
-              "views": 2636
+              "views": 2309
             }
           }
         },
         "huggingface": {
-          "value": 375985,
-          "likes": 5857,
-          "downloads": 370128,
+          "value": 313542,
+          "likes": 5988,
+          "downloads": 307554,
           "handle": "XiaomiMiMo",
           "url": "https://huggingface.co/api/models?author=XiaomiMiMo&limit=1000"
         },
         "bilibili": {
-          "value": 790135,
+          "value": 761883,
           "numResults": 1000,
-          "sumTop20Plays": 790135,
+          "sumTop20Plays": 761883,
           "handle": "小米",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E5%B0%8F%E7%B1%B3"
-        }
-      }
-    },
-    {
-      "key": "opencode",
-      "title": "OpenCode",
-      "group": "vendor",
-      "rank": 20,
-      "score": 0.414009,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [
-        "huggingface"
-      ],
-      "sources": {
-        "github": {
-          "value": 6939,
-          "handle": "anomalyco",
-          "url": "https://api.github.com/orgs/anomalyco"
-        },
-        "npm": {
-          "value": 4768774,
-          "handle": "opencode-ai",
-          "url": "https://api.npmjs.org/downloads/point/last-week/opencode-ai"
-        },
-        "wikipedia": {
-          "value": 10243,
-          "handle": "en:OpenCode",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/OpenCode/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "OpenCode",
-              "views": 10243
-            }
-          }
-        },
-        "bilibili": {
-          "value": 981725,
-          "numResults": 1000,
-          "sumTop20Plays": 981725,
-          "handle": "OpenCode",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=OpenCode"
         }
       }
     },
@@ -1011,8 +1045,8 @@
       "key": "openrouter",
       "title": "OpenRouter",
       "group": "vendor",
-      "rank": 21,
-      "score": 0.387868,
+      "rank": 22,
+      "score": 0.526465,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1020,41 +1054,41 @@
       ],
       "sources": {
         "github": {
-          "value": 4487,
+          "value": 4738,
           "handle": "OpenRouterTeam",
           "url": "https://api.github.com/orgs/OpenRouterTeam"
         },
         "npm": {
-          "value": 4236037,
+          "value": 4746870,
           "handle": "@openrouter/ai-sdk-provider",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40openrouter%2Fai-sdk-provider"
         },
         "wikipedia": {
-          "value": 25221,
+          "value": 23387,
           "handle": "en:OpenRouter",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/OpenRouter/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "OpenRouter",
-              "views": 25221
+              "views": 23387
             }
           }
         },
         "bilibili": {
-          "value": 160290,
+          "value": 490069,
           "numResults": 1000,
-          "sumTop20Plays": 160290,
+          "sumTop20Plays": 490069,
           "handle": "OpenRouter",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=OpenRouter"
         }
       }
     },
     {
-      "key": "groq",
-      "title": "Groq",
+      "key": "opencode",
+      "title": "OpenCode",
       "group": "vendor",
-      "rank": 22,
-      "score": 0.37583,
+      "rank": 23,
+      "score": 0.515334,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1062,182 +1096,70 @@
       ],
       "sources": {
         "github": {
-          "value": 1367,
-          "handle": "groq",
-          "url": "https://api.github.com/orgs/groq"
+          "value": 7744,
+          "handle": "anomalyco",
+          "url": "https://api.github.com/orgs/anomalyco"
         },
         "npm": {
-          "value": 1241757,
-          "handle": "groq-sdk",
-          "url": "https://api.npmjs.org/downloads/point/last-week/groq-sdk"
+          "value": 3425908,
+          "handle": "opencode-ai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/opencode-ai"
         },
         "wikipedia": {
-          "value": 72968,
-          "handle": "en:Groq | zh:Groq",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Groq/monthly/20260501/20261031",
+          "value": 7299,
+          "handle": "en:OpenCode",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/OpenCode/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Groq",
-              "views": 71544
-            },
-            "zh": {
-              "title": "Groq",
-              "views": 1424
+              "title": "OpenCode",
+              "views": 7299
             }
           }
         },
         "bilibili": {
-          "value": 184690,
+          "value": 1093014,
           "numResults": 1000,
-          "sumTop20Plays": 184690,
-          "handle": "Groq",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Groq"
+          "sumTop20Plays": 1093014,
+          "handle": "OpenCode",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=OpenCode"
         }
       }
     },
     {
-      "key": "baidu",
-      "title": "Baidu",
-      "group": "vendor",
-      "rank": 23,
-      "score": 0.375263,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [],
-      "sources": {
-        "github": {
-          "value": 3259,
-          "handle": "baidu",
-          "url": "https://api.github.com/orgs/baidu"
-        },
-        "npm": {
-          "value": 977,
-          "handle": "baidu-aip-sdk",
-          "url": "https://api.npmjs.org/downloads/point/last-week/baidu-aip-sdk"
-        },
-        "wikipedia": {
-          "value": 174297,
-          "handle": "en:Baidu | zh:百度",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Baidu/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "Baidu",
-              "views": 130354
-            },
-            "zh": {
-              "title": "百度",
-              "views": 43943
-            }
-          }
-        },
-        "huggingface": {
-          "value": 4974334,
-          "likes": 10639,
-          "downloads": 4963695,
-          "handle": "baidu",
-          "url": "https://huggingface.co/api/models?author=baidu&limit=1000"
-        },
-        "bilibili": {
-          "value": 248919,
-          "numResults": 1000,
-          "sumTop20Plays": 248919,
-          "handle": "百度",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E7%99%BE%E5%BA%A6"
-        }
-      }
-    },
-    {
-      "key": "cohere",
-      "title": "Cohere",
+      "key": "ai2",
+      "title": "Allen Institute for AI",
       "group": "vendor",
       "rank": 24,
-      "score": 0.356717,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [],
-      "sources": {
-        "github": {
-          "value": 1490,
-          "handle": "cohere-ai",
-          "url": "https://api.github.com/orgs/cohere-ai"
-        },
-        "npm": {
-          "value": 674523,
-          "handle": "cohere-ai",
-          "url": "https://api.npmjs.org/downloads/point/last-week/cohere-ai"
-        },
-        "wikipedia": {
-          "value": 88897,
-          "handle": "en:Cohere",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Cohere/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "Cohere",
-              "views": 88897
-            }
-          }
-        },
-        "huggingface": {
-          "value": 555213,
-          "likes": 11431,
-          "downloads": 543782,
-          "handle": "CohereLabs",
-          "url": "https://huggingface.co/api/models?author=CohereLabs&limit=1000"
-        },
-        "bilibili": {
-          "value": 74352,
-          "numResults": 1000,
-          "sumTop20Plays": 74352,
-          "handle": "Cohere",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Cohere"
-        }
-      }
-    },
-    {
-      "key": "xai",
-      "title": "xAI",
-      "group": "vendor",
-      "rank": 25,
-      "score": 0.326122,
+      "score": 0.506228,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
-        "npm"
+        "npm",
+        "bilibili"
       ],
       "sources": {
         "github": {
-          "value": 13792,
-          "handle": "xai-org",
-          "url": "https://api.github.com/orgs/xai-org"
+          "value": 5210,
+          "handle": "allenai",
+          "url": "https://api.github.com/orgs/allenai"
         },
         "wikipedia": {
-          "value": 14934,
-          "handle": "en:XAI | zh:XAI",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/XAI/monthly/20260501/20261031",
+          "value": 11603,
+          "handle": "en:Allen_Institute_for_AI",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Allen_Institute_for_AI/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "XAI",
-              "views": 3083
-            },
-            "zh": {
-              "title": "XAI",
-              "views": 11851
+              "title": "Allen_Institute_for_AI",
+              "views": 11603
             }
           }
         },
         "huggingface": {
-          "value": 13494,
-          "likes": 3691,
-          "downloads": 9803,
-          "handle": "xai-org",
-          "url": "https://huggingface.co/api/models?author=xai-org&limit=1000"
-        },
-        "bilibili": {
-          "value": 579309,
-          "numResults": 1000,
-          "sumTop20Plays": 579309,
-          "handle": "xAI",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=xAI"
+          "value": 4337657,
+          "likes": 10296,
+          "downloads": 4327361,
+          "handle": "allenai",
+          "url": "https://huggingface.co/api/models?author=allenai&limit=1000"
         }
       }
     },
@@ -1245,8 +1167,8 @@
       "key": "antgroup",
       "title": "Ant Group",
       "group": "vendor",
-      "rank": 26,
-      "score": 0.322627,
+      "rank": 25,
+      "score": 0.501516,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1254,132 +1176,264 @@
       ],
       "sources": {
         "github": {
-          "value": 863,
+          "value": 882,
           "handle": "antgroup",
           "url": "https://api.github.com/orgs/antgroup"
         },
         "wikipedia": {
-          "value": 55238,
+          "value": 50940,
           "handle": "en:Ant_Group | zh:蚂蚁集团",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Ant_Group/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Ant_Group",
-              "views": 34481
+              "views": 32662
             },
             "zh": {
               "title": "蚂蚁集团",
-              "views": 20757
+              "views": 18278
             }
           }
         },
         "huggingface": {
-          "value": 378445,
-          "likes": 11128,
-          "downloads": 367317,
+          "value": 608865,
+          "likes": 13129,
+          "downloads": 595736,
           "handle": "inclusionAI",
           "url": "https://huggingface.co/api/models?author=inclusionAI&limit=1000"
         },
         "bilibili": {
-          "value": 771265,
+          "value": 8960833,
           "numResults": 1000,
-          "sumTop20Plays": 771265,
+          "sumTop20Plays": 8960833,
           "handle": "蚂蚁集团",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%9A%82%E8%9A%81%E9%9B%86%E5%9B%A2"
         }
       }
     },
     {
-      "key": "lmstudio",
-      "title": "LM Studio",
+      "key": "baidu",
+      "title": "Baidu",
       "group": "vendor",
-      "rank": 27,
-      "score": 0.26655,
+      "rank": 26,
+      "score": 0.498031,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 12395,
-          "handle": "lmstudio-ai",
-          "url": "https://api.github.com/orgs/lmstudio-ai"
+          "value": 3343,
+          "handle": "baidu",
+          "url": "https://api.github.com/orgs/baidu"
         },
         "npm": {
-          "value": 66104,
-          "handle": "@lmstudio/sdk",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40lmstudio%2Fsdk"
+          "value": 790,
+          "handle": "baidu-aip-sdk",
+          "url": "https://api.npmjs.org/downloads/point/last-week/baidu-aip-sdk"
         },
         "wikipedia": {
-          "value": 710,
-          "handle": "zh:LM_Studio",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/zh.wikipedia/all-access/user/LM_Studio/monthly/20260501/20261031",
+          "value": 166266,
+          "handle": "en:Baidu | zh:百度",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Baidu/monthly/20260501/20261031",
           "detail": {
+            "en": {
+              "title": "Baidu",
+              "views": 126663
+            },
             "zh": {
-              "title": "LM_Studio",
-              "views": 710
+              "title": "百度",
+              "views": 39603
             }
           }
         },
         "huggingface": {
-          "value": 10695,
-          "likes": 73,
-          "downloads": 10622,
-          "handle": "lmstudio-ai",
-          "url": "https://huggingface.co/api/models?author=lmstudio-ai&limit=1000"
+          "value": 5949584,
+          "likes": 13333,
+          "downloads": 5936251,
+          "handle": "baidu",
+          "url": "https://huggingface.co/api/models?author=baidu&limit=1000"
         },
         "bilibili": {
-          "value": 3094084,
+          "value": 427652,
           "numResults": 1000,
-          "sumTop20Plays": 3094084,
-          "handle": "LM Studio",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=LM%20Studio"
+          "sumTop20Plays": 427652,
+          "handle": "百度",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E7%99%BE%E5%BA%A6"
         }
       }
     },
     {
-      "key": "cerebras",
-      "title": "Cerebras",
+      "key": "groq",
+      "title": "Groq",
+      "group": "vendor",
+      "rank": 27,
+      "score": 0.475924,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "huggingface"
+      ],
+      "sources": {
+        "github": {
+          "value": 1399,
+          "handle": "groq",
+          "url": "https://api.github.com/orgs/groq"
+        },
+        "npm": {
+          "value": 1082759,
+          "handle": "groq-sdk",
+          "url": "https://api.npmjs.org/downloads/point/last-week/groq-sdk"
+        },
+        "wikipedia": {
+          "value": 70063,
+          "handle": "en:Groq | zh:Groq",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Groq/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Groq",
+              "views": 68704
+            },
+            "zh": {
+              "title": "Groq",
+              "views": 1359
+            }
+          }
+        },
+        "bilibili": {
+          "value": 268720,
+          "numResults": 1000,
+          "sumTop20Plays": 268720,
+          "handle": "Groq",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Groq"
+        }
+      }
+    },
+    {
+      "key": "xai",
+      "title": "xAI",
       "group": "vendor",
       "rank": 28,
-      "score": 0.252721,
+      "score": 0.472257,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 14498,
+          "handle": "xai-org",
+          "url": "https://api.github.com/orgs/xai-org"
+        },
+        "wikipedia": {
+          "value": 13361,
+          "handle": "en:XAI | zh:XAI",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/XAI/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "XAI",
+              "views": 2649
+            },
+            "zh": {
+              "title": "XAI",
+              "views": 10712
+            }
+          }
+        },
+        "huggingface": {
+          "value": 8623,
+          "likes": 3712,
+          "downloads": 4911,
+          "handle": "xai-org",
+          "url": "https://huggingface.co/api/models?author=xai-org&limit=1000"
+        },
+        "bilibili": {
+          "value": 1446134,
+          "numResults": 1000,
+          "sumTop20Plays": 1446134,
+          "handle": "xAI",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=xAI"
+        }
+      }
+    },
+    {
+      "key": "cohere",
+      "title": "Cohere",
+      "group": "vendor",
+      "rank": 29,
+      "score": 0.468785,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 1146,
-          "handle": "Cerebras",
-          "url": "https://api.github.com/orgs/Cerebras"
+          "value": 1516,
+          "handle": "cohere-ai",
+          "url": "https://api.github.com/orgs/cohere-ai"
         },
         "npm": {
-          "value": 181468,
-          "handle": "@cerebras/cerebras_cloud_sdk",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40cerebras%2Fcerebras_cloud_sdk"
+          "value": 616237,
+          "handle": "cohere-ai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/cohere-ai"
         },
         "wikipedia": {
-          "value": 56670,
-          "handle": "en:Cerebras",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Cerebras/monthly/20260501/20261031",
+          "value": 84448,
+          "handle": "en:Cohere",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Cohere/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Cerebras",
-              "views": 56670
+              "title": "Cohere",
+              "views": 84448
             }
           }
         },
         "huggingface": {
-          "value": 6959,
-          "likes": 959,
-          "downloads": 6000,
-          "handle": "cerebras",
-          "url": "https://huggingface.co/api/models?author=cerebras&limit=1000"
+          "value": 504039,
+          "likes": 11596,
+          "downloads": 492443,
+          "handle": "CohereLabs",
+          "url": "https://huggingface.co/api/models?author=CohereLabs&limit=1000"
         },
         "bilibili": {
-          "value": 254720,
+          "value": 86829,
           "numResults": 1000,
-          "sumTop20Plays": 254720,
-          "handle": "Cerebras",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Cerebras"
+          "sumTop20Plays": 86829,
+          "handle": "Cohere",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Cohere"
+        }
+      }
+    },
+    {
+      "key": "fishaudio",
+      "title": "Fish Audio",
+      "group": "vendor",
+      "rank": 30,
+      "score": 0.46213,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 4294,
+          "handle": "fishaudio",
+          "url": "https://api.github.com/orgs/fishaudio"
+        },
+        "huggingface": {
+          "value": 132725,
+          "likes": 5675,
+          "downloads": 127050,
+          "handle": "fishaudio",
+          "url": "https://huggingface.co/api/models?author=fishaudio&limit=1000"
+        },
+        "bilibili": {
+          "value": 313085,
+          "numResults": 1000,
+          "sumTop20Plays": 313085,
+          "handle": "fish.audio",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=fish.audio"
         }
       }
     },
@@ -1387,8 +1441,8 @@
       "key": "typesafe",
       "title": "TypeSafe",
       "group": "vendor",
-      "rank": 29,
-      "score": 0.229523,
+      "rank": 31,
+      "score": 0.460317,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1398,75 +1452,95 @@
       ],
       "sources": {
         "github": {
-          "value": 1738,
+          "value": 1783,
           "handle": "typesafe-ai",
           "url": "https://api.github.com/orgs/typesafe-ai"
         },
         "bilibili": {
-          "value": 59459,
+          "value": 539086,
           "numResults": 1000,
-          "sumTop20Plays": 59459,
+          "sumTop20Plays": 539086,
           "handle": "TypeSafe AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=TypeSafe%20AI"
         }
       }
     },
     {
-      "key": "baiducloud",
-      "title": "BaiduCloud",
+      "key": "replicate",
+      "title": "Replicate",
       "group": "vendor",
-      "rank": 30,
-      "score": 0.200551,
+      "rank": 32,
+      "score": 0.446707,
       "lowConfidence": false,
-      "inherited": [
-        "huggingface"
+      "inherited": [],
+      "missing": [
+        "wikipedia",
+        "bilibili"
       ],
-      "missing": [],
       "sources": {
         "github": {
-          "value": 237,
-          "handle": "baidubce",
-          "url": "https://api.github.com/orgs/baidubce"
+          "value": 11798,
+          "handle": "replicate",
+          "url": "https://api.github.com/orgs/replicate"
         },
         "npm": {
-          "value": 6275,
-          "handle": "@baiducloud/qianfan",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40baiducloud%2Fqianfan"
-        },
-        "wikipedia": {
-          "value": 980,
-          "handle": "zh:百度智能云",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/zh.wikipedia/all-access/user/%E7%99%BE%E5%BA%A6%E6%99%BA%E8%83%BD%E4%BA%91/monthly/20260501/20261031",
-          "detail": {
-            "zh": {
-              "title": "百度智能云",
-              "views": 980
-            }
-          }
+          "value": 618001,
+          "handle": "replicate",
+          "url": "https://api.npmjs.org/downloads/point/last-week/replicate"
         },
         "huggingface": {
-          "value": 4974334,
-          "likes": 10639,
-          "downloads": 4963695,
-          "handle": "baidu",
-          "url": "https://huggingface.co/api/models?author=baidu&limit=1000",
-          "inheritedFrom": "baidu"
-        },
-        "bilibili": {
-          "value": 147554,
-          "numResults": 1000,
-          "sumTop20Plays": 147554,
-          "handle": "百度智能云",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E7%99%BE%E5%BA%A6%E6%99%BA%E8%83%BD%E4%BA%91"
+          "value": 252259,
+          "likes": 2,
+          "downloads": 252257,
+          "handle": "replicate",
+          "url": "https://huggingface.co/api/models?author=replicate&limit=1000"
         }
       }
     },
     {
-      "key": "together",
-      "title": "Together AI",
+      "key": "bfl",
+      "title": "Black Forest Labs",
       "group": "vendor",
-      "rank": 31,
-      "score": 0.185587,
+      "rank": 33,
+      "score": 0.433612,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 2610,
+          "handle": "black-forest-labs",
+          "url": "https://api.github.com/orgs/black-forest-labs"
+        },
+        "wikipedia": {
+          "value": 1880,
+          "handle": "en:Black_Forest_Labs",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Black_Forest_Labs/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Black_Forest_Labs",
+              "views": 1880
+            }
+          }
+        },
+        "huggingface": {
+          "value": 4609719,
+          "likes": 48635,
+          "downloads": 4561084,
+          "handle": "black-forest-labs",
+          "url": "https://huggingface.co/api/models?author=black-forest-labs&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "jina",
+      "title": "Jina AI",
+      "group": "vendor",
+      "rank": 34,
+      "score": 0.426413,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1474,79 +1548,37 @@
       ],
       "sources": {
         "github": {
-          "value": 1171,
-          "handle": "togethercomputer",
-          "url": "https://api.github.com/orgs/togethercomputer"
+          "value": 4274,
+          "handle": "jina-ai",
+          "url": "https://api.github.com/orgs/jina-ai"
         },
         "npm": {
-          "value": 96692,
-          "handle": "together-ai",
-          "url": "https://api.npmjs.org/downloads/point/last-week/together-ai"
+          "value": 55,
+          "handle": "jinaai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/jinaai"
         },
         "huggingface": {
-          "value": 34443,
-          "likes": 3153,
-          "downloads": 31290,
-          "handle": "togethercomputer",
-          "url": "https://huggingface.co/api/models?author=togethercomputer&limit=1000"
+          "value": 6322214,
+          "likes": 7987,
+          "downloads": 6314227,
+          "handle": "jinaai",
+          "url": "https://huggingface.co/api/models?author=jinaai&limit=1000"
         },
         "bilibili": {
-          "value": 32801,
+          "value": 440038,
           "numResults": 1000,
-          "sumTop20Plays": 32801,
-          "handle": "Together AI",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Together%20AI"
+          "sumTop20Plays": 440038,
+          "handle": "jina.ai",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=jina.ai"
         }
       }
     },
     {
-      "key": "volcengine",
-      "title": "Volcengine",
+      "key": "vllm",
+      "title": "vLLM",
       "group": "vendor",
-      "rank": 32,
-      "score": 0.183607,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [
-        "huggingface"
-      ],
-      "sources": {
-        "github": {
-          "value": 2188,
-          "handle": "volcengine",
-          "url": "https://api.github.com/orgs/volcengine"
-        },
-        "npm": {
-          "value": 7787,
-          "handle": "@volcengine/sdk-core",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40volcengine%2Fsdk-core"
-        },
-        "wikipedia": {
-          "value": 2783,
-          "handle": "zh:火山引擎",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/zh.wikipedia/all-access/user/%E7%81%AB%E5%B1%B1%E5%BC%95%E6%93%8E/monthly/20260501/20261031",
-          "detail": {
-            "zh": {
-              "title": "火山引擎",
-              "views": 2783
-            }
-          }
-        },
-        "bilibili": {
-          "value": 130349,
-          "numResults": 1000,
-          "sumTop20Plays": 130349,
-          "handle": "火山引擎",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E7%81%AB%E5%B1%B1%E5%BC%95%E6%93%8E"
-        }
-      }
-    },
-    {
-      "key": "fireworks",
-      "title": "Fireworks",
-      "group": "vendor",
-      "rank": 33,
-      "score": 0.12394,
+      "rank": 35,
+      "score": 0.417973,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1554,43 +1586,353 @@
       ],
       "sources": {
         "github": {
-          "value": 9,
-          "handle": "fireworks-ai",
-          "url": "https://api.github.com/orgs/fireworks-ai"
+          "value": 4614,
+          "handle": "vllm-project",
+          "url": "https://api.github.com/orgs/vllm-project"
         },
         "wikipedia": {
-          "value": 7859,
-          "handle": "en:Fireworks_AI",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Fireworks_AI/monthly/20260501/20261031",
+          "value": 27176,
+          "handle": "en:VLLM",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/VLLM/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Fireworks_AI",
-              "views": 7859
+              "title": "VLLM",
+              "views": 27176
             }
           }
         },
         "huggingface": {
-          "value": 860,
-          "likes": 357,
-          "downloads": 503,
-          "handle": "fireworks-ai",
-          "url": "https://huggingface.co/api/models?author=fireworks-ai&limit=1000"
+          "value": 256974,
+          "likes": 29,
+          "downloads": 256945,
+          "handle": "vllm",
+          "url": "https://huggingface.co/api/models?author=vllm&limit=1000"
         },
         "bilibili": {
-          "value": 147071,
+          "value": 509536,
           "numResults": 1000,
-          "sumTop20Plays": 147071,
-          "handle": "Fireworks AI",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Fireworks%20AI"
+          "sumTop20Plays": 509536,
+          "handle": "vLLM",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=vLLM"
         }
       }
     },
     {
-      "key": "baseten",
-      "title": "Baseten",
+      "key": "baai",
+      "title": "BAAI",
       "group": "vendor",
-      "rank": 34,
-      "score": 0.104354,
+      "rank": 36,
+      "score": 0.410369,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 1051,
+          "handle": "FlagOpen",
+          "url": "https://api.github.com/orgs/FlagOpen"
+        },
+        "wikipedia": {
+          "value": 2771,
+          "handle": "en:Beijing_Academy_of_Artificial_Intelligence",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Beijing_Academy_of_Artificial_Intelligence/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Beijing_Academy_of_Artificial_Intelligence",
+              "views": 2771
+            }
+          }
+        },
+        "huggingface": {
+          "value": 125509684,
+          "likes": 14000,
+          "downloads": 125495684,
+          "handle": "BAAI",
+          "url": "https://huggingface.co/api/models?author=BAAI&limit=1000"
+        },
+        "bilibili": {
+          "value": 145002,
+          "numResults": 1000,
+          "sumTop20Plays": 145002,
+          "handle": "智源研究院",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E6%99%BA%E6%BA%90%E7%A0%94%E7%A9%B6%E9%99%A2"
+        }
+      }
+    },
+    {
+      "key": "liquid",
+      "title": "Liquid AI",
+      "group": "vendor",
+      "rank": 37,
+      "score": 0.389212,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 1146,
+          "handle": "Liquid4All",
+          "url": "https://api.github.com/orgs/Liquid4All"
+        },
+        "wikipedia": {
+          "value": 3935,
+          "handle": "en:Liquid_AI",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Liquid_AI/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Liquid_AI",
+              "views": 3935
+            }
+          }
+        },
+        "huggingface": {
+          "value": 5081574,
+          "likes": 22501,
+          "downloads": 5059073,
+          "handle": "LiquidAI",
+          "url": "https://huggingface.co/api/models?author=LiquidAI&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "cerebras",
+      "title": "Cerebras",
+      "group": "vendor",
+      "rank": 38,
+      "score": 0.341877,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 1161,
+          "handle": "Cerebras",
+          "url": "https://api.github.com/orgs/Cerebras"
+        },
+        "npm": {
+          "value": 128018,
+          "handle": "@cerebras/cerebras_cloud_sdk",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40cerebras%2Fcerebras_cloud_sdk"
+        },
+        "wikipedia": {
+          "value": 54885,
+          "handle": "en:Cerebras",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Cerebras/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Cerebras",
+              "views": 54885
+            }
+          }
+        },
+        "huggingface": {
+          "value": 5278,
+          "likes": 963,
+          "downloads": 4315,
+          "handle": "cerebras",
+          "url": "https://huggingface.co/api/models?author=cerebras&limit=1000"
+        },
+        "bilibili": {
+          "value": 228571,
+          "numResults": 1000,
+          "sumTop20Plays": 228571,
+          "handle": "Cerebras",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Cerebras"
+        }
+      }
+    },
+    {
+      "key": "strata",
+      "title": "Strata",
+      "group": "vendor",
+      "rank": 39,
+      "score": 0.339388,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "github",
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "huggingface": {
+          "value": 7082,
+          "likes": 654,
+          "downloads": 6428,
+          "handle": "strata-engine",
+          "url": "https://huggingface.co/api/models?author=strata-engine&limit=1000"
+        },
+        "bilibili": {
+          "value": 779311,
+          "numResults": 1000,
+          "sumTop20Plays": 779311,
+          "handle": "Strata 本地推理",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Strata%20%E6%9C%AC%E5%9C%B0%E6%8E%A8%E7%90%86"
+        }
+      }
+    },
+    {
+      "key": "lmstudio",
+      "title": "LM Studio",
+      "group": "vendor",
+      "rank": 40,
+      "score": 0.338348,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 12472,
+          "handle": "lmstudio-ai",
+          "url": "https://api.github.com/orgs/lmstudio-ai"
+        },
+        "npm": {
+          "value": 51208,
+          "handle": "@lmstudio/sdk",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40lmstudio%2Fsdk"
+        },
+        "wikipedia": {
+          "value": 657,
+          "handle": "zh:LM_Studio",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/zh.wikipedia/all-access/user/LM_Studio/monthly/20260501/20261031",
+          "detail": {
+            "zh": {
+              "title": "LM_Studio",
+              "views": 657
+            }
+          }
+        },
+        "huggingface": {
+          "value": 19412,
+          "likes": 74,
+          "downloads": 19338,
+          "handle": "lmstudio-ai",
+          "url": "https://huggingface.co/api/models?author=lmstudio-ai&limit=1000"
+        },
+        "bilibili": {
+          "value": 2880075,
+          "numResults": 1000,
+          "sumTop20Plays": 2880075,
+          "handle": "LM Studio",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=LM%20Studio"
+        }
+      }
+    },
+    {
+      "key": "nebius",
+      "title": "Nebius",
+      "group": "vendor",
+      "rank": 41,
+      "score": 0.32793,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 346,
+          "handle": "nebius",
+          "url": "https://api.github.com/orgs/nebius"
+        },
+        "wikipedia": {
+          "value": 122736,
+          "handle": "en:Nebius_Group",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Nebius_Group/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Nebius_Group",
+              "views": 122736
+            }
+          }
+        },
+        "huggingface": {
+          "value": 2998,
+          "likes": 23,
+          "downloads": 2975,
+          "handle": "nebius",
+          "url": "https://huggingface.co/api/models?author=nebius&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "lg",
+      "title": "LG AI Research",
+      "group": "vendor",
+      "rank": 42,
+      "score": 0.316342,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 285,
+          "handle": "LG-AI-EXAONE",
+          "url": "https://api.github.com/orgs/LG-AI-EXAONE"
+        },
+        "huggingface": {
+          "value": 738048,
+          "likes": 3711,
+          "downloads": 734337,
+          "handle": "LGAI-EXAONE",
+          "url": "https://huggingface.co/api/models?author=LGAI-EXAONE&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "tii",
+      "title": "Technology Innovation Institute",
+      "group": "vendor",
+      "rank": 43,
+      "score": 0.307353,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 641,
+          "handle": "tiiuae",
+          "url": "https://api.github.com/orgs/tiiuae"
+        },
+        "wikipedia": {
+          "value": 4181,
+          "handle": "en:Technology_Innovation_Institute",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Technology_Innovation_Institute/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Technology_Innovation_Institute",
+              "views": 4181
+            }
+          }
+        },
+        "huggingface": {
+          "value": 465470,
+          "likes": 10367,
+          "downloads": 455103,
+          "handle": "tiiuae",
+          "url": "https://huggingface.co/api/models?author=tiiuae&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "siliconcloud",
+      "title": "SiliconFlow (SiliconCloud)",
+      "group": "vendor",
+      "rank": 44,
+      "score": 0.303603,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1599,23 +1941,597 @@
       ],
       "sources": {
         "github": {
-          "value": 472,
+          "value": 1569,
+          "handle": "siliconflow",
+          "url": "https://api.github.com/orgs/siliconflow"
+        },
+        "huggingface": {
+          "value": 405,
+          "likes": 5,
+          "downloads": 400,
+          "handle": "siliconflow",
+          "url": "https://huggingface.co/api/models?author=siliconflow&limit=1000"
+        },
+        "bilibili": {
+          "value": 594561,
+          "numResults": 1000,
+          "sumTop20Plays": 594561,
+          "handle": "硅基流动",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E7%A1%85%E5%9F%BA%E6%B5%81%E5%8A%A8"
+        }
+      }
+    },
+    {
+      "key": "together",
+      "title": "Together AI",
+      "group": "vendor",
+      "rank": 45,
+      "score": 0.29403,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 1183,
+          "handle": "togethercomputer",
+          "url": "https://api.github.com/orgs/togethercomputer"
+        },
+        "npm": {
+          "value": 114929,
+          "handle": "together-ai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/together-ai"
+        },
+        "huggingface": {
+          "value": 31819,
+          "likes": 3163,
+          "downloads": 28656,
+          "handle": "togethercomputer",
+          "url": "https://huggingface.co/api/models?author=togethercomputer&limit=1000"
+        },
+        "bilibili": {
+          "value": 63487,
+          "numResults": 1000,
+          "sumTop20Plays": 63487,
+          "handle": "Together AI",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Together%20AI"
+        }
+      }
+    },
+    {
+      "key": "arcee",
+      "title": "Arcee AI",
+      "group": "vendor",
+      "rank": 46,
+      "score": 0.292001,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 671,
+          "handle": "arcee-ai",
+          "url": "https://api.github.com/orgs/arcee-ai"
+        },
+        "huggingface": {
+          "value": 130328,
+          "likes": 3057,
+          "downloads": 127271,
+          "handle": "arcee-ai",
+          "url": "https://huggingface.co/api/models?author=arcee-ai&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "dotsstudio",
+      "title": "Dots Studio",
+      "group": "vendor",
+      "rank": 47,
+      "score": 0.284842,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 424,
+          "handle": "studio-dots-ai",
+          "url": "https://api.github.com/orgs/studio-dots-ai"
+        },
+        "huggingface": {
+          "value": 260947,
+          "likes": 2477,
+          "downloads": 258470,
+          "handle": "dots-studio",
+          "url": "https://huggingface.co/api/models?author=dots-studio&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "baiducloud",
+      "title": "BaiduCloud",
+      "group": "vendor",
+      "rank": 48,
+      "score": 0.279368,
+      "lowConfidence": false,
+      "inherited": [
+        "huggingface"
+      ],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 238,
+          "handle": "baidubce",
+          "url": "https://api.github.com/orgs/baidubce"
+        },
+        "npm": {
+          "value": 7690,
+          "handle": "@baiducloud/qianfan",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40baiducloud%2Fqianfan"
+        },
+        "wikipedia": {
+          "value": 769,
+          "handle": "zh:百度智能云",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/zh.wikipedia/all-access/user/%E7%99%BE%E5%BA%A6%E6%99%BA%E8%83%BD%E4%BA%91/monthly/20260501/20261031",
+          "detail": {
+            "zh": {
+              "title": "百度智能云",
+              "views": 769
+            }
+          }
+        },
+        "huggingface": {
+          "value": 5949584,
+          "likes": 13333,
+          "downloads": 5936251,
+          "handle": "baidu",
+          "url": "https://huggingface.co/api/models?author=baidu&limit=1000",
+          "inheritedFrom": "baidu"
+        },
+        "bilibili": {
+          "value": 223244,
+          "numResults": 1000,
+          "sumTop20Plays": 223244,
+          "handle": "百度智能云",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E7%99%BE%E5%BA%A6%E6%99%BA%E8%83%BD%E4%BA%91"
+        }
+      }
+    },
+    {
+      "key": "volcengine",
+      "title": "Volcengine",
+      "group": "vendor",
+      "rank": 49,
+      "score": 0.259809,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "huggingface"
+      ],
+      "sources": {
+        "github": {
+          "value": 2215,
+          "handle": "volcengine",
+          "url": "https://api.github.com/orgs/volcengine"
+        },
+        "npm": {
+          "value": 2335,
+          "handle": "@volcengine/sdk-core",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40volcengine%2Fsdk-core"
+        },
+        "wikipedia": {
+          "value": 2329,
+          "handle": "zh:火山引擎",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/zh.wikipedia/all-access/user/%E7%81%AB%E5%B1%B1%E5%BC%95%E6%93%8E/monthly/20260501/20261031",
+          "detail": {
+            "zh": {
+              "title": "火山引擎",
+              "views": 2329
+            }
+          }
+        },
+        "bilibili": {
+          "value": 255983,
+          "numResults": 1000,
+          "sumTop20Plays": 255983,
+          "handle": "火山引擎",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E7%81%AB%E5%B1%B1%E5%BC%95%E6%93%8E"
+        }
+      }
+    },
+    {
+      "key": "upstage",
+      "title": "Upstage",
+      "group": "vendor",
+      "rank": 50,
+      "score": 0.255421,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 296,
+          "handle": "UpstageAI",
+          "url": "https://api.github.com/orgs/UpstageAI"
+        },
+        "wikipedia": {
+          "value": 4900,
+          "handle": "en:Upstage_(company)",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Upstage_(company)/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Upstage_(company)",
+              "views": 4900
+            }
+          }
+        },
+        "huggingface": {
+          "value": 206692,
+          "likes": 3356,
+          "downloads": 203336,
+          "handle": "upstage",
+          "url": "https://huggingface.co/api/models?author=upstage&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "baseten",
+      "title": "Baseten",
+      "group": "vendor",
+      "rank": 51,
+      "score": 0.215436,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 542,
           "handle": "basetenlabs",
           "url": "https://api.github.com/orgs/basetenlabs"
         },
         "huggingface": {
-          "value": 28035,
+          "value": 41484,
           "likes": 175,
-          "downloads": 27860,
+          "downloads": 41309,
           "handle": "baseten",
           "url": "https://huggingface.co/api/models?author=baseten&limit=1000"
         },
         "bilibili": {
-          "value": 19409,
+          "value": 15207,
           "numResults": 1000,
-          "sumTop20Plays": 19409,
+          "sumTop20Plays": 15207,
           "handle": "Baseten",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Baseten"
+        }
+      }
+    },
+    {
+      "key": "fireworks",
+      "title": "Fireworks",
+      "group": "vendor",
+      "rank": 52,
+      "score": 0.171122,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 10,
+          "handle": "fireworks-ai",
+          "url": "https://api.github.com/orgs/fireworks-ai"
+        },
+        "wikipedia": {
+          "value": 6042,
+          "handle": "en:Fireworks_AI",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Fireworks_AI/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Fireworks_AI",
+              "views": 6042
+            }
+          }
+        },
+        "huggingface": {
+          "value": 885,
+          "likes": 357,
+          "downloads": 528,
+          "handle": "fireworks-ai",
+          "url": "https://huggingface.co/api/models?author=fireworks-ai&limit=1000"
+        },
+        "bilibili": {
+          "value": 131157,
+          "numResults": 1000,
+          "sumTop20Plays": 131157,
+          "handle": "Fireworks AI",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Fireworks%20AI"
+        }
+      }
+    },
+    {
+      "key": "essentialai",
+      "title": "Essential AI",
+      "group": "vendor",
+      "rank": 53,
+      "score": 0.16953,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 53,
+          "handle": "Essential-AI",
+          "url": "https://api.github.com/orgs/Essential-AI"
+        },
+        "huggingface": {
+          "value": 289878,
+          "likes": 540,
+          "downloads": 289338,
+          "handle": "EssentialAI",
+          "url": "https://huggingface.co/api/models?author=EssentialAI&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "sambanova",
+      "title": "SambaNova",
+      "group": "vendor",
+      "rank": 54,
+      "score": 0.168245,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 226,
+          "handle": "sambanova",
+          "url": "https://api.github.com/orgs/sambanova"
+        },
+        "wikipedia": {
+          "value": 5556,
+          "handle": "en:SambaNova_Systems",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/SambaNova_Systems/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "SambaNova_Systems",
+              "views": 5556
+            }
+          }
+        },
+        "huggingface": {
+          "value": 3869,
+          "likes": 1079,
+          "downloads": 2790,
+          "handle": "sambanovasystems",
+          "url": "https://huggingface.co/api/models?author=sambanovasystems&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "xinference",
+      "title": "Xinference",
+      "group": "vendor",
+      "rank": 55,
+      "score": 0.157902,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 328,
+          "handle": "xorbitsai",
+          "url": "https://api.github.com/orgs/xorbitsai"
+        },
+        "huggingface": {
+          "value": 827,
+          "likes": 44,
+          "downloads": 783,
+          "handle": "Xorbits",
+          "url": "https://huggingface.co/api/models?author=Xorbits&limit=1000"
+        },
+        "bilibili": {
+          "value": 61725,
+          "numResults": 1000,
+          "sumTop20Plays": 61725,
+          "handle": "Xinference",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Xinference"
+        }
+      }
+    },
+    {
+      "key": "deepcogito",
+      "title": "Deep Cogito",
+      "group": "vendor",
+      "rank": 56,
+      "score": 0.087104,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 9,
+          "handle": "deepcogito",
+          "url": "https://api.github.com/orgs/deepcogito"
+        },
+        "huggingface": {
+          "value": 7741,
+          "likes": 594,
+          "downloads": 7147,
+          "handle": "deepcogito",
+          "url": "https://huggingface.co/api/models?author=deepcogito&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "friendli",
+      "title": "FriendliAI",
+      "group": "vendor",
+      "rank": 57,
+      "score": 0.083691,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 92,
+          "handle": "friendliai",
+          "url": "https://api.github.com/orgs/friendliai"
+        },
+        "huggingface": {
+          "value": 18180,
+          "likes": 69,
+          "downloads": 18111,
+          "handle": "FriendliAI",
+          "url": "https://huggingface.co/api/models?author=FriendliAI&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "novita",
+      "title": "Novita AI",
+      "group": "vendor",
+      "rank": 58,
+      "score": 0.076374,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 169,
+          "handle": "novitalabs",
+          "url": "https://api.github.com/orgs/novitalabs"
+        },
+        "npm": {
+          "value": 1262,
+          "handle": "novita-sdk",
+          "url": "https://api.npmjs.org/downloads/point/last-week/novita-sdk"
+        },
+        "huggingface": {
+          "value": 680,
+          "likes": 33,
+          "downloads": 647,
+          "handle": "novita",
+          "url": "https://huggingface.co/api/models?author=novita&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "chutes",
+      "title": "Chutes",
+      "group": "vendor",
+      "rank": 59,
+      "score": 0.054338,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 43,
+          "handle": "chutesai",
+          "url": "https://api.github.com/orgs/chutesai"
+        },
+        "huggingface": {
+          "value": 3801,
+          "likes": 19,
+          "downloads": 3782,
+          "handle": "chutesai",
+          "url": "https://huggingface.co/api/models?author=chutesai&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "deepinfra",
+      "title": "DeepInfra",
+      "group": "vendor",
+      "rank": 60,
+      "score": 0.051188,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 205,
+          "handle": "deepinfra",
+          "url": "https://api.github.com/orgs/deepinfra"
+        },
+        "huggingface": {
+          "value": 202,
+          "likes": 3,
+          "downloads": 199,
+          "handle": "DeepInfra",
+          "url": "https://huggingface.co/api/models?author=DeepInfra&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "featherless",
+      "title": "Featherless.ai",
+      "group": "vendor",
+      "rank": 61,
+      "score": 0.0394,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 40,
+          "handle": "featherless-ai",
+          "url": "https://api.github.com/orgs/featherless-ai"
+        },
+        "huggingface": {
+          "value": 718,
+          "likes": 102,
+          "downloads": 616,
+          "handle": "featherless-ai",
+          "url": "https://huggingface.co/api/models?author=featherless-ai&limit=1000"
         }
       }
     },
@@ -1623,8 +2539,8 @@
       "key": "radius",
       "title": "Radius",
       "group": "vendor",
-      "rank": 35,
-      "score": 0.29661,
+      "rank": 62,
+      "score": 0.481481,
       "lowConfidence": true,
       "inherited": [],
       "missing": [
@@ -1635,11 +2551,33 @@
       ],
       "sources": {
         "bilibili": {
-          "value": 76006,
+          "value": 423751,
           "numResults": 1000,
-          "sumTop20Plays": 76006,
+          "sumTop20Plays": 423751,
           "handle": "Radius AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Radius%20AI"
+        }
+      }
+    },
+    {
+      "key": "hyperbolic",
+      "title": "Hyperbolic",
+      "group": "vendor",
+      "rank": 63,
+      "score": 0.078704,
+      "lowConfidence": true,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "huggingface",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 118,
+          "handle": "HyperbolicLabs",
+          "url": "https://api.github.com/orgs/HyperbolicLabs"
         }
       }
     },
@@ -1648,7 +2586,7 @@
       "title": "GPT",
       "group": "model",
       "rank": 1,
-      "score": 0.853324,
+      "score": 0.883843,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -1657,43 +2595,43 @@
       "missing": [],
       "sources": {
         "github": {
-          "value": 141942,
+          "value": 145991,
           "handle": "openai",
           "url": "https://api.github.com/orgs/openai",
           "inheritedFrom": "openai"
         },
         "npm": {
-          "value": 55854658,
+          "value": 58495386,
           "handle": "openai",
           "url": "https://api.npmjs.org/downloads/point/last-week/openai",
           "inheritedFrom": "openai"
         },
         "wikipedia": {
-          "value": 14004937,
+          "value": 14257534,
           "handle": "en:ChatGPT | zh:ChatGPT",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/ChatGPT/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "ChatGPT",
-              "views": 13790236
+              "views": 14064392
             },
             "zh": {
               "title": "ChatGPT",
-              "views": 214701
+              "views": 193142
             }
           }
         },
         "huggingface": {
-          "value": 8446161,
-          "likes": 11168,
-          "downloads": 8434993,
+          "value": 7476242,
+          "likes": 11404,
+          "downloads": 7464838,
           "handle": "openai (search: gpt)",
           "url": "https://huggingface.co/api/models?author=openai&limit=1000&search=gpt"
         },
         "bilibili": {
-          "value": 2677578,
+          "value": 3275433,
           "numResults": 1000,
-          "sumTop20Plays": 2677578,
+          "sumTop20Plays": 3275433,
           "handle": "ChatGPT",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=ChatGPT"
         }
@@ -1704,7 +2642,7 @@
       "title": "Claude",
       "group": "model",
       "rank": 2,
-      "score": 0.843585,
+      "score": 0.858564,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -1715,36 +2653,36 @@
       ],
       "sources": {
         "github": {
-          "value": 95395,
+          "value": 102887,
           "handle": "anthropics",
           "url": "https://api.github.com/orgs/anthropics",
           "inheritedFrom": "anthropic"
         },
         "npm": {
-          "value": 65073320,
+          "value": 69790388,
           "handle": "@anthropic-ai/sdk",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40anthropic-ai%2Fsdk",
           "inheritedFrom": "anthropic"
         },
         "wikipedia": {
-          "value": 583745,
+          "value": 567559,
           "handle": "en:Claude_(language_model) | zh:Claude_(语言模型)",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Claude_(language_model)/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Claude_(language_model)",
-              "views": 494085
+              "views": 481457
             },
             "zh": {
               "title": "Claude_(语言模型)",
-              "views": 89660
+              "views": 86102
             }
           }
         },
         "bilibili": {
-          "value": 1066668,
+          "value": 643835,
           "numResults": 1000,
-          "sumTop20Plays": 1066668,
+          "sumTop20Plays": 643835,
           "handle": "Claude AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Claude%20AI"
         }
@@ -1755,7 +2693,7 @@
       "title": "DeepSeek",
       "group": "model",
       "rank": 3,
-      "score": 0.837111,
+      "score": 0.83011,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1763,36 +2701,36 @@
       ],
       "sources": {
         "github": {
-          "value": 113800,
+          "value": 117313,
           "handle": "deepseek-ai",
           "url": "https://api.github.com/orgs/deepseek-ai"
         },
         "wikipedia": {
-          "value": 491064,
+          "value": 468167,
           "handle": "en:DeepSeek | zh:深度求索",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/DeepSeek/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "DeepSeek",
-              "views": 447291
+              "views": 427952
             },
             "zh": {
               "title": "深度求索",
-              "views": 43773
+              "views": 40215
             }
           }
         },
         "huggingface": {
-          "value": 23622052,
-          "likes": 87845,
-          "downloads": 23534207,
+          "value": 24675884,
+          "likes": 90461,
+          "downloads": 24585423,
           "handle": "deepseek-ai (search: deepseek)",
           "url": "https://huggingface.co/api/models?author=deepseek-ai&limit=1000&search=deepseek"
         },
         "bilibili": {
-          "value": 6889136,
+          "value": 405574,
           "numResults": 1000,
-          "sumTop20Plays": 6889136,
+          "sumTop20Plays": 405574,
           "handle": "DeepSeek",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=DeepSeek"
         }
@@ -1803,7 +2741,7 @@
       "title": "Gemini",
       "group": "model",
       "rank": 4,
-      "score": 0.747846,
+      "score": 0.782327,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -1813,97 +2751,98 @@
       "missing": [],
       "sources": {
         "github": {
-          "value": 81532,
+          "value": 83197,
           "handle": "google",
           "url": "https://api.github.com/orgs/google",
           "inheritedFrom": "google"
         },
         "npm": {
-          "value": 30787253,
+          "value": 33809436,
           "handle": "@google/genai",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40google%2Fgenai",
           "inheritedFrom": "google"
         },
         "wikipedia": {
-          "value": 199672,
+          "value": 181122,
           "handle": "en:Gemini_(language_model) | zh:Gemini_(语言模型)",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Gemini_(language_model)/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Gemini_(language_model)",
-              "views": 181508
+              "views": 164280
             },
             "zh": {
               "title": "Gemini_(语言模型)",
-              "views": 18164
+              "views": 16842
             }
           }
         },
         "huggingface": {
-          "value": 82263748,
-          "likes": 77019,
-          "downloads": 82186729,
+          "value": 58054517,
+          "likes": 81940,
+          "downloads": 57972577,
           "handle": "google",
           "url": "https://huggingface.co/api/models?author=google&limit=1000",
           "inheritedFrom": "google"
         },
         "bilibili": {
-          "value": 632386,
+          "value": 330938,
           "numResults": 1000,
-          "sumTop20Plays": 632386,
+          "sumTop20Plays": 330938,
           "handle": "Gemini AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Gemini%20AI"
         }
       }
     },
     {
-      "key": "qwen",
-      "title": "Qwen",
+      "key": "gemma",
+      "title": "Gemma",
       "group": "model",
       "rank": 5,
-      "score": 0.652468,
+      "score": 0.71385,
       "lowConfidence": false,
-      "inherited": [],
+      "inherited": [
+        "github",
+        "npm"
+      ],
       "missing": [],
       "sources": {
         "github": {
-          "value": 20322,
-          "handle": "QwenLM",
-          "url": "https://api.github.com/orgs/QwenLM"
+          "value": 83197,
+          "handle": "google",
+          "url": "https://api.github.com/orgs/google",
+          "inheritedFrom": "google"
         },
         "npm": {
-          "value": 141102,
-          "handle": "@qwen-code/qwen-code",
-          "url": "https://api.npmjs.org/downloads/point/last-week/%40qwen-code%2Fqwen-code"
+          "value": 33809436,
+          "handle": "@google/genai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40google%2Fgenai",
+          "inheritedFrom": "google"
         },
         "wikipedia": {
-          "value": 243738,
-          "handle": "en:Qwen | zh:通义千问",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Qwen/monthly/20260501/20261031",
+          "value": 41686,
+          "handle": "en:Gemma_(language_model)",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Gemma_(language_model)/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Qwen",
-              "views": 221728
-            },
-            "zh": {
-              "title": "通义千问",
-              "views": 22010
+              "title": "Gemma_(language_model)",
+              "views": 41686
             }
           }
         },
         "huggingface": {
-          "value": 247308671,
-          "likes": 152205,
-          "downloads": 247156466,
-          "handle": "Qwen (search: qwen)",
-          "url": "https://huggingface.co/api/models?author=Qwen&limit=1000&search=qwen"
+          "value": 25711031,
+          "likes": 47088,
+          "downloads": 25663943,
+          "handle": "google (search: gemma)",
+          "url": "https://huggingface.co/api/models?author=google&limit=1000&search=gemma"
         },
         "bilibili": {
-          "value": 1285771,
+          "value": 461128,
           "numResults": 1000,
-          "sumTop20Plays": 1285771,
-          "handle": "通义千问",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E9%80%9A%E4%B9%89%E5%8D%83%E9%97%AE"
+          "sumTop20Plays": 461128,
+          "handle": "Gemma 模型",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Gemma%20%E6%A8%A1%E5%9E%8B"
         }
       }
     },
@@ -1912,49 +2851,100 @@
       "title": "Mistral",
       "group": "model",
       "rank": 6,
-      "score": 0.588792,
+      "score": 0.707229,
       "lowConfidence": false,
       "inherited": [],
       "missing": [],
       "sources": {
         "github": {
-          "value": 9343,
+          "value": 9534,
           "handle": "mistralai",
           "url": "https://api.github.com/orgs/mistralai"
         },
         "npm": {
-          "value": 6439597,
+          "value": 6589140,
           "handle": "@mistralai/mistralai",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40mistralai%2Fmistralai"
         },
         "wikipedia": {
-          "value": 227370,
+          "value": 212502,
           "handle": "en:Mistral_AI | zh:Mistral_AI",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Mistral_AI/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Mistral_AI",
-              "views": 218450
+              "views": 206207
             },
             "zh": {
               "title": "Mistral_AI",
-              "views": 8920
+              "views": 6295
             }
           }
         },
         "huggingface": {
-          "value": 8386260,
-          "likes": 47079,
-          "downloads": 8339181,
+          "value": 7854485,
+          "likes": 47796,
+          "downloads": 7806689,
           "handle": "mistralai (search: mistral)",
           "url": "https://huggingface.co/api/models?author=mistralai&limit=1000&search=mistral"
         },
         "bilibili": {
-          "value": 578296,
+          "value": 1162683,
           "numResults": 1000,
-          "sumTop20Plays": 578296,
+          "sumTop20Plays": 1162683,
           "handle": "Mistral AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Mistral%20AI"
+        }
+      }
+    },
+    {
+      "key": "qwen",
+      "title": "Qwen",
+      "group": "model",
+      "rank": 7,
+      "score": 0.705852,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 20911,
+          "handle": "QwenLM",
+          "url": "https://api.github.com/orgs/QwenLM"
+        },
+        "npm": {
+          "value": 231969,
+          "handle": "@qwen-code/qwen-code",
+          "url": "https://api.npmjs.org/downloads/point/last-week/%40qwen-code%2Fqwen-code"
+        },
+        "wikipedia": {
+          "value": 222578,
+          "handle": "en:Qwen | zh:通义千问",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Qwen/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Qwen",
+              "views": 203865
+            },
+            "zh": {
+              "title": "通义千问",
+              "views": 18713
+            }
+          }
+        },
+        "huggingface": {
+          "value": 205004772,
+          "likes": 159573,
+          "downloads": 204845199,
+          "handle": "Qwen (search: qwen)",
+          "url": "https://huggingface.co/api/models?author=Qwen&limit=1000&search=qwen"
+        },
+        "bilibili": {
+          "value": 1228922,
+          "numResults": 1000,
+          "sumTop20Plays": 1228922,
+          "handle": "通义千问",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E9%80%9A%E4%B9%89%E5%8D%83%E9%97%AE"
         }
       }
     },
@@ -1962,8 +2952,8 @@
       "key": "llama",
       "title": "Llama",
       "group": "model",
-      "rank": 7,
-      "score": 0.557193,
+      "rank": 8,
+      "score": 0.653929,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -1971,47 +2961,47 @@
       ],
       "sources": {
         "github": {
-          "value": 11413,
+          "value": 11472,
           "handle": "meta-llama",
           "url": "https://api.github.com/orgs/meta-llama"
         },
         "wikipedia": {
-          "value": 103769,
+          "value": 92967,
           "handle": "en:Llama_(language_model) | zh:Llama",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Llama_(language_model)/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Llama_(language_model)",
-              "views": 103662
+              "views": 92875
             },
             "zh": {
               "title": "Llama",
-              "views": 107
+              "views": 92
             }
           }
         },
         "huggingface": {
-          "value": 13357974,
-          "likes": 69282,
-          "downloads": 13288692,
+          "value": 10107116,
+          "likes": 72094,
+          "downloads": 10035022,
           "handle": "meta-llama (search: llama)",
           "url": "https://huggingface.co/api/models?author=meta-llama&limit=1000&search=llama"
         },
         "bilibili": {
-          "value": 243996,
+          "value": 218068,
           "numResults": 1000,
-          "sumTop20Plays": 243996,
+          "sumTop20Plays": 218068,
           "handle": "Llama 模型",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Llama%20%E6%A8%A1%E5%9E%8B"
         }
       }
     },
     {
-      "key": "grok",
-      "title": "Grok",
+      "key": "kimi",
+      "title": "Kimi",
       "group": "model",
-      "rank": 8,
-      "score": 0.53789,
+      "rank": 9,
+      "score": 0.648603,
       "lowConfidence": false,
       "inherited": [
         "github"
@@ -2021,39 +3011,39 @@
       ],
       "sources": {
         "github": {
-          "value": 13792,
-          "handle": "xai-org",
-          "url": "https://api.github.com/orgs/xai-org",
-          "inheritedFrom": "xai"
+          "value": 10278,
+          "handle": "MoonshotAI",
+          "url": "https://api.github.com/orgs/MoonshotAI",
+          "inheritedFrom": "moonshot"
         },
         "wikipedia": {
-          "value": 378945,
-          "handle": "en:Grok_(chatbot) | zh:Grok",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Grok_(chatbot)/monthly/20260501/20261031",
+          "value": 111393,
+          "handle": "en:Kimi_(chatbot) | zh:Kimi",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Kimi_(chatbot)/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Grok_(chatbot)",
-              "views": 340601
+              "title": "Kimi_(chatbot)",
+              "views": 110366
             },
             "zh": {
-              "title": "Grok",
-              "views": 38344
+              "title": "Kimi",
+              "views": 1027
             }
           }
         },
         "huggingface": {
-          "value": 13494,
-          "likes": 3691,
-          "downloads": 9803,
-          "handle": "xai-org (search: grok)",
-          "url": "https://huggingface.co/api/models?author=xai-org&limit=1000&search=grok"
+          "value": 1797701,
+          "likes": 29331,
+          "downloads": 1768370,
+          "handle": "moonshotai (search: kimi)",
+          "url": "https://huggingface.co/api/models?author=moonshotai&limit=1000&search=kimi"
         },
         "bilibili": {
-          "value": 3675092,
+          "value": 650676,
           "numResults": 1000,
-          "sumTop20Plays": 3675092,
-          "handle": "Grok AI",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Grok%20AI"
+          "sumTop20Plays": 650676,
+          "handle": "Kimi AI",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Kimi%20AI"
         }
       }
     },
@@ -2061,8 +3051,8 @@
       "key": "doubao",
       "title": "Doubao",
       "group": "model",
-      "rank": 9,
-      "score": 0.519337,
+      "rank": 10,
+      "score": 0.635681,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -2073,101 +3063,49 @@
       ],
       "sources": {
         "github": {
-          "value": 19297,
+          "value": 19438,
           "handle": "bytedance",
           "url": "https://api.github.com/orgs/bytedance",
           "inheritedFrom": "bytedance"
         },
         "wikipedia": {
-          "value": 52496,
+          "value": 50028,
           "handle": "en:Doubao | zh:豆包",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Doubao/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Doubao",
-              "views": 49536
+              "views": 47500
             },
             "zh": {
               "title": "豆包",
-              "views": 2960
+              "views": 2528
             }
           }
         },
         "huggingface": {
-          "value": 1185813,
-          "likes": 8652,
-          "downloads": 1177161,
+          "value": 1274598,
+          "likes": 8698,
+          "downloads": 1265900,
           "handle": "ByteDance",
           "url": "https://huggingface.co/api/models?author=ByteDance&limit=1000",
           "inheritedFrom": "bytedance"
         },
         "bilibili": {
-          "value": 6106660,
+          "value": 3761355,
           "numResults": 1000,
-          "sumTop20Plays": 6106660,
+          "sumTop20Plays": 3761355,
           "handle": "豆包",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%B1%86%E5%8C%85"
         }
       }
     },
     {
-      "key": "phi",
-      "title": "Phi",
-      "group": "model",
-      "rank": 10,
-      "score": 0.504283,
-      "lowConfidence": false,
-      "inherited": [
-        "github",
-        "npm"
-      ],
-      "missing": [],
-      "sources": {
-        "github": {
-          "value": 133236,
-          "handle": "microsoft",
-          "url": "https://api.github.com/orgs/microsoft",
-          "inheritedFrom": "microsoft"
-        },
-        "npm": {
-          "value": 653024,
-          "handle": "botbuilder",
-          "url": "https://api.npmjs.org/downloads/point/last-week/botbuilder",
-          "inheritedFrom": "microsoft"
-        },
-        "wikipedia": {
-          "value": 5631,
-          "handle": "en:Phi_(language_model)",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Phi_(language_model)/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "Phi_(language_model)",
-              "views": 5631
-            }
-          }
-        },
-        "huggingface": {
-          "value": 2588133,
-          "likes": 20976,
-          "downloads": 2567157,
-          "handle": "microsoft (search: phi)",
-          "url": "https://huggingface.co/api/models?author=microsoft&limit=1000&search=phi"
-        },
-        "bilibili": {
-          "value": 997533,
-          "numResults": 1000,
-          "sumTop20Plays": 997533,
-          "handle": "Phi 模型",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Phi%20%E6%A8%A1%E5%9E%8B"
-        }
-      }
-    },
-    {
-      "key": "kimi",
-      "title": "Kimi",
+      "key": "grok",
+      "title": "Grok",
       "group": "model",
       "rank": 11,
-      "score": 0.502448,
+      "score": 0.62394,
       "lowConfidence": false,
       "inherited": [
         "github"
@@ -2177,39 +3115,70 @@
       ],
       "sources": {
         "github": {
-          "value": 10076,
-          "handle": "MoonshotAI",
-          "url": "https://api.github.com/orgs/MoonshotAI",
-          "inheritedFrom": "moonshot"
+          "value": 14498,
+          "handle": "xai-org",
+          "url": "https://api.github.com/orgs/xai-org",
+          "inheritedFrom": "xai"
         },
         "wikipedia": {
-          "value": 115259,
-          "handle": "en:Kimi_(chatbot) | zh:Kimi",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Kimi_(chatbot)/monthly/20260501/20261031",
+          "value": 353251,
+          "handle": "en:Grok_(chatbot) | zh:Grok",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Grok_(chatbot)/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Kimi_(chatbot)",
-              "views": 114195
+              "title": "Grok_(chatbot)",
+              "views": 320265
             },
             "zh": {
-              "title": "Kimi",
-              "views": 1064
+              "title": "Grok",
+              "views": 32986
             }
           }
         },
         "huggingface": {
-          "value": 2094893,
-          "likes": 27031,
-          "downloads": 2067862,
-          "handle": "moonshotai (search: kimi)",
-          "url": "https://huggingface.co/api/models?author=moonshotai&limit=1000&search=kimi"
+          "value": 8623,
+          "likes": 3712,
+          "downloads": 4911,
+          "handle": "xai-org (search: grok)",
+          "url": "https://huggingface.co/api/models?author=xai-org&limit=1000&search=grok"
         },
         "bilibili": {
-          "value": 251605,
+          "value": 2640154,
           "numResults": 1000,
-          "sumTop20Plays": 251605,
-          "handle": "Kimi AI",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Kimi%20AI"
+          "sumTop20Plays": 2640154,
+          "handle": "Grok AI",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Grok%20AI"
+        }
+      }
+    },
+    {
+      "key": "hermes",
+      "title": "Hermes",
+      "group": "model",
+      "rank": 12,
+      "score": 0.597222,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 10713,
+          "handle": "NousResearch",
+          "url": "https://api.github.com/orgs/NousResearch",
+          "inheritedFrom": "nousresearch"
+        },
+        "huggingface": {
+          "value": 617348,
+          "likes": 7353,
+          "downloads": 609995,
+          "handle": "NousResearch (search: Hermes)",
+          "url": "https://huggingface.co/api/models?author=NousResearch&limit=1000&search=Hermes"
         }
       }
     },
@@ -2217,8 +3186,8 @@
       "key": "nemotron",
       "title": "Nemotron",
       "group": "model",
-      "rank": 12,
-      "score": 0.501609,
+      "rank": 13,
+      "score": 0.593344,
       "lowConfidence": false,
       "inherited": [
         "github"
@@ -2228,44 +3197,44 @@
       ],
       "sources": {
         "github": {
-          "value": 32404,
+          "value": 33952,
           "handle": "nvidia",
           "url": "https://api.github.com/orgs/nvidia",
           "inheritedFrom": "nvidia"
         },
         "wikipedia": {
-          "value": 13373,
+          "value": 12448,
           "handle": "en:Nemotron",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Nemotron/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Nemotron",
-              "views": 13373
+              "views": 12448
             }
           }
         },
         "huggingface": {
-          "value": 14573524,
-          "likes": 27583,
-          "downloads": 14545941,
+          "value": 11049051,
+          "likes": 30662,
+          "downloads": 11018389,
           "handle": "nvidia (search: nemotron)",
           "url": "https://huggingface.co/api/models?author=nvidia&limit=1000&search=nemotron"
         },
         "bilibili": {
-          "value": 120646,
+          "value": 137096,
           "numResults": 1000,
-          "sumTop20Plays": 120646,
+          "sumTop20Plays": 137096,
           "handle": "Nemotron",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Nemotron"
         }
       }
     },
     {
-      "key": "minimax",
-      "title": "MiniMax",
+      "key": "glm",
+      "title": "GLM",
       "group": "model",
-      "rank": 13,
-      "score": 0.454494,
+      "rank": 14,
+      "score": 0.568469,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -2273,38 +3242,177 @@
       ],
       "sources": {
         "github": {
-          "value": 8108,
+          "value": 6709,
+          "handle": "zai-org",
+          "url": "https://api.github.com/orgs/zai-org"
+        },
+        "wikipedia": {
+          "value": 6686,
+          "handle": "en:ChatGLM | zh:智谱清言",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/ChatGLM/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "ChatGLM",
+              "views": 129
+            },
+            "zh": {
+              "title": "智谱清言",
+              "views": 6557
+            }
+          }
+        },
+        "huggingface": {
+          "value": 12273610,
+          "likes": 34316,
+          "downloads": 12239294,
+          "handle": "zai-org (search: glm)",
+          "url": "https://huggingface.co/api/models?author=zai-org&limit=1000&search=glm"
+        },
+        "bilibili": {
+          "value": 931075,
+          "numResults": 1000,
+          "sumTop20Plays": 931075,
+          "handle": "智谱GLM",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E6%99%BA%E8%B0%B1GLM"
+        }
+      }
+    },
+    {
+      "key": "minimax",
+      "title": "MiniMax",
+      "group": "model",
+      "rank": 15,
+      "score": 0.567552,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 8308,
           "handle": "MiniMax-AI",
           "url": "https://api.github.com/orgs/MiniMax-AI"
         },
         "wikipedia": {
-          "value": 36625,
+          "value": 31961,
           "handle": "en:MiniMax_(company) | zh:MiniMax",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/MiniMax_(company)/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "MiniMax_(company)",
-              "views": 10454
+              "views": 8177
             },
             "zh": {
               "title": "MiniMax",
-              "views": 26171
+              "views": 23784
             }
           }
         },
         "huggingface": {
-          "value": 8448851,
-          "likes": 17956,
-          "downloads": 8430895,
+          "value": 7971383,
+          "likes": 21970,
+          "downloads": 7949413,
           "handle": "MiniMaxAI (search: minimax)",
           "url": "https://huggingface.co/api/models?author=MiniMaxAI&limit=1000&search=minimax"
         },
         "bilibili": {
-          "value": 282650,
+          "value": 291278,
           "numResults": 1000,
-          "sumTop20Plays": 282650,
+          "sumTop20Plays": 291278,
           "handle": "MiniMax AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=MiniMax%20AI"
+        }
+      }
+    },
+    {
+      "key": "perplexity",
+      "title": "Perplexity",
+      "group": "model",
+      "rank": 16,
+      "score": 0.559612,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 2845,
+          "handle": "perplexityai",
+          "url": "https://api.github.com/orgs/perplexityai"
+        },
+        "wikipedia": {
+          "value": 454512,
+          "handle": "en:Perplexity_AI",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Perplexity_AI/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Perplexity_AI",
+              "views": 454512
+            }
+          }
+        },
+        "huggingface": {
+          "value": 148768,
+          "likes": 1601,
+          "downloads": 147167,
+          "handle": "perplexity-ai",
+          "url": "https://huggingface.co/api/models?author=perplexity-ai&limit=1000"
+        },
+        "bilibili": {
+          "value": 583523,
+          "numResults": 1000,
+          "sumTop20Plays": 583523,
+          "handle": "Perplexity AI",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Perplexity%20AI"
+        }
+      }
+    },
+    {
+      "key": "flux",
+      "title": "FLUX",
+      "group": "model",
+      "rank": 17,
+      "score": 0.559067,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 2610,
+          "handle": "black-forest-labs",
+          "url": "https://api.github.com/orgs/black-forest-labs",
+          "inheritedFrom": "bfl"
+        },
+        "wikipedia": {
+          "value": 35031,
+          "handle": "en:Flux_(text-to-image_model)",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Flux_(text-to-image_model)/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Flux_(text-to-image_model)",
+              "views": 35031
+            }
+          }
+        },
+        "huggingface": {
+          "value": 4609717,
+          "likes": 48633,
+          "downloads": 4561084,
+          "handle": "black-forest-labs (search: FLUX)",
+          "url": "https://huggingface.co/api/models?author=black-forest-labs&limit=1000&search=FLUX"
+        },
+        "bilibili": {
+          "value": 541916,
+          "numResults": 1000,
+          "sumTop20Plays": 541916,
+          "handle": "FLUX 生图",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=FLUX%20%E7%94%9F%E5%9B%BE"
         }
       }
     },
@@ -2312,8 +3420,8 @@
       "key": "nova",
       "title": "Nova",
       "group": "model",
-      "rank": 14,
-      "score": 0.435423,
+      "rank": 18,
+      "score": 0.533249,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -2323,182 +3431,141 @@
       "missing": [],
       "sources": {
         "github": {
-          "value": 17349,
+          "value": 17849,
           "handle": "aws",
           "url": "https://api.github.com/orgs/aws",
           "inheritedFrom": "aws"
         },
         "npm": {
-          "value": 21687534,
+          "value": 22916290,
           "handle": "@aws-sdk/client-bedrock-runtime",
           "url": "https://api.npmjs.org/downloads/point/last-week/%40aws-sdk%2Fclient-bedrock-runtime",
           "inheritedFrom": "aws"
         },
         "wikipedia": {
-          "value": 802,
+          "value": 606,
           "handle": "en:Amazon_Nova",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Amazon_Nova/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Amazon_Nova",
-              "views": 802
+              "views": 606
             }
           }
         },
         "huggingface": {
-          "value": 21259833,
-          "likes": 2181,
-          "downloads": 21257652,
+          "value": 16354496,
+          "likes": 2247,
+          "downloads": 16352249,
           "handle": "amazon",
           "url": "https://huggingface.co/api/models?author=amazon&limit=1000",
           "inheritedFrom": "aws"
         },
         "bilibili": {
-          "value": 159184,
+          "value": 870307,
           "numResults": 1000,
-          "sumTop20Plays": 159184,
+          "sumTop20Plays": 870307,
           "handle": "Amazon Nova",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Amazon%20Nova"
         }
       }
     },
     {
-      "key": "perplexity",
-      "title": "Perplexity",
+      "key": "phi",
+      "title": "Phi",
       "group": "model",
-      "rank": 15,
-      "score": 0.430202,
+      "rank": 19,
+      "score": 0.509788,
       "lowConfidence": false,
-      "inherited": [],
-      "missing": [
+      "inherited": [
+        "github",
         "npm"
       ],
+      "missing": [],
       "sources": {
         "github": {
-          "value": 2677,
-          "handle": "perplexityai",
-          "url": "https://api.github.com/orgs/perplexityai"
+          "value": 135086,
+          "handle": "microsoft",
+          "url": "https://api.github.com/orgs/microsoft",
+          "inheritedFrom": "microsoft"
+        },
+        "npm": {
+          "value": 533624,
+          "handle": "botbuilder",
+          "url": "https://api.npmjs.org/downloads/point/last-week/botbuilder",
+          "inheritedFrom": "microsoft"
         },
         "wikipedia": {
-          "value": 466786,
-          "handle": "en:Perplexity_AI",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Perplexity_AI/monthly/20260501/20261031",
+          "value": 4785,
+          "handle": "en:Phi_(language_model)",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Phi_(language_model)/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Perplexity_AI",
-              "views": 466786
+              "title": "Phi_(language_model)",
+              "views": 4785
             }
           }
         },
         "huggingface": {
-          "value": 405764,
-          "likes": 1288,
-          "downloads": 404476,
-          "handle": "perplexity-ai",
-          "url": "https://huggingface.co/api/models?author=perplexity-ai&limit=1000"
+          "value": 2104970,
+          "likes": 21043,
+          "downloads": 2083927,
+          "handle": "microsoft (search: phi)",
+          "url": "https://huggingface.co/api/models?author=microsoft&limit=1000&search=phi"
         },
         "bilibili": {
-          "value": 127809,
+          "value": 92644,
           "numResults": 1000,
-          "sumTop20Plays": 127809,
-          "handle": "Perplexity AI",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Perplexity%20AI"
+          "sumTop20Plays": 92644,
+          "handle": "Phi 模型",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Phi%20%E6%A8%A1%E5%9E%8B"
         }
       }
     },
     {
-      "key": "glm",
-      "title": "GLM",
+      "key": "granite",
+      "title": "Granite",
       "group": "model",
-      "rank": 16,
-      "score": 0.429337,
+      "rank": 20,
+      "score": 0.494515,
       "lowConfidence": false,
-      "inherited": [],
+      "inherited": [
+        "github"
+      ],
       "missing": [
         "npm"
       ],
       "sources": {
         "github": {
-          "value": 6503,
-          "handle": "zai-org",
-          "url": "https://api.github.com/orgs/zai-org"
+          "value": 9107,
+          "handle": "IBM",
+          "url": "https://api.github.com/orgs/IBM",
+          "inheritedFrom": "ibm"
         },
         "wikipedia": {
-          "value": 7657,
-          "handle": "en:ChatGLM | zh:智谱清言",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/ChatGLM/monthly/20260501/20261031",
+          "value": 6630,
+          "handle": "en:IBM_Granite",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/IBM_Granite/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "ChatGLM",
-              "views": 391
-            },
-            "zh": {
-              "title": "智谱清言",
-              "views": 7266
+              "title": "IBM_Granite",
+              "views": 6630
             }
           }
         },
         "huggingface": {
-          "value": 16270196,
-          "likes": 33610,
-          "downloads": 16236586,
-          "handle": "zai-org (search: glm)",
-          "url": "https://huggingface.co/api/models?author=zai-org&limit=1000&search=glm"
+          "value": 16158989,
+          "likes": 11527,
+          "downloads": 16147462,
+          "handle": "ibm-granite (search: granite)",
+          "url": "https://huggingface.co/api/models?author=ibm-granite&limit=1000&search=granite"
         },
         "bilibili": {
-          "value": 683247,
+          "value": 15039,
           "numResults": 1000,
-          "sumTop20Plays": 683247,
-          "handle": "智谱GLM",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E6%99%BA%E8%B0%B1GLM"
-        }
-      }
-    },
-    {
-      "key": "stepfun",
-      "title": "StepFun",
-      "group": "model",
-      "rank": 17,
-      "score": 0.374552,
-      "lowConfidence": false,
-      "inherited": [],
-      "missing": [
-        "npm"
-      ],
-      "sources": {
-        "github": {
-          "value": 1837,
-          "handle": "stepfun-ai",
-          "url": "https://api.github.com/orgs/stepfun-ai"
-        },
-        "wikipedia": {
-          "value": 29910,
-          "handle": "en:StepFun | zh:阶跃星辰",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/StepFun/monthly/20260501/20261031",
-          "detail": {
-            "en": {
-              "title": "StepFun",
-              "views": 20190
-            },
-            "zh": {
-              "title": "阶跃星辰",
-              "views": 9720
-            }
-          }
-        },
-        "huggingface": {
-          "value": 532688,
-          "likes": 7855,
-          "downloads": 524833,
-          "handle": "stepfun-ai (search: step)",
-          "url": "https://huggingface.co/api/models?author=stepfun-ai&limit=1000&search=step"
-        },
-        "bilibili": {
-          "value": 3795027,
-          "numResults": 1000,
-          "sumTop20Plays": 3795027,
-          "handle": "阶跃星辰",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E9%98%B6%E8%B7%83%E6%98%9F%E8%BE%B0"
+          "sumTop20Plays": 15039,
+          "handle": "IBM Granite",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=IBM%20Granite"
         }
       }
     },
@@ -2506,8 +3573,8 @@
       "key": "hailuo",
       "title": "Hailuo",
       "group": "model",
-      "rank": 18,
-      "score": 0.364259,
+      "rank": 21,
+      "score": 0.480214,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -2518,92 +3585,133 @@
       ],
       "sources": {
         "github": {
-          "value": 8108,
+          "value": 8308,
           "handle": "MiniMax-AI",
           "url": "https://api.github.com/orgs/MiniMax-AI",
           "inheritedFrom": "minimax"
         },
         "wikipedia": {
-          "value": 367,
+          "value": 231,
           "handle": "en:Hailuo_AI",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Hailuo_AI/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Hailuo_AI",
-              "views": 367
+              "views": 231
             }
           }
         },
         "huggingface": {
-          "value": 8448851,
-          "likes": 17956,
-          "downloads": 8430895,
+          "value": 7971383,
+          "likes": 21970,
+          "downloads": 7949413,
           "handle": "MiniMaxAI (search: minimax)",
           "url": "https://huggingface.co/api/models?author=MiniMaxAI&limit=1000&search=minimax",
           "inheritedFrom": "minimax"
         },
         "bilibili": {
-          "value": 540501,
+          "value": 1474339,
           "numResults": 1000,
-          "sumTop20Plays": 540501,
+          "sumTop20Plays": 1474339,
           "handle": "海螺AI",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E6%B5%B7%E8%9E%BAAI"
         }
       }
     },
     {
-      "key": "hunyuan",
-      "title": "Hunyuan",
+      "key": "xiaomimimo",
+      "title": "Xiaomi MiMo",
       "group": "model",
-      "rank": 19,
-      "score": 0.330135,
+      "rank": 22,
+      "score": 0.478376,
       "lowConfidence": false,
-      "inherited": [
-        "github",
+      "inherited": [],
+      "missing": [
         "npm"
       ],
-      "missing": [],
       "sources": {
         "github": {
-          "value": 15072,
-          "handle": "Tencent",
-          "url": "https://api.github.com/orgs/Tencent",
-          "inheritedFrom": "tencent"
-        },
-        "npm": {
-          "value": 47629,
-          "handle": "tencentcloud-sdk-nodejs",
-          "url": "https://api.npmjs.org/downloads/point/last-week/tencentcloud-sdk-nodejs",
-          "inheritedFrom": "tencent"
+          "value": 2470,
+          "handle": "XiaomiMiMo",
+          "url": "https://api.github.com/orgs/XiaomiMiMo"
         },
         "wikipedia": {
-          "value": 2073,
-          "handle": "en:Hunyuan | zh:腾讯混元",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Hunyuan/monthly/20260501/20261031",
+          "value": 16874,
+          "handle": "en:Xiaomi_MiMo | zh:小米MiMo",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Xiaomi_MiMo/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Hunyuan",
-              "views": 511
+              "title": "Xiaomi_MiMo",
+              "views": 12951
             },
             "zh": {
-              "title": "腾讯混元",
-              "views": 1562
+              "title": "小米MiMo",
+              "views": 3923
             }
           }
         },
         "huggingface": {
-          "value": 1322734,
-          "likes": 18821,
-          "downloads": 1303913,
-          "handle": "tencent (search: hunyuan)",
-          "url": "https://huggingface.co/api/models?author=tencent&limit=1000&search=hunyuan"
+          "value": 313542,
+          "likes": 5988,
+          "downloads": 307554,
+          "handle": "XiaomiMiMo (search: mimo)",
+          "url": "https://huggingface.co/api/models?author=XiaomiMiMo&limit=1000&search=mimo"
         },
         "bilibili": {
-          "value": 293405,
+          "value": 3409114,
           "numResults": 1000,
-          "sumTop20Plays": 293405,
-          "handle": "腾讯混元",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%85%BE%E8%AE%AF%E6%B7%B7%E5%85%83"
+          "sumTop20Plays": 3409114,
+          "handle": "小米MiMo",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E5%B0%8F%E7%B1%B3MiMo"
+        }
+      }
+    },
+    {
+      "key": "bge",
+      "title": "BGE",
+      "group": "model",
+      "rank": 23,
+      "score": 0.450616,
+      "lowConfidence": false,
+      "inherited": [
+        "github",
+        "wikipedia"
+      ],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 1051,
+          "handle": "FlagOpen",
+          "url": "https://api.github.com/orgs/FlagOpen",
+          "inheritedFrom": "baai"
+        },
+        "wikipedia": {
+          "value": 2771,
+          "handle": "en:Beijing_Academy_of_Artificial_Intelligence",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Beijing_Academy_of_Artificial_Intelligence/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Beijing_Academy_of_Artificial_Intelligence",
+              "views": 2771
+            }
+          },
+          "inheritedFrom": "baai"
+        },
+        "huggingface": {
+          "value": 125385059,
+          "likes": 10855,
+          "downloads": 125374204,
+          "handle": "BAAI (search: bge)",
+          "url": "https://huggingface.co/api/models?author=BAAI&limit=1000&search=bge"
+        },
+        "bilibili": {
+          "value": 696245,
+          "numResults": 1000,
+          "sumTop20Plays": 696245,
+          "handle": "BGE-M3",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=BGE-M3"
         }
       }
     },
@@ -2611,8 +3719,8 @@
       "key": "command",
       "title": "Command",
       "group": "model",
-      "rank": 20,
-      "score": 0.321403,
+      "rank": 24,
+      "score": 0.438024,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -2622,51 +3730,141 @@
       "missing": [],
       "sources": {
         "github": {
-          "value": 1490,
+          "value": 1516,
           "handle": "cohere-ai",
           "url": "https://api.github.com/orgs/cohere-ai",
           "inheritedFrom": "cohere"
         },
         "npm": {
-          "value": 674523,
+          "value": 616237,
           "handle": "cohere-ai",
           "url": "https://api.npmjs.org/downloads/point/last-week/cohere-ai",
           "inheritedFrom": "cohere"
         },
         "wikipedia": {
-          "value": 88897,
+          "value": 84448,
           "handle": "en:Cohere",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Cohere/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Cohere",
-              "views": 88897
+              "views": 84448
             }
           },
           "inheritedFrom": "cohere"
         },
         "huggingface": {
-          "value": 96596,
-          "likes": 5611,
-          "downloads": 90985,
+          "value": 182066,
+          "likes": 5640,
+          "downloads": 176426,
           "handle": "CohereLabs (search: command)",
           "url": "https://huggingface.co/api/models?author=CohereLabs&limit=1000&search=command"
         },
         "bilibili": {
-          "value": 62003,
+          "value": 59292,
           "numResults": 1000,
-          "sumTop20Plays": 62003,
+          "sumTop20Plays": 59292,
           "handle": "Command R",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Command%20R"
         }
       }
     },
     {
-      "key": "xiaomimimo",
-      "title": "Xiaomi MiMo",
+      "key": "aya",
+      "title": "Aya",
       "group": "model",
-      "rank": 21,
-      "score": 0.31946,
+      "rank": 25,
+      "score": 0.423424,
+      "lowConfidence": false,
+      "inherited": [
+        "bilibili",
+        "github",
+        "npm",
+        "wikipedia"
+      ],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 1516,
+          "handle": "cohere-ai",
+          "url": "https://api.github.com/orgs/cohere-ai",
+          "inheritedFrom": "cohere"
+        },
+        "npm": {
+          "value": 616237,
+          "handle": "cohere-ai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/cohere-ai",
+          "inheritedFrom": "cohere"
+        },
+        "wikipedia": {
+          "value": 84448,
+          "handle": "en:Cohere",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Cohere/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Cohere",
+              "views": 84448
+            }
+          },
+          "inheritedFrom": "cohere"
+        },
+        "huggingface": {
+          "value": 100901,
+          "likes": 3238,
+          "downloads": 97663,
+          "handle": "CohereLabs (search: aya)",
+          "url": "https://huggingface.co/api/models?author=CohereLabs&limit=1000&search=aya"
+        },
+        "bilibili": {
+          "value": 86829,
+          "numResults": 1000,
+          "sumTop20Plays": 86829,
+          "handle": "Cohere",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Cohere",
+          "inheritedFrom": "cohere"
+        }
+      }
+    },
+    {
+      "key": "internlm",
+      "title": "InternLM",
+      "group": "model",
+      "rank": 26,
+      "score": 0.421413,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 2907,
+          "handle": "InternLM",
+          "url": "https://api.github.com/orgs/InternLM"
+        },
+        "huggingface": {
+          "value": 553111,
+          "likes": 4952,
+          "downloads": 548159,
+          "handle": "internlm (search: internlm)",
+          "url": "https://huggingface.co/api/models?author=internlm&limit=1000&search=internlm"
+        },
+        "bilibili": {
+          "value": 33450,
+          "numResults": 1000,
+          "sumTop20Plays": 33450,
+          "handle": "InternLM",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=InternLM"
+        }
+      }
+    },
+    {
+      "key": "stepfun",
+      "title": "StepFun",
+      "group": "model",
+      "rank": 27,
+      "score": 0.419572,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -2674,47 +3872,47 @@
       ],
       "sources": {
         "github": {
-          "value": 2422,
-          "handle": "XiaomiMiMo",
-          "url": "https://api.github.com/orgs/XiaomiMiMo"
+          "value": 1857,
+          "handle": "stepfun-ai",
+          "url": "https://api.github.com/orgs/stepfun-ai"
         },
         "wikipedia": {
-          "value": 20274,
-          "handle": "en:Xiaomi_MiMo | zh:小米MiMo",
-          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Xiaomi_MiMo/monthly/20260501/20261031",
+          "value": 26144,
+          "handle": "en:StepFun | zh:阶跃星辰",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/StepFun/monthly/20260501/20261031",
           "detail": {
             "en": {
-              "title": "Xiaomi_MiMo",
-              "views": 14785
+              "title": "StepFun",
+              "views": 18209
             },
             "zh": {
-              "title": "小米MiMo",
-              "views": 5489
+              "title": "阶跃星辰",
+              "views": 7935
             }
           }
         },
         "huggingface": {
-          "value": 375985,
-          "likes": 5857,
-          "downloads": 370128,
-          "handle": "XiaomiMiMo (search: mimo)",
-          "url": "https://huggingface.co/api/models?author=XiaomiMiMo&limit=1000&search=mimo"
+          "value": 585224,
+          "likes": 7914,
+          "downloads": 577310,
+          "handle": "stepfun-ai (search: step)",
+          "url": "https://huggingface.co/api/models?author=stepfun-ai&limit=1000&search=step"
         },
         "bilibili": {
-          "value": 666471,
+          "value": 79651,
           "numResults": 1000,
-          "sumTop20Plays": 666471,
-          "handle": "小米MiMo",
-          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E5%B0%8F%E7%B1%B3MiMo"
+          "sumTop20Plays": 79651,
+          "handle": "阶跃星辰",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E9%98%B6%E8%B7%83%E6%98%9F%E8%BE%B0"
         }
       }
     },
     {
-      "key": "ernie",
-      "title": "ERNIE",
+      "key": "hunyuan",
+      "title": "Hunyuan",
       "group": "model",
-      "rank": 22,
-      "score": 0.264103,
+      "rank": 28,
+      "score": 0.40048,
       "lowConfidence": false,
       "inherited": [
         "github",
@@ -2723,45 +3921,286 @@
       "missing": [],
       "sources": {
         "github": {
-          "value": 3259,
+          "value": 15427,
+          "handle": "Tencent",
+          "url": "https://api.github.com/orgs/Tencent",
+          "inheritedFrom": "tencent"
+        },
+        "npm": {
+          "value": 32417,
+          "handle": "tencentcloud-sdk-nodejs",
+          "url": "https://api.npmjs.org/downloads/point/last-week/tencentcloud-sdk-nodejs",
+          "inheritedFrom": "tencent"
+        },
+        "wikipedia": {
+          "value": 998,
+          "handle": "en:Hunyuan | zh:腾讯混元",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Hunyuan/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Hunyuan",
+              "views": 372
+            },
+            "zh": {
+              "title": "腾讯混元",
+              "views": 626
+            }
+          }
+        },
+        "huggingface": {
+          "value": 1453080,
+          "likes": 19088,
+          "downloads": 1433992,
+          "handle": "tencent (search: hunyuan)",
+          "url": "https://huggingface.co/api/models?author=tencent&limit=1000&search=hunyuan"
+        },
+        "bilibili": {
+          "value": 252877,
+          "numResults": 1000,
+          "sumTop20Plays": 252877,
+          "handle": "腾讯混元",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%85%BE%E8%AE%AF%E6%B7%B7%E5%85%83"
+        }
+      }
+    },
+    {
+      "key": "lfm",
+      "title": "LFM",
+      "group": "model",
+      "rank": 29,
+      "score": 0.38604,
+      "lowConfidence": false,
+      "inherited": [
+        "github",
+        "wikipedia"
+      ],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 1146,
+          "handle": "Liquid4All",
+          "url": "https://api.github.com/orgs/Liquid4All",
+          "inheritedFrom": "liquid"
+        },
+        "wikipedia": {
+          "value": 3935,
+          "handle": "en:Liquid_AI",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Liquid_AI/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Liquid_AI",
+              "views": 3935
+            }
+          },
+          "inheritedFrom": "liquid"
+        },
+        "huggingface": {
+          "value": 4750876,
+          "likes": 20732,
+          "downloads": 4730144,
+          "handle": "LiquidAI (search: LFM)",
+          "url": "https://huggingface.co/api/models?author=LiquidAI&limit=1000&search=LFM"
+        }
+      }
+    },
+    {
+      "key": "skywork",
+      "title": "Skywork",
+      "group": "model",
+      "rank": 30,
+      "score": 0.382804,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 1887,
+          "handle": "SkyworkAI",
+          "url": "https://api.github.com/orgs/SkyworkAI"
+        },
+        "huggingface": {
+          "value": 121307,
+          "likes": 3411,
+          "downloads": 117896,
+          "handle": "Skywork",
+          "url": "https://huggingface.co/api/models?author=Skywork&limit=1000"
+        }
+      }
+    },
+    {
+      "key": "ernie",
+      "title": "ERNIE",
+      "group": "model",
+      "rank": 31,
+      "score": 0.377791,
+      "lowConfidence": false,
+      "inherited": [
+        "github",
+        "npm"
+      ],
+      "missing": [],
+      "sources": {
+        "github": {
+          "value": 3343,
           "handle": "baidu",
           "url": "https://api.github.com/orgs/baidu",
           "inheritedFrom": "baidu"
         },
         "npm": {
-          "value": 977,
+          "value": 790,
           "handle": "baidu-aip-sdk",
           "url": "https://api.npmjs.org/downloads/point/last-week/baidu-aip-sdk",
           "inheritedFrom": "baidu"
         },
         "wikipedia": {
-          "value": 21442,
+          "value": 18216,
           "handle": "en:Ernie_Bot | zh:文心一言",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Ernie_Bot/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "Ernie_Bot",
-              "views": 12242
+              "views": 10310
             },
             "zh": {
               "title": "文心一言",
-              "views": 9200
+              "views": 7906
             }
           }
         },
         "huggingface": {
-          "value": 121076,
-          "likes": 3627,
-          "downloads": 117449,
+          "value": 218781,
+          "likes": 5012,
+          "downloads": 213769,
           "handle": "baidu (search: ernie)",
           "url": "https://huggingface.co/api/models?author=baidu&limit=1000&search=ernie"
         },
         "bilibili": {
-          "value": 1185944,
+          "value": 556102,
           "numResults": 1000,
-          "sumTop20Plays": 1185944,
+          "sumTop20Plays": 556102,
           "handle": "文心一言",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E6%96%87%E5%BF%83%E4%B8%80%E8%A8%80"
+        }
+      }
+    },
+    {
+      "key": "fishspeech",
+      "title": "Fish Speech",
+      "group": "model",
+      "rank": 32,
+      "score": 0.372765,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 4294,
+          "handle": "fishaudio",
+          "url": "https://api.github.com/orgs/fishaudio",
+          "inheritedFrom": "fishaudio"
+        },
+        "huggingface": {
+          "value": 8317,
+          "likes": 1570,
+          "downloads": 6747,
+          "handle": "fishaudio (search: fish-speech)",
+          "url": "https://huggingface.co/api/models?author=fishaudio&limit=1000&search=fish-speech"
+        },
+        "bilibili": {
+          "value": 199889,
+          "numResults": 1000,
+          "sumTop20Plays": 199889,
+          "handle": "Fish Speech",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=Fish%20Speech"
+        }
+      }
+    },
+    {
+      "key": "jinaembeddings",
+      "title": "Jina Embeddings",
+      "group": "model",
+      "rank": 33,
+      "score": 0.371366,
+      "lowConfidence": false,
+      "inherited": [
+        "github",
+        "npm"
+      ],
+      "missing": [
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 4274,
+          "handle": "jina-ai",
+          "url": "https://api.github.com/orgs/jina-ai",
+          "inheritedFrom": "jina"
+        },
+        "npm": {
+          "value": 55,
+          "handle": "jinaai",
+          "url": "https://api.npmjs.org/downloads/point/last-week/jinaai",
+          "inheritedFrom": "jina"
+        },
+        "huggingface": {
+          "value": 3860185,
+          "likes": 4142,
+          "downloads": 3856043,
+          "handle": "jinaai (search: jina-embeddings)",
+          "url": "https://huggingface.co/api/models?author=jinaai&limit=1000&search=jina-embeddings"
+        },
+        "bilibili": {
+          "value": 80356,
+          "numResults": 1000,
+          "sumTop20Plays": 80356,
+          "handle": "jina-embeddings",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=jina-embeddings"
+        }
+      }
+    },
+    {
+      "key": "longcat",
+      "title": "LongCat",
+      "group": "model",
+      "rank": 34,
+      "score": 0.364643,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 1304,
+          "handle": "meituan-longcat",
+          "url": "https://api.github.com/orgs/meituan-longcat"
+        },
+        "huggingface": {
+          "value": 117534,
+          "likes": 5407,
+          "downloads": 112127,
+          "handle": "meituan-longcat (search: LongCat)",
+          "url": "https://huggingface.co/api/models?author=meituan-longcat&limit=1000&search=LongCat"
+        },
+        "bilibili": {
+          "value": 231433,
+          "numResults": 1000,
+          "sumTop20Plays": 231433,
+          "handle": "LongCat 模型",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=LongCat%20%E6%A8%A1%E5%9E%8B"
         }
       }
     },
@@ -2769,8 +4208,8 @@
       "key": "yi",
       "title": "Yi",
       "group": "model",
-      "rank": 23,
-      "score": 0.232725,
+      "rank": 35,
+      "score": 0.360334,
       "lowConfidence": false,
       "inherited": [],
       "missing": [
@@ -2778,43 +4217,80 @@
       ],
       "sources": {
         "github": {
-          "value": 1244,
+          "value": 1246,
           "handle": "01-ai",
           "url": "https://api.github.com/orgs/01-ai"
         },
         "wikipedia": {
-          "value": 16119,
+          "value": 13570,
           "handle": "en:01.AI",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/01.AI/monthly/20260501/20261031",
           "detail": {
             "en": {
               "title": "01.AI",
-              "views": 16119
+              "views": 13570
             }
           }
         },
         "huggingface": {
-          "value": 255942,
-          "likes": 4445,
-          "downloads": 251497,
+          "value": 311705,
+          "likes": 4447,
+          "downloads": 307258,
           "handle": "01-ai (search: yi)",
           "url": "https://huggingface.co/api/models?author=01-ai&limit=1000&search=yi"
         },
         "bilibili": {
-          "value": 79781,
+          "value": 52423,
           "numResults": 1000,
-          "sumTop20Plays": 79781,
+          "sumTop20Plays": 52423,
           "handle": "零一万物",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E9%9B%B6%E4%B8%80%E4%B8%87%E7%89%A9"
         }
       }
     },
     {
-      "key": "antling",
-      "title": "Ant Ling",
+      "key": "exaone",
+      "title": "EXAONE",
       "group": "model",
-      "rank": 24,
-      "score": 0.165469,
+      "rank": 36,
+      "score": 0.358013,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 285,
+          "handle": "LG-AI-EXAONE",
+          "url": "https://api.github.com/orgs/LG-AI-EXAONE",
+          "inheritedFrom": "lg"
+        },
+        "huggingface": {
+          "value": 738048,
+          "likes": 3711,
+          "downloads": 734337,
+          "handle": "LGAI-EXAONE (search: EXAONE)",
+          "url": "https://huggingface.co/api/models?author=LGAI-EXAONE&limit=1000&search=EXAONE"
+        },
+        "bilibili": {
+          "value": 356280,
+          "numResults": 1000,
+          "sumTop20Plays": 356280,
+          "handle": "EXAONE",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=EXAONE"
+        }
+      }
+    },
+    {
+      "key": "olmo",
+      "title": "OLMo",
+      "group": "model",
+      "rank": 37,
+      "score": 0.3424,
       "lowConfidence": false,
       "inherited": [
         "github"
@@ -2824,35 +4300,394 @@
       ],
       "sources": {
         "github": {
-          "value": 863,
+          "value": 5210,
+          "handle": "allenai",
+          "url": "https://api.github.com/orgs/allenai",
+          "inheritedFrom": "ai2"
+        },
+        "wikipedia": {
+          "value": 145,
+          "handle": "en:OLMo_(language_model)",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/OLMo_(language_model)/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "OLMo_(language_model)",
+              "views": 145
+            }
+          }
+        },
+        "huggingface": {
+          "value": 1592851,
+          "likes": 5012,
+          "downloads": 1587839,
+          "handle": "allenai (search: OLMo)",
+          "url": "https://huggingface.co/api/models?author=allenai&limit=1000&search=OLMo"
+        },
+        "bilibili": {
+          "value": 19447,
+          "numResults": 1000,
+          "sumTop20Plays": 19447,
+          "handle": "OLMo",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=OLMo"
+        }
+      }
+    },
+    {
+      "key": "sensenova",
+      "title": "SenseNova",
+      "group": "model",
+      "rank": 38,
+      "score": 0.316047,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 663,
+          "handle": "OpenSenseNova",
+          "url": "https://api.github.com/orgs/OpenSenseNova"
+        },
+        "huggingface": {
+          "value": 218188,
+          "likes": 3594,
+          "downloads": 214594,
+          "handle": "sensenova",
+          "url": "https://huggingface.co/api/models?author=sensenova&limit=1000"
+        },
+        "bilibili": {
+          "value": 69478,
+          "numResults": 1000,
+          "sumTop20Plays": 69478,
+          "handle": "SenseNova",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=SenseNova"
+        }
+      }
+    },
+    {
+      "key": "falcon",
+      "title": "Falcon",
+      "group": "model",
+      "rank": 39,
+      "score": 0.30418,
+      "lowConfidence": false,
+      "inherited": [
+        "github",
+        "wikipedia"
+      ],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 641,
+          "handle": "tiiuae",
+          "url": "https://api.github.com/orgs/tiiuae",
+          "inheritedFrom": "tii"
+        },
+        "wikipedia": {
+          "value": 4181,
+          "handle": "en:Technology_Innovation_Institute",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Technology_Innovation_Institute/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Technology_Innovation_Institute",
+              "views": 4181
+            }
+          },
+          "inheritedFrom": "tii"
+        },
+        "huggingface": {
+          "value": 464238,
+          "likes": 10306,
+          "downloads": 453932,
+          "handle": "tiiuae (search: Falcon)",
+          "url": "https://huggingface.co/api/models?author=tiiuae&limit=1000&search=Falcon"
+        }
+      }
+    },
+    {
+      "key": "antling",
+      "title": "Ant Ling",
+      "group": "model",
+      "rank": 40,
+      "score": 0.256693,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm"
+      ],
+      "sources": {
+        "github": {
+          "value": 882,
           "handle": "antgroup",
           "url": "https://api.github.com/orgs/antgroup",
           "inheritedFrom": "antgroup"
         },
         "wikipedia": {
-          "value": 1,
+          "value": 0,
           "handle": "zh:灵波",
           "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/zh.wikipedia/all-access/user/%E7%81%B5%E6%B3%A2/monthly/20260501/20261031",
           "detail": {
             "zh": {
               "title": "灵波",
-              "views": 1
+              "views": 0
             }
           }
         },
         "huggingface": {
-          "value": 120674,
-          "likes": 4814,
-          "downloads": 115860,
+          "value": 165315,
+          "likes": 6020,
+          "downloads": 159295,
           "handle": "inclusionAI (search: Ling)",
           "url": "https://huggingface.co/api/models?author=inclusionAI&limit=1000&search=Ling"
         },
         "bilibili": {
-          "value": 336070,
+          "value": 308434,
           "numResults": 1000,
-          "sumTop20Plays": 336070,
+          "sumTop20Plays": 308434,
           "handle": "蚂蚁灵波",
           "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=%E8%9A%82%E8%9A%81%E7%81%B5%E6%B3%A2"
+        }
+      }
+    },
+    {
+      "key": "trinity",
+      "title": "Trinity",
+      "group": "model",
+      "rank": 41,
+      "score": 0.255918,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 671,
+          "handle": "arcee-ai",
+          "url": "https://api.github.com/orgs/arcee-ai",
+          "inheritedFrom": "arcee"
+        },
+        "huggingface": {
+          "value": 44723,
+          "likes": 1102,
+          "downloads": 43621,
+          "handle": "arcee-ai (search: Trinity)",
+          "url": "https://huggingface.co/api/models?author=arcee-ai&limit=1000&search=Trinity"
+        }
+      }
+    },
+    {
+      "key": "dotsocr",
+      "title": "dots.ocr",
+      "group": "model",
+      "rank": 42,
+      "score": 0.253914,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 424,
+          "handle": "studio-dots-ai",
+          "url": "https://api.github.com/orgs/studio-dots-ai",
+          "inheritedFrom": "dotsstudio"
+        },
+        "huggingface": {
+          "value": 189873,
+          "likes": 1363,
+          "downloads": 188510,
+          "handle": "dots-studio (search: dots.ocr)",
+          "url": "https://huggingface.co/api/models?author=dots-studio&limit=1000&search=dots.ocr"
+        }
+      }
+    },
+    {
+      "key": "solar",
+      "title": "Solar",
+      "group": "model",
+      "rank": 43,
+      "score": 0.249077,
+      "lowConfidence": false,
+      "inherited": [
+        "github",
+        "wikipedia"
+      ],
+      "missing": [
+        "npm",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 296,
+          "handle": "UpstageAI",
+          "url": "https://api.github.com/orgs/UpstageAI",
+          "inheritedFrom": "upstage"
+        },
+        "wikipedia": {
+          "value": 4900,
+          "handle": "en:Upstage_(company)",
+          "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Upstage_(company)/monthly/20260501/20261031",
+          "detail": {
+            "en": {
+              "title": "Upstage_(company)",
+              "views": 4900
+            }
+          },
+          "inheritedFrom": "upstage"
+        },
+        "huggingface": {
+          "value": 202721,
+          "likes": 3104,
+          "downloads": 199617,
+          "handle": "upstage (search: Solar)",
+          "url": "https://huggingface.co/api/models?author=upstage&limit=1000&search=Solar"
+        }
+      }
+    },
+    {
+      "key": "llava",
+      "title": "LLaVA",
+      "group": "model",
+      "rank": 44,
+      "score": 0.231959,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 225,
+          "handle": "LLaVA-VL",
+          "url": "https://api.github.com/orgs/LLaVA-VL"
+        },
+        "huggingface": {
+          "value": 63887,
+          "likes": 798,
+          "downloads": 63089,
+          "handle": "lmms-lab (search: llava)",
+          "url": "https://huggingface.co/api/models?author=lmms-lab&limit=1000&search=llava"
+        },
+        "bilibili": {
+          "value": 171952,
+          "numResults": 1000,
+          "sumTop20Plays": 171952,
+          "handle": "LLaVA",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=LLaVA"
+        }
+      }
+    },
+    {
+      "key": "rwkv",
+      "title": "RWKV",
+      "group": "model",
+      "rank": 45,
+      "score": 0.221632,
+      "lowConfidence": false,
+      "inherited": [],
+      "missing": [
+        "npm",
+        "wikipedia"
+      ],
+      "sources": {
+        "github": {
+          "value": 230,
+          "handle": "RWKV",
+          "url": "https://api.github.com/orgs/RWKV"
+        },
+        "huggingface": {
+          "value": 20776,
+          "likes": 587,
+          "downloads": 20189,
+          "handle": "RWKV",
+          "url": "https://huggingface.co/api/models?author=RWKV&limit=1000"
+        },
+        "bilibili": {
+          "value": 191242,
+          "numResults": 1000,
+          "sumTop20Plays": 191242,
+          "handle": "RWKV",
+          "url": "https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=RWKV"
+        }
+      }
+    },
+    {
+      "key": "rnj",
+      "title": "Rnj",
+      "group": "model",
+      "rank": 46,
+      "score": 0.092211,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 53,
+          "handle": "Essential-AI",
+          "url": "https://api.github.com/orgs/Essential-AI",
+          "inheritedFrom": "essentialai"
+        },
+        "huggingface": {
+          "value": 7857,
+          "likes": 512,
+          "downloads": 7345,
+          "handle": "EssentialAI (search: rnj)",
+          "url": "https://huggingface.co/api/models?author=EssentialAI&limit=1000&search=rnj"
+        }
+      }
+    },
+    {
+      "key": "cogito",
+      "title": "Cogito",
+      "group": "model",
+      "rank": 47,
+      "score": 0.087104,
+      "lowConfidence": false,
+      "inherited": [
+        "github"
+      ],
+      "missing": [
+        "npm",
+        "wikipedia",
+        "bilibili"
+      ],
+      "sources": {
+        "github": {
+          "value": 9,
+          "handle": "deepcogito",
+          "url": "https://api.github.com/orgs/deepcogito",
+          "inheritedFrom": "deepcogito"
+        },
+        "huggingface": {
+          "value": 7741,
+          "likes": 594,
+          "downloads": 7147,
+          "handle": "deepcogito (search: cogito)",
+          "url": "https://huggingface.co/api/models?author=deepcogito&limit=1000&search=cogito"
         }
       }
     }

@@ -63,6 +63,18 @@ describe('match', () => {
     // Model-level brands added with the vendor artwork.
     [pair('custom', 'MiMo-VL-7B', 'MiMo-VL-7B'), 'xiaomimimo'],
     [pair('custom', 'Ling-mini-2.0', 'Ling-mini-2.0'), 'antling'],
+    // Quantized local models, fine-tunes and unrelated names.
+    [pair('lmstudio', 'google/embeddinggemma-300m'), 'gemma'],
+    [pair('strata', 'Qwen3.8-Flash-Next'), 'qwen'],
+    [pair('lmstudio', 'NousResearch/Hermes-3-Llama-3.1-8B'), 'hermes'],
+    [pair('vllm', 'Skywork/Skywork-Reward-Gemma-2-27B-v0.2'), 'skywork'],
+    [pair('xinference', 'deepcogito/cogito-v1-preview-qwen-14B'), 'cogito'],
+    [pair('custom', 'NousResearch/Llama-2-7b-hf'), 'llama'],
+    [pair('custom', 'Skywork/Qwen3-0.6B'), 'qwen'],
+    [pair('custom', 'opaque-solaris-v1'), null],
+    [pair('custom', 'ayaka'), null],
+    [pair('custom', 'mygranite'), null],
+    [pair('strata', 'opaque'), null],
     // Provider-level fallbacks for opaque model ids.
     [pair('deepseek-official', 'chat'), 'deepseek'],
     [pair('google-vertex', 'default'), 'gemini'],
@@ -79,6 +91,34 @@ describe('match', () => {
     for (const [input, expected] of cases) {
       expect(matchModelLogo(input), `${input.provider.id}/${input.model.id}`).toBe(expected);
     }
+  });
+
+  it.each([
+    ['google/gemma-4-31B-it', 'gemma'],
+    ['meituan-longcat/LongCat-2.5', 'longcat'],
+    ['RWKV/RWKV7-G1k-1.5B-20260930', 'rwkv'],
+    ['CohereLabs/tiny-aya-global', 'aya'],
+    ['internlm/internlm3-8b-instruct', 'internlm'],
+    ['black-forest-labs/flux-3-image-klein', 'flux'],
+    ['lmms-lab/llava-onevision-qwen2-7b-ov', 'llava'],
+    ['Skywork/Skywork-Reward-V2-Qwen3-0.6B', 'skywork'],
+    ['sensenova/SenseNova-Loop-9B-GGUF', 'sensenova'],
+    ['allenai/Olmo-3-7B-Instruct', 'olmo'],
+    ['arcee-ai/Trinity-Large-Thinking', 'trinity'],
+    ['LiquidAI/LFM3-Omni-2B', 'lfm'],
+    ['EssentialAI/rnj-1.5-instruct', 'rnj'],
+    ['deepcogito/cogito-671b-v2.1', 'cogito'],
+    ['ibm-granite/granite-4.2-8b', 'granite'],
+    ['tiiuae/Falcon-H1-Tiny-90M-Instruct', 'falcon'],
+    ['LGAI-EXAONE/EXAONE-4.5-33B', 'exaone'],
+    ['upstage/Solar-Open2-250B', 'solar'],
+    ['BAAI/bge-m3', 'bge'],
+    ['jinaai/jina-embeddings-v5-omni-small', 'jinaembeddings'],
+    ['dots-studio/dots.ocr', 'dotsocr'],
+    ['fishaudio/fish-speech-1.5', 'fishspeech'],
+    ['NousResearch/Hermes-4.3-36B-GGUF', 'hermes'],
+  ])('identifies Hugging Face model %s as %s', (id, expected) => {
+    expect(matchModelLogo(pair('huggingface', id))).toBe(expected);
   });
 
   it('every rule key has an entry in LOGO_KEYS', () => {

@@ -15,7 +15,7 @@ file.
 - Upstream: <https://github.com/lobehub/lobe-icons>
 - Source files: <https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/>
 - License: MIT, copyright © 2023 LobeHub
-- Included here: the 45 upstream files committed verbatim under
+- Included here: the 81 upstream files committed verbatim under
   `reference/official/` (one `<slug>.svg` per source mark, sha256 pinned in
   `reference/official/manifest.json`), fitted into 24×24 tiles by
   `scripts/import-logos.ts` to produce `src/logos/official.generated.ts`. The
@@ -45,6 +45,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Niko1221/Strata — MIT
+
+The Strata vendor tile reproduces the three bars of the host application's
+light-theme mark at half scale on a white 24×24 tile. The original file is
+committed as `reference/derived/strata-mark-light.svg`. [Pinned source](https://github.com/Niko1221/Strata/blob/70ac2f24647cbd6c645de9e8916ea30435aa9f86/app/host/public/brand/strata-mark-light.svg)
+
+Copyright (c) 2026 Niko1221 and the Strata contributors. The MIT permission
+notice and warranty disclaimer printed above also apply to this artwork.
+[Upstream license](https://github.com/Niko1221/Strata/blob/70ac2f24647cbd6c645de9e8916ea30435aa9f86/LICENSE)
 
 ## zai-org/GLM-5 — Apache-2.0
 

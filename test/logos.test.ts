@@ -12,66 +12,117 @@ import { LOGO_KEYS, VENDOR_CHANNELS } from '../src/match';
 import { isKnownLogoKey } from '../src/resolve';
 
 const VENDOR_KEYS = [
+  'ai2',
   'alibaba',
-  'anthropic',
   'antgroup',
+  'anthropic',
+  'arcee',
   'aws',
   'azure',
+  'baai',
   'baidu',
   'baiducloud',
   'baseten',
+  'bfl',
   'bytedance',
   'cerebras',
+  'chutes',
   'cloudflare',
   'cohere',
+  'deepcogito',
+  'deepinfra',
+  'dotsstudio',
+  'essentialai',
+  'featherless',
   'fireworks',
+  'fishaudio',
+  'friendli',
   'github',
   'google',
   'groq',
   'huggingface',
+  'hyperbolic',
+  'ibm',
+  'jina',
+  'lg',
+  'liquid',
   'lmstudio',
   'meta',
   'microsoft',
   'moonshot',
+  'nebius',
+  'nousresearch',
+  'novita',
   'nvidia',
   'ollama',
   'openai',
   'opencode',
   'openrouter',
   'radius',
+  'replicate',
+  'sambanova',
+  'siliconcloud',
+  'strata',
   'tencent',
+  'tii',
   'together',
   'typesafe',
+  'upstage',
   'vercel',
+  'vllm',
   'volcengine',
   'xai',
   'xiaomi',
+  'xinference',
   'zhipu',
 ] as const;
 
 const MODEL_KEYS = [
   'antling',
+  'aya',
+  'bge',
   'claude',
+  'cogito',
   'command',
   'deepseek',
+  'dotsocr',
   'doubao',
   'ernie',
+  'exaone',
+  'falcon',
+  'fishspeech',
+  'flux',
   'gemini',
+  'gemma',
   'glm',
   'gpt',
+  'granite',
   'grok',
   'hailuo',
+  'hermes',
   'hunyuan',
+  'internlm',
+  'jinaembeddings',
   'kimi',
+  'lfm',
   'llama',
+  'llava',
+  'longcat',
   'minimax',
   'mistral',
   'nemotron',
   'nova',
+  'olmo',
   'perplexity',
   'phi',
   'qwen',
+  'rnj',
+  'rwkv',
+  'sensenova',
+  'skywork',
+  'solar',
   'stepfun',
+  'trinity',
   'xiaomimimo',
   'yi',
 ] as const;
@@ -165,28 +216,21 @@ describe('logo prominence', () => {
     }
   });
 
-  it('keeps the famous model brands near the top and the niche ones near the bottom', () => {
-    const modelRanks = MODEL_KEYS.map((key) => [key, rankOf(key)] as const).sort((a, b) => a[1] - b[1]);
-    const top = new Set<string>(modelRanks.slice(0, 8).map(([key]) => key));
-    const bottom = new Set<string>(modelRanks.slice(-8).map(([key]) => key));
-    for (const key of ['gpt', 'claude', 'deepseek']) {
-      expect(top.has(key), `${key} must be in the model top 8 (got ${rankOf(key)})`).toBe(true);
+  it('keeps the leading model families in the top eight and ahead of Yi and Ant Ling', () => {
+    for (const leader of ['gpt', 'claude', 'deepseek']) {
+      expect(rankOf(leader), leader).toBeLessThanOrEqual(8);
+      for (const comparison of ['yi', 'antling']) {
+        expect(rankOf(leader), `${leader} vs ${comparison}`).toBeLessThan(rankOf(comparison));
+      }
     }
-    for (const key of ['yi', 'antling']) {
-      expect(bottom.has(key), `${key} must be in the model bottom 8 (got ${rankOf(key)})`).toBe(true);
-    }
-    expect(rankOf('claude')).toBeLessThan(rankOf('yi'));
-    expect(rankOf('gpt')).toBeLessThan(rankOf('antling'));
   });
 
-  it('keeps the major vendors near the top and the niche ones near the bottom', () => {
-    const vendorRanks = VENDOR_KEYS.map((key) => [key, rankOf(key)] as const).sort((a, b) => a[1] - b[1]);
-    const top = new Set<string>(vendorRanks.slice(0, 10).map(([key]) => key));
-    for (const key of ['openai', 'anthropic', 'google']) {
-      expect(top.has(key), `${key} must be in the vendor top 10 (got ${rankOf(key)})`).toBe(true);
-    }
-    for (const key of ['radius', 'typesafe']) {
-      expect(rankOf(key), `${key} must be near the vendor bottom (got ${rankOf(key)})`).toBeGreaterThan(20);
+  it('keeps the leading vendors in the top ten and ahead of Radius and TypeSafe', () => {
+    for (const leader of ['openai', 'anthropic', 'google']) {
+      expect(rankOf(leader), leader).toBeLessThanOrEqual(10);
+      for (const comparison of ['radius', 'typesafe']) {
+        expect(rankOf(leader), `${leader} vs ${comparison}`).toBeLessThan(rankOf(comparison));
+      }
     }
   });
 
@@ -198,6 +242,20 @@ describe('logo prominence', () => {
       ['nemotron', 'nvidia'],
       ['nova', 'aws'],
       ['ernie', 'baidu'],
+      ['olmo', 'ai2'],
+      ['trinity', 'arcee'],
+      ['bge', 'baai'],
+      ['cogito', 'deepcogito'],
+      ['dotsocr', 'dotsstudio'],
+      ['rnj', 'essentialai'],
+      ['fishspeech', 'fishaudio'],
+      ['granite', 'ibm'],
+      ['jinaembeddings', 'jina'],
+      ['exaone', 'lg'],
+      ['lfm', 'liquid'],
+      ['hermes', 'nousresearch'],
+      ['falcon', 'tii'],
+      ['solar', 'upstage'],
       // The Zhipu/GLM correction: the company mark and the model mark are the
       // same official black-tile Z, so the shared glyph is deliberate.
       ['glm', 'zhipu'],

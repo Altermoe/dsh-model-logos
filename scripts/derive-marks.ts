@@ -1,7 +1,7 @@
 /**
  * Derive and verify the artwork that is not sourced from the Lobe package.
  *
- * Three keys need a mark the pinned `@lobehub/icons-static-svg` set cannot give:
+ * The Strata tile uses the three rounded bars from the project’s host UI.
  * `zhipu` and `glm` share the official zai-org/GLM-5 black tile with the white Z,
  * and `gemini` keeps the official aurora colouring that the set only ships with
  * gradient definitions, which an inlined tile may not carry (no ids, no `url(`).
@@ -1074,6 +1074,21 @@ function deriveGemini(source: string): { tile: string; measures: Record<string, 
 /* Recorded tiles and module rendering                                        */
 /* -------------------------------------------------------------------------- */
 
+/** Fit the three coloured bars from Strata's 48-unit source canvas onto the shared tile. */
+function deriveStrata(source: string): { tile: string; measures: Record<string, unknown> } {
+  const bars = source.match(
+    /<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" rx="[\d.]+" fill="#[\da-f]{6}"><\/rect>/gi,
+  );
+  if (bars?.length !== 3 || !source.includes('viewBox="0 0 48 48"')) {
+    throw new Error('strata-mark-light.svg: expected three rounded bars on a 48-unit canvas');
+  }
+  const transform = `scale(${TILE_SIZE / 48})`;
+  const tile =
+    `<svg viewBox="0 0 ${TILE_SIZE} ${TILE_SIZE}"><rect width="${TILE_SIZE}" height="${TILE_SIZE}" rx="${TILE_RADIUS}" fill="#FFFFFF"/>` +
+    `<g transform="${transform}">${bars.join('').replaceAll('></rect>', '/>')}</g></svg>`;
+  return { tile, measures: { transform, bars: bars.length } };
+}
+
 /** Read the recorded derivation of every derived tile. */
 function readTiles(problems: Problems): DerivedTiles {
   const tiles: Record<string, DerivedTile> = {};
@@ -1287,7 +1302,7 @@ async function main(): Promise<void> {
   for (const name of Object.keys(manifest.files)) readPinnedSource(manifest, name, problems);
   validateTiles(manifest, record, problems);
 
-  // Both derived tiles are rebuilt from their pinned sources on every run, so the
+  // The derived tiles are rebuilt from their pinned sources on every run, so the
   // committed module cannot drift from the artwork it claims to come from. Write
   // mode adopts the rebuild (the source is authoritative); check mode requires a
   // match.
@@ -1298,6 +1313,7 @@ async function main(): Promise<void> {
   }> = [
     { key: 'zhipu', source: 'zhipu-z.svg', derive: deriveZ },
     { key: 'gemini', source: 'gemini-aurora.svg', derive: deriveGemini },
+    { key: 'strata', source: 'strata-mark-light.svg', derive: deriveStrata },
   ];
   let adopted = false;
   for (const rebuild of REBUILDS) {

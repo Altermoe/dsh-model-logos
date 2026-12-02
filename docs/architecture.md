@@ -415,8 +415,10 @@ private primitives internals.
   the model name, and the shipped marks split into **vendor icons** (the company or
   channel) and **model icons** (the model product). Company and model marks are
   separate artwork keys when their official graphics differ (Alibaba vs Qwen,
-  Anthropic vs Claude, Google vs Gemini, ByteDance vs Doubao); identical company and
-  model marks are listed once in the model group and reused by the vendor channel.
+  Anthropic vs Claude, Google vs Gemini, ByteDance vs Doubao). Named families
+  that use their publisher’s logo, such as IBM Granite and Liquid AI LFM, have
+  a searchable model entry backed by the same SVG as the vendor entry. DeepSeek,
+  MiniMax and Mistral each use one model key for their namesake official channel.
   The Vendors and Models tabs sit below the search field. The saved brand determines
   the initial tab when present, otherwise the edited provider or model sets it. Search
   filters both tab counts and the shared custom icons. If the current tab has no

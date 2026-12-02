@@ -11,6 +11,15 @@
       "marks": ["zhipu", "glm"],
       "note": "Official zai-org/GLM-5 tile: a #2D2D2D rounded plate with the white Z glyph, drawn on a 30-unit grid. The <style> block is dead (only .st15 and .st23 are ever referenced) and is dropped along with the empty 图层_2 group; the plate rect is replaced by the repository's own rounded tile while the three Z shapes are kept verbatim."
     },
+    "strata-mark-light.svg": {
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/70ac2f24647cbd6c645de9e8916ea30435aa9f86/app/host/public/brand/strata-mark-light.svg",
+      "repository": "https://github.com/Niko1221/Strata",
+      "commit": "70ac2f24647cbd6c645de9e8916ea30435aa9f86",
+      "licence": "MIT",
+      "sha256": "5e8be1beff8b552b17fcb0364481d077c8628339be5caffd1375228afb47dfe7",
+      "marks": ["strata"],
+      "note": "The three rounded bars of the light-theme icon from the Strata host UI. The tile keeps their original colours and fits the 48-unit canvas onto the white 24-unit plate."
+    },
     "gemini-aurora.svg": {
       "url": "https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/gemini-color.svg",
       "repository": "https://github.com/lobehub/lobe-icons",

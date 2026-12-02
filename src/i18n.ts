@@ -409,6 +409,11 @@ export function dshmlT(key: string, vars?: Readonly<Record<string, string | numb
 export const DSHML_BRAND_NAMES: Readonly<Record<DshmlLang, Readonly<Record<string, string>>>> = Object.freeze({
   zh: Object.freeze({
     // Companies / channels whose owner publishes an official Chinese name.
+    baai: '智源研究院',
+    siliconcloud: '硅基流动',
+    internlm: '书生·浦语',
+    sensenova: '日日新',
+    skywork: '天工',
     alibaba: '阿里巴巴',
     antgroup: '蚂蚁集团',
     aws: '亚马逊云科技',

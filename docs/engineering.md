@@ -169,7 +169,7 @@ src/resolve.ts      overrideIcon, withOverride, withoutOverride, flattenOverride
                     withoutProviderOverride, flattenProviderOverrides,
                     providerLetterTextFor, resolveProviderIcon
 src/logos/official.generated.ts   LOGOS — marks imported from the pinned Lobe Icons set
-src/logos/manual.ts               LOGOS — the nine derived and hand-drawn exceptions
+src/logos/manual.ts               LOGOS — the derived and hand-drawn exceptions
 src/logos/groups.ts               groupLogoEntries, filterLogoGroups, SHARED_VENDOR_MARKS
 src/logos/ranking.ts              LOGO_RANKS, RANKING_DATE — generated snapshot summary
 src/logos/index.ts                LOGOS — the merged set every renderer reads
@@ -188,7 +188,7 @@ src/motion.ts                     DSHML_MOTION_* budgets, dshmlSampleTimes,
                                   DSHML_PLAYBACK_SURFACES/DEFAULTS, dshmlPlaybackOf,
                                   dshmlPlayableMarkHtml
 scripts/import-logos.ts           offline importer/checker for the official artwork
-scripts/derive-marks.ts           --check for reference/derived/ (the Z and the aurora)
+scripts/derive-marks.ts           --check for reference/derived/ (Zhipu / GLM, Gemini and Strata)
 scripts/rank-logos.ts             --collect/--check for reference/rankings.json
 ```
 

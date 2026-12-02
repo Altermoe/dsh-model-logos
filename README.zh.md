@@ -45,8 +45,8 @@
 - **自动识别** —— 回到自动匹配的结果；
 - **不使用图标** —— 这个模型不显示品牌标记；
 - **首字母图标** —— 用名称生成一个确定性的色块，适合那些既不想冒充品牌、又希望看起来像有意为之的本地或小众模型；
-- **厂商图标** —— 公司或渠道的标记（Anthropic、Google、Alibaba、ByteDance、OpenRouter、火山引擎、LM Studio 等）；
-- **模型图标** —— 模型产品的标记（Claude、Gemini、Qwen、豆包、Kimi 等）。
+- **厂商图标** —— 公司或渠道的标记（Anthropic、Google、OpenRouter、LM Studio、Strata、vLLM、Xinference 等）；
+- **模型图标** —— 模型产品的标记（Claude、Gemma、千问、LongCat、OLMo、LFM 等）。
 
 **提供方的图标同样可以配置。** 在「设置 → 模型」里点击提供方名称左侧的图标位，或在「模型图标」页面的提供方行上点选择按钮，就会以「提供方模式」打开同一个选择器：挑一枚厂商标记、首字母图标，或不使用图标，也可以恢复自动。手写提供方（中转、本地服务）也可以在这里挑内置标记；如果要的是自己的图形，用下面的自定义图标。
 
@@ -126,7 +126,9 @@ plugin_manager action=install_bundle target=<指向本目录的绝对路径>
 
 每一枚标记都是自包含的 24×24 SVG 方块 —— 品牌色的圆角方块，加上在实际使用尺寸（输入区模型按钮旁的 20 px，设置行旁的 22 px，图标选择器预览里的 36 px）下仍然清晰可辨的图形。运行时不拉取任何东西，所以这些图标不需要网络，也不依赖外部资源。
 
-图形不是靠肉眼重画的，而是来自固定版本的官方矢量集 —— [`@lobehub/icons-static-svg`](https://github.com/lobehub/lobe-icons) 1.102.0（MIT），加上 Simple Icons（CC0）的 Xiaomi，以及取自本应用 Web 前端的 DeepSeek 官方鲸鱼 —— 由入库的导入脚本统一收进同样的方块。构建检查会把生成的路径数据与已提交的上游文件逐条比对，所以想改一枚标记，只能改它的来源。少数例外在源码里注明：Radius 没有官方图形；AWS 保留官方 smile 符号，因为完整字标在图标尺寸下不可读；Xiaomi 保留 Simple Icons 的「mi」。其中两枚标记不是从该包导入，而是由各自的固定来源重建：智谱的 Z 取自 [zai-org/GLM-5](https://github.com/zai-org/GLM-5) 官方 logo（Apache-2.0，GLM 共用），Gemini 的极光配色取自 Lobe 的彩色标记。两者都提交在 `reference/derived/` 下并有离线重建校验，所以同样只能通过改来源来改图。
+图形不是靠肉眼重画的，而是来自固定版本的官方矢量集 —— [`@lobehub/icons-static-svg`](https://github.com/lobehub/lobe-icons) 1.102.0（MIT），加上 Simple Icons（CC0）的 Xiaomi，以及取自本应用 Web 前端的 DeepSeek 官方鲸鱼 —— 由入库的导入脚本统一收进同样的方块。构建检查会把生成的路径数据与已提交的上游文件逐条比对，所以想改一枚标记，只能改它的来源。少数例外在源码里注明：Radius 没有官方图形；AWS 保留官方 smile 符号，因为完整字标在图标尺寸下不可读；Xiaomi 保留 Simple Icons 的「mi」。智谱 / GLM 的 Z、Gemini 的极光和 Strata 的三条横杠由脚本从 `reference/derived/` 中固定版本的上游文件离线重建。
+
+目录中共有 63 个厂商选项和 47 个模型选项。12 月这批新增了 37 种独立图形，另有 14 个模型家族共用发布方标志。每项都附有官方项目或 Hugging Face 模型卡。[来源清单](docs/catalog-sources.md)
 
 原先偏差最明显的标记从来源层修正：Claude 换成官方不规则实心放射状、Ollama 换成正面看镜头的羊驼、豆包换成官方女性形象，替换掉旧的齿轮、侧脸剪影和聊天气泡。MiniMax 2025 年的波形与 Mistral 的像素方块 M 保留此前校正过的形状。品牌 Logo 是其所有者的商标，在此仅用于标识实际使用的提供商或模型。
 

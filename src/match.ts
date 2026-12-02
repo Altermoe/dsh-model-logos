@@ -54,6 +54,29 @@ export const LOGO_KEYS: readonly string[] = Object.freeze([
   'xiaomimimo',
   'antling',
   'hailuo',
+  'aya',
+  'bge',
+  'cogito',
+  'dotsocr',
+  'exaone',
+  'falcon',
+  'fishspeech',
+  'flux',
+  'gemma',
+  'granite',
+  'hermes',
+  'internlm',
+  'jinaembeddings',
+  'lfm',
+  'llava',
+  'longcat',
+  'olmo',
+  'rnj',
+  'rwkv',
+  'sensenova',
+  'skywork',
+  'solar',
+  'trinity',
   // Vendor / channel marks.
   'alibaba',
   'anthropic',
@@ -90,6 +113,34 @@ export const LOGO_KEYS: readonly string[] = Object.freeze([
   'xai',
   'xiaomi',
   'zhipu',
+  'ai2',
+  'arcee',
+  'baai',
+  'bfl',
+  'chutes',
+  'deepcogito',
+  'deepinfra',
+  'dotsstudio',
+  'essentialai',
+  'featherless',
+  'fishaudio',
+  'friendli',
+  'hyperbolic',
+  'ibm',
+  'jina',
+  'lg',
+  'liquid',
+  'nebius',
+  'nousresearch',
+  'novita',
+  'replicate',
+  'sambanova',
+  'siliconcloud',
+  'strata',
+  'tii',
+  'upstage',
+  'vllm',
+  'xinference',
 ]);
 
 /**
@@ -106,7 +157,8 @@ export const LOGO_KEYS: readonly string[] = Object.freeze([
  * model route either — a qianfan channel, if one ever ships, is served by
  * `baidu`/`ernie`, so nothing may map to `baiducloud` by pattern.
  *
- * Volcengine and LM Studio have no shipped DSH provider route: a user declares
+ * Inference engines and hosted services without a shipped route remain selectable
+ * for custom providers. For example, Volcengine and LM Studio have no shipped DSH provider route: a user declares
  * them by hand (LM Studio as a local endpoint, Volcengine as an OpenAI-compatible
  * relay), so their vendor art is picker-only and no channel rule may infer it. A
  * `volcengine` route id therefore gets no *vendor* mark; the pre-existing model
@@ -114,20 +166,51 @@ export const LOGO_KEYS: readonly string[] = Object.freeze([
  * which is about the model the channel serves, not the channel's own brand.
  */
 export const PICKER_ONLY_KEYS: readonly string[] = Object.freeze([
+  'ai2',
+  'arcee',
+  'baai',
   'baidu',
   'baiducloud',
+  'bfl',
   'bytedance',
+  'chutes',
   'cohere',
+  'deepcogito',
+  'deepinfra',
+  'dotsstudio',
+  'essentialai',
+  'featherless',
+  'fishaudio',
+  'friendli',
+  'hyperbolic',
+  'ibm',
+  'jina',
+  'lg',
+  'liquid',
   'lmstudio',
   'microsoft',
+  'nebius',
+  'nousresearch',
+  'novita',
+  'replicate',
+  'sambanova',
+  'siliconcloud',
+  'strata',
   'tencent',
+  'tii',
+  'upstage',
+  'vllm',
   'volcengine',
+  'xinference',
 ]);
 
 /** Token boundary shared by the word-like rules. */
 const B = '(?:^|[\\s/._:·-])';
 /** End of token. */
 const E = '(?:$|[\\s/._:·-])';
+
+/** A model-family token may be followed by a version (LFM3) but must not end in an owner slash. */
+const family = (name: string): RegExp => new RegExp(`${B}(?:${name})(?=$|[\\s._:·-]|\\d)`);
 
 /**
  * Model-identity rules, in priority order: the first hit wins.
@@ -137,10 +220,35 @@ const E = '(?:$|[\\s/._:·-])';
  * when the provider is the company channel.
  */
 export const MODEL_RULES: ReadonlyArray<readonly [string, RegExp]> = Object.freeze([
+  // Fine-tunes often include their base model in the same ID (Hermes-3-Llama, LLaVA-OneVision-Qwen).
+  ['aya', family('aya')],
+  ['bge', family('bge')],
+  ['cogito', family('cogito')],
+  ['dotsocr', family('dots[.\\s-]ocr')],
+  ['exaone', family('exaone')],
+  ['falcon', family('falcon')],
+  ['fishspeech', family('fish[-.\\s]speech')],
+  ['flux', family('flux')],
+  ['granite', family('granite')],
+  ['hermes', family('hermes')],
+  ['internlm', family('internlm|书生[· ]?浦语')],
+  ['jinaembeddings', family('jina[.\\s-]embeddings')],
+  ['lfm', family('lfm')],
+  ['llava', family('llava')],
+  ['longcat', family('longcat')],
+  ['olmo', family('olmo')],
+  ['rnj', family('rnj')],
+  ['rwkv', family('rwkv')],
+  ['sensenova', family('sensenova|日日新')],
+  ['skywork', family('skywork|天工')],
+  ['solar', family('solar')],
+  ['trinity', family('trinity')],
   ['deepseek', /deepseek|deep[-\s]?seek/],
   ['claude', /claude|anthropic/],
   ['gpt', new RegExp(`${B}(?:gpt|chatgpt|codex|sora|whisper|davinci|o[1-9])(?:${E}|[-.\\d])`)],
-  ['gemini', new RegExp(`gemini|gemma|${B}palm${E}`)],
+  // Official variants also concatenate their prefix (PaliGemma, EmbeddingGemma, CodeGemma).
+  ['gemma', /gemma(?=$|[\s._:·\d-])/],
+  ['gemini', new RegExp(`gemini|${B}palm${E}`)],
   ['qwen', /qwen|qwq|qvq|tongyi|通义/],
   ['glm', new RegExp(`${B}(?:glm|chatglm|zhipu|z\\.ai)${E}|智谱`)],
   ['kimi', /kimi|moonshot|月之暗面/],

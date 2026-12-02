@@ -101,8 +101,8 @@ model can be overridden:
 - **Letter icon** — a deterministic colour tile made from the name, for local or
   exotic models that should look intentional rather than pretend to be a brand;
 - **Vendor icons** — the company or channel mark (Anthropic, Google, Alibaba,
-  ByteDance, OpenRouter, Volcengine, LM Studio, …);
-- **Model icons** — the model product mark (Claude, Gemini, Qwen, Doubao, Kimi, …).
+  OpenRouter, LM Studio, Strata, vLLM, Xinference, …);
+- **Model icons** — the model family (Claude, Gemma, Qwen, LongCat, OLMo, LFM, …).
 
 **The provider's icon is configurable too.** Clicking the mark seat beside a provider
 name in Settings → Models, or the choose button on a provider row of the Model icons
@@ -272,12 +272,14 @@ end — and a checked-in import script fits them into the shared tile. A build c
 compares the generated path data with the committed upstream files, so a mark can
 only change by changing its source. A few exceptions are marked in the source: Radius
 has no official mark, AWS keeps its official smile symbol because the full wordmark
-is unreadable at icon sizes, and Xiaomi keeps the Simple Icons "mi". Two marks are
-re-derived from their own pinned sources instead of imported: the Zhipu Z from the
-official [zai-org/GLM-5](https://github.com/zai-org/GLM-5) logo (Apache-2.0, shared
-with GLM) and the Gemini aurora from Lobe's colour mark. Both are committed under
-`reference/derived/` and rebuilt offline, so each can only change by changing its
-pinned source.
+is unreadable at icon sizes, and Xiaomi keeps the Simple Icons "mi". The offline
+derivation script also builds the Zhipu / GLM Z, the Gemini aurora and the three-bar Strata mark from their pinned sources in
+`reference/derived/`.
+
+The catalog includes 63 vendor choices and 47 model choices. The December additions
+include 37 distinct graphics and 14 model families that use their publisher's mark.
+Each addition links to the source project or a Hugging Face model card.
+[Catalog sources](docs/catalog-sources.md)
 
 The marks that used to be most wrong were fixed at the source: Claude's irregular
 solid burst, Ollama's front-facing llama and Doubao's official female figure replace

@@ -15,6 +15,11 @@ import { LOGOS } from '../src/logos';
 
 /** The reviewed official Chinese names; every value needs a source in the doc. */
 const OFFICIAL_ZH: Readonly<Record<string, string>> = {
+  baai: '智源研究院',
+  siliconcloud: '硅基流动',
+  internlm: '书生·浦语',
+  sensenova: '日日新',
+  skywork: '天工',
   alibaba: '阿里巴巴',
   antgroup: '蚂蚁集团',
   antling: '蚂蚁百灵',

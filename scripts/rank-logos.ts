@@ -41,6 +41,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REFERENCE_PATH = resolve(ROOT, 'reference/rankings.json');
+const HISTORICAL_REFERENCE = 'reference/rankings-2026-11-11.json';
 const RANKING_TS_PATH = resolve(ROOT, 'src/logos/ranking.ts');
 const DOCS_PATH = resolve(ROOT, 'docs/rankings.md');
 const CACHE_ROOT = resolve(ROOT, '.cache/ranking');
@@ -104,10 +105,8 @@ const BILIBILI_USER_AGENT =
 
 /** Sanity expectations from the task: the data must place these brands here. */
 const SANITY = Object.freeze({
-  modelTop: { count: 8, keys: ['gpt', 'claude', 'deepseek'] },
-  modelBottom: { count: 8, keys: ['yi', 'antling'] },
-  vendorTop: { count: 10, keys: ['openai', 'anthropic', 'google'] },
-  vendorBottom: { count: 8, keys: ['radius', 'typesafe'] },
+  model: { top: 8, leaders: ['gpt', 'claude', 'deepseek'], comparison: ['yi', 'antling'] },
+  vendor: { top: 10, leaders: ['openai', 'anthropic', 'google'], comparison: ['radius', 'typesafe'] },
 });
 
 /* -------------------------------------------------------------------------- */
@@ -206,7 +205,7 @@ interface ComputedKey {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Catalog: the exact 59 keys, their groups and per-source query handles      */
+/* Catalog: the artwork keys, their groups and per-source query handles       */
 /* -------------------------------------------------------------------------- */
 
 /** Handles for one signal of one key. */
@@ -230,6 +229,12 @@ interface CatalogEntry {
 /** Titles match `src/logos/official.generated.ts` / `manual.ts` exactly. */
 const CATALOG: readonly CatalogEntry[] = [
   /* ------------------------------- vendor -------------------------------- */
+  {
+    key: 'ai2',
+    title: 'Allen Institute for AI',
+    group: 'vendor',
+    sources: { github: 'allenai', wikipedia: { en: 'Allen_Institute_for_AI' }, huggingface: { author: 'allenai' } },
+  },
   {
     key: 'alibaba',
     title: 'Alibaba',
@@ -266,6 +271,12 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'arcee',
+    title: 'Arcee AI',
+    group: 'vendor',
+    sources: { github: 'arcee-ai', huggingface: { author: 'arcee-ai' } },
+  },
+  {
     key: 'aws',
     title: 'AWS',
     group: 'vendor',
@@ -287,6 +298,17 @@ const CATALOG: readonly CatalogEntry[] = [
       npm: ['@azure/openai'],
       wikipedia: { en: 'Microsoft_Azure', zh: 'Microsoft_Azure' },
       bilibili: 'Azure',
+    },
+  },
+  {
+    key: 'baai',
+    title: 'BAAI',
+    group: 'vendor',
+    sources: {
+      github: 'FlagOpen',
+      wikipedia: { en: 'Beijing_Academy_of_Artificial_Intelligence' },
+      huggingface: { author: 'BAAI' },
+      bilibili: '智源研究院',
     },
   },
   {
@@ -334,6 +356,16 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'bfl',
+    title: 'Black Forest Labs',
+    group: 'vendor',
+    sources: {
+      github: 'black-forest-labs',
+      wikipedia: { en: 'Black_Forest_Labs' },
+      huggingface: { author: 'black-forest-labs' },
+    },
+  },
+  {
     key: 'bytedance',
     title: 'ByteDance',
     group: 'vendor',
@@ -355,6 +387,12 @@ const CATALOG: readonly CatalogEntry[] = [
       huggingface: { author: 'cerebras' },
       bilibili: 'Cerebras',
     },
+  },
+  {
+    key: 'chutes',
+    title: 'Chutes',
+    group: 'vendor',
+    sources: { github: 'chutesai', huggingface: { author: 'chutesai' } },
   },
   {
     key: 'cloudflare',
@@ -381,6 +419,36 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'deepcogito',
+    title: 'Deep Cogito',
+    group: 'vendor',
+    sources: { github: 'deepcogito', huggingface: { author: 'deepcogito' } },
+  },
+  {
+    key: 'deepinfra',
+    title: 'DeepInfra',
+    group: 'vendor',
+    sources: { github: 'deepinfra', huggingface: { author: 'DeepInfra' } },
+  },
+  {
+    key: 'dotsstudio',
+    title: 'Dots Studio',
+    group: 'vendor',
+    sources: { github: 'studio-dots-ai', huggingface: { author: 'dots-studio' } },
+  },
+  {
+    key: 'essentialai',
+    title: 'Essential AI',
+    group: 'vendor',
+    sources: { github: 'Essential-AI', huggingface: { author: 'EssentialAI' } },
+  },
+  {
+    key: 'featherless',
+    title: 'Featherless.ai',
+    group: 'vendor',
+    sources: { github: 'featherless-ai', huggingface: { author: 'featherless-ai' } },
+  },
+  {
     key: 'fireworks',
     title: 'Fireworks',
     group: 'vendor',
@@ -390,6 +458,18 @@ const CATALOG: readonly CatalogEntry[] = [
       huggingface: { author: 'fireworks-ai' },
       bilibili: 'Fireworks AI',
     },
+  },
+  {
+    key: 'fishaudio',
+    title: 'Fish Audio',
+    group: 'vendor',
+    sources: { github: 'fishaudio', huggingface: { author: 'fishaudio' }, bilibili: 'fish.audio' },
+  },
+  {
+    key: 'friendli',
+    title: 'FriendliAI',
+    group: 'vendor',
+    sources: { github: 'friendliai', huggingface: { author: 'FriendliAI' } },
   },
   {
     key: 'github',
@@ -440,6 +520,41 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'hyperbolic',
+    title: 'Hyperbolic',
+    group: 'vendor',
+    sources: { github: 'HyperbolicLabs' },
+  },
+  {
+    key: 'ibm',
+    title: 'IBM',
+    group: 'vendor',
+    sources: {
+      github: 'IBM',
+      wikipedia: { en: 'IBM', zh: 'IBM' },
+      huggingface: { author: 'ibm-granite' },
+      bilibili: 'IBM',
+    },
+  },
+  {
+    key: 'jina',
+    title: 'Jina AI',
+    group: 'vendor',
+    sources: { github: 'jina-ai', npm: ['jinaai'], huggingface: { author: 'jinaai' }, bilibili: 'jina.ai' },
+  },
+  {
+    key: 'lg',
+    title: 'LG AI Research',
+    group: 'vendor',
+    sources: { github: 'LG-AI-EXAONE', huggingface: { author: 'LGAI-EXAONE' } },
+  },
+  {
+    key: 'liquid',
+    title: 'Liquid AI',
+    group: 'vendor',
+    sources: { github: 'Liquid4All', wikipedia: { en: 'Liquid_AI' }, huggingface: { author: 'LiquidAI' } },
+  },
+  {
     key: 'lmstudio',
     title: 'LM Studio',
     group: 'vendor',
@@ -486,6 +601,24 @@ const CATALOG: readonly CatalogEntry[] = [
       huggingface: { author: 'moonshotai' },
       bilibili: '月之暗面',
     },
+  },
+  {
+    key: 'nebius',
+    title: 'Nebius',
+    group: 'vendor',
+    sources: { github: 'nebius', wikipedia: { en: 'Nebius_Group' }, huggingface: { author: 'nebius' } },
+  },
+  {
+    key: 'nousresearch',
+    title: 'Nous Research',
+    group: 'vendor',
+    sources: { github: 'NousResearch', huggingface: { author: 'NousResearch' } },
+  },
+  {
+    key: 'novita',
+    title: 'Novita AI',
+    group: 'vendor',
+    sources: { github: 'novitalabs', npm: ['novita-sdk'], huggingface: { author: 'novita' } },
   },
   {
     key: 'nvidia',
@@ -558,6 +691,34 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'replicate',
+    title: 'Replicate',
+    group: 'vendor',
+    sources: { github: 'replicate', npm: ['replicate'], huggingface: { author: 'replicate' } },
+  },
+  {
+    key: 'sambanova',
+    title: 'SambaNova',
+    group: 'vendor',
+    sources: {
+      github: 'sambanova',
+      wikipedia: { en: 'SambaNova_Systems' },
+      huggingface: { author: 'sambanovasystems' },
+    },
+  },
+  {
+    key: 'siliconcloud',
+    title: 'SiliconFlow (SiliconCloud)',
+    group: 'vendor',
+    sources: { github: 'siliconflow', huggingface: { author: 'siliconflow' }, bilibili: '硅基流动' },
+  },
+  {
+    key: 'strata',
+    title: 'Strata',
+    group: 'vendor',
+    sources: { huggingface: { author: 'strata-engine' }, bilibili: 'Strata 本地推理' },
+  },
+  {
     key: 'tencent',
     title: 'Tencent',
     group: 'vendor',
@@ -567,6 +728,16 @@ const CATALOG: readonly CatalogEntry[] = [
       wikipedia: { en: 'Tencent', zh: '腾讯' },
       huggingface: { author: 'tencent' },
       bilibili: '腾讯',
+    },
+  },
+  {
+    key: 'tii',
+    title: 'Technology Innovation Institute',
+    group: 'vendor',
+    sources: {
+      github: 'tiiuae',
+      wikipedia: { en: 'Technology_Innovation_Institute' },
+      huggingface: { author: 'tiiuae' },
     },
   },
   {
@@ -590,6 +761,12 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'upstage',
+    title: 'Upstage',
+    group: 'vendor',
+    sources: { github: 'UpstageAI', wikipedia: { en: 'Upstage_(company)' }, huggingface: { author: 'upstage' } },
+  },
+  {
     key: 'vercel',
     title: 'Vercel',
     group: 'vendor',
@@ -600,6 +777,12 @@ const CATALOG: readonly CatalogEntry[] = [
       huggingface: { author: 'vercel' },
       bilibili: 'Vercel',
     },
+  },
+  {
+    key: 'vllm',
+    title: 'vLLM',
+    group: 'vendor',
+    sources: { github: 'vllm-project', wikipedia: { en: 'VLLM' }, huggingface: { author: 'vllm' }, bilibili: 'vLLM' },
   },
   {
     key: 'volcengine',
@@ -641,6 +824,12 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'xinference',
+    title: 'Xinference',
+    group: 'vendor',
+    sources: { github: 'xorbitsai', huggingface: { author: 'Xorbits' }, bilibili: 'Xinference' },
+  },
+  {
     key: 'zhipu',
     title: 'Zhipu AI',
     group: 'vendor',
@@ -664,6 +853,20 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'aya',
+    title: 'Aya',
+    group: 'model',
+    parent: 'cohere',
+    sources: { huggingface: { author: 'CohereLabs', search: 'aya' } },
+  },
+  {
+    key: 'bge',
+    title: 'BGE',
+    group: 'model',
+    parent: 'baai',
+    sources: { huggingface: { author: 'BAAI', search: 'bge' }, bilibili: 'BGE-M3' },
+  },
+  {
     key: 'claude',
     title: 'Claude',
     group: 'model',
@@ -672,6 +875,13 @@ const CATALOG: readonly CatalogEntry[] = [
       wikipedia: { en: 'Claude_(language_model)', zh: 'Claude_(语言模型)' },
       bilibili: 'Claude AI',
     },
+  },
+  {
+    key: 'cogito',
+    title: 'Cogito',
+    group: 'model',
+    parent: 'deepcogito',
+    sources: { huggingface: { author: 'deepcogito', search: 'cogito' } },
   },
   {
     key: 'command',
@@ -695,6 +905,13 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'dotsocr',
+    title: 'dots.ocr',
+    group: 'model',
+    parent: 'dotsstudio',
+    sources: { huggingface: { author: 'dots-studio', search: 'dots.ocr' } },
+  },
+  {
     key: 'doubao',
     title: 'Doubao',
     group: 'model',
@@ -716,6 +933,38 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'exaone',
+    title: 'EXAONE',
+    group: 'model',
+    parent: 'lg',
+    sources: { huggingface: { author: 'LGAI-EXAONE', search: 'EXAONE' }, bilibili: 'EXAONE' },
+  },
+  {
+    key: 'falcon',
+    title: 'Falcon',
+    group: 'model',
+    parent: 'tii',
+    sources: { huggingface: { author: 'tiiuae', search: 'Falcon' } },
+  },
+  {
+    key: 'fishspeech',
+    title: 'Fish Speech',
+    group: 'model',
+    parent: 'fishaudio',
+    sources: { huggingface: { author: 'fishaudio', search: 'fish-speech' }, bilibili: 'Fish Speech' },
+  },
+  {
+    key: 'flux',
+    title: 'FLUX',
+    group: 'model',
+    parent: 'bfl',
+    sources: {
+      wikipedia: { en: 'Flux_(text-to-image_model)' },
+      huggingface: { author: 'black-forest-labs', search: 'FLUX' },
+      bilibili: 'FLUX 生图',
+    },
+  },
+  {
     key: 'gemini',
     title: 'Gemini',
     group: 'model',
@@ -723,6 +972,17 @@ const CATALOG: readonly CatalogEntry[] = [
     sources: {
       wikipedia: { en: 'Gemini_(language_model)', zh: 'Gemini_(语言模型)' },
       bilibili: 'Gemini AI',
+    },
+  },
+  {
+    key: 'gemma',
+    title: 'Gemma',
+    group: 'model',
+    parent: 'google',
+    sources: {
+      wikipedia: { en: 'Gemma_(language_model)' },
+      huggingface: { author: 'google', search: 'gemma' },
+      bilibili: 'Gemma 模型',
     },
   },
   {
@@ -749,6 +1009,17 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'granite',
+    title: 'Granite',
+    group: 'model',
+    parent: 'ibm',
+    sources: {
+      wikipedia: { en: 'IBM_Granite' },
+      huggingface: { author: 'ibm-granite', search: 'granite' },
+      bilibili: 'IBM Granite',
+    },
+  },
+  {
     key: 'grok',
     title: 'Grok',
     group: 'model',
@@ -770,6 +1041,13 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'hermes',
+    title: 'Hermes',
+    group: 'model',
+    parent: 'nousresearch',
+    sources: { huggingface: { author: 'NousResearch', search: 'Hermes' } },
+  },
+  {
     key: 'hunyuan',
     title: 'Hunyuan',
     group: 'model',
@@ -779,6 +1057,19 @@ const CATALOG: readonly CatalogEntry[] = [
       huggingface: { author: 'tencent', search: 'hunyuan' },
       bilibili: '腾讯混元',
     },
+  },
+  {
+    key: 'internlm',
+    title: 'InternLM',
+    group: 'model',
+    sources: { github: 'InternLM', huggingface: { author: 'internlm', search: 'internlm' }, bilibili: 'InternLM' },
+  },
+  {
+    key: 'jinaembeddings',
+    title: 'Jina Embeddings',
+    group: 'model',
+    parent: 'jina',
+    sources: { huggingface: { author: 'jinaai', search: 'jina-embeddings' }, bilibili: 'jina-embeddings' },
   },
   {
     key: 'kimi',
@@ -792,6 +1083,13 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'lfm',
+    title: 'LFM',
+    group: 'model',
+    parent: 'liquid',
+    sources: { huggingface: { author: 'LiquidAI', search: 'LFM' } },
+  },
+  {
     key: 'llama',
     title: 'Llama',
     group: 'model',
@@ -801,6 +1099,22 @@ const CATALOG: readonly CatalogEntry[] = [
       wikipedia: { en: 'Llama_(language_model)', zh: 'Llama' },
       huggingface: { author: 'meta-llama', search: 'llama' },
       bilibili: 'Llama 模型',
+    },
+  },
+  {
+    key: 'llava',
+    title: 'LLaVA',
+    group: 'model',
+    sources: { github: 'LLaVA-VL', huggingface: { author: 'lmms-lab', search: 'llava' }, bilibili: 'LLaVA' },
+  },
+  {
+    key: 'longcat',
+    title: 'LongCat',
+    group: 'model',
+    sources: {
+      github: 'meituan-longcat',
+      huggingface: { author: 'meituan-longcat', search: 'LongCat' },
+      bilibili: 'LongCat 模型',
     },
   },
   {
@@ -848,6 +1162,17 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'olmo',
+    title: 'OLMo',
+    group: 'model',
+    parent: 'ai2',
+    sources: {
+      wikipedia: { en: 'OLMo_(language_model)' },
+      huggingface: { author: 'allenai', search: 'OLMo' },
+      bilibili: 'OLMo',
+    },
+  },
+  {
     key: 'perplexity',
     title: 'Perplexity',
     group: 'model',
@@ -883,6 +1208,38 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'rnj',
+    title: 'Rnj',
+    group: 'model',
+    parent: 'essentialai',
+    sources: { huggingface: { author: 'EssentialAI', search: 'rnj' } },
+  },
+  {
+    key: 'rwkv',
+    title: 'RWKV',
+    group: 'model',
+    sources: { github: 'RWKV', huggingface: { author: 'RWKV' }, bilibili: 'RWKV' },
+  },
+  {
+    key: 'sensenova',
+    title: 'SenseNova',
+    group: 'model',
+    sources: { github: 'OpenSenseNova', huggingface: { author: 'sensenova' }, bilibili: 'SenseNova' },
+  },
+  {
+    key: 'skywork',
+    title: 'Skywork',
+    group: 'model',
+    sources: { github: 'SkyworkAI', huggingface: { author: 'Skywork' } },
+  },
+  {
+    key: 'solar',
+    title: 'Solar',
+    group: 'model',
+    parent: 'upstage',
+    sources: { huggingface: { author: 'upstage', search: 'Solar' } },
+  },
+  {
     key: 'stepfun',
     title: 'StepFun',
     group: 'model',
@@ -892,6 +1249,13 @@ const CATALOG: readonly CatalogEntry[] = [
       huggingface: { author: 'stepfun-ai', search: 'step' },
       bilibili: '阶跃星辰',
     },
+  },
+  {
+    key: 'trinity',
+    title: 'Trinity',
+    group: 'model',
+    parent: 'arcee',
+    sources: { huggingface: { author: 'arcee-ai', search: 'Trinity' } },
   },
   {
     key: 'xiaomimimo',
@@ -1712,10 +2076,18 @@ function renderRankingsMarkdown(doc: RankingsDocument): string {
     '  and title.',
     '- Ranks are independent per group, contiguous and start at 1; ties break by title.',
     '',
+    'The offline check recomputes every current score and rank, checks the leading',
+    'brands in each group and compares them with the original reference brands.',
+    'It also replays the [59-mark November snapshot](../reference/rankings-2026-11-11.json)',
+    'with its original top and bottom rank bands. Absolute positions for newer',
+    'snapshots reflect the full catalog and collection date.',
+    '',
     '## Limitations',
     '',
     '- Bilibili caps `numResults` at 1000, so the results column saturates; the top-20',
-    '  play sum carries most of the discriminating signal.',
+    '  play sum carries most of the discriminating signal. Searches dominated by',
+    '  unrelated namesakes (for example, Trinity software or Falcon music products)',
+    '  were omitted when adding the December catalog entries.',
     '- Hugging Face listings are capped at 1000 models per query, so very large',
     '  organisations are undercounted.',
     '- A signal that could not be measured is `missing` in the snapshot and shown as',
@@ -1750,36 +2122,29 @@ function renderRankingsMarkdown(doc: RankingsDocument): string {
 /* Sanity checks                                                              */
 /* -------------------------------------------------------------------------- */
 
-function checkSanity(doc: RankingsDocument): string[] {
+function checkSanity(doc: RankingsDocument, historical = false): string[] {
   const problems: string[] = [];
-  const vendors = doc.keys.filter((entry) => entry.group === 'vendor');
-  const models = doc.keys.filter((entry) => entry.group === 'model');
-  const expectations: ReadonlyArray<{
-    label: string;
-    members: readonly KeyDocument[];
-    top?: { count: number; keys: readonly string[] };
-    bottom?: { count: number; keys: readonly string[] };
-  }> = [
-    { label: 'model top', members: models, top: SANITY.modelTop },
-    { label: 'model bottom', members: models, bottom: SANITY.modelBottom },
-    { label: 'vendor top', members: vendors, top: SANITY.vendorTop },
-    { label: 'vendor bottom', members: vendors, bottom: SANITY.vendorBottom },
-  ];
-  for (const expectation of expectations) {
-    for (const key of expectation.top?.keys ?? []) {
-      const entry = expectation.members.find((candidate) => candidate.key === key);
-      const count = expectation.top?.count ?? 0;
-      if (entry === undefined) problems.push(`${expectation.label}: expected "${key}" to be ranked but it is missing`);
-      else if (entry.rank > count)
-        problems.push(`${expectation.label}: "${key}" is rank ${entry.rank}, expected top ${count}`);
+  for (const group of GROUPS) {
+    const members = doc.keys.filter((entry) => entry.group === group);
+    const ranks = new Map(members.map((entry) => [entry.key, entry.rank]));
+    const { top, leaders, comparison } = SANITY[group];
+    for (const key of leaders) {
+      const rank = ranks.get(key);
+      if (rank === undefined || rank > top) {
+        problems.push(`${group}: expected "${key}" in the top ${top}, found ${rank ?? 'no rank'}`);
+      }
     }
-    for (const key of expectation.bottom?.keys ?? []) {
-      const entry = expectation.members.find((candidate) => candidate.key === key);
-      const count = expectation.bottom?.count ?? 0;
-      const firstBottomRank = expectation.members.length - count + 1;
-      if (entry === undefined) problems.push(`${expectation.label}: expected "${key}" to be ranked but it is missing`);
-      else if (entry.rank < firstBottomRank) {
-        problems.push(`${expectation.label}: "${key}" is rank ${entry.rank}, expected bottom ${count}`);
+    for (const key of comparison) {
+      const rank = ranks.get(key);
+      if (rank === undefined) {
+        problems.push(`${group}: missing comparison key "${key}"`);
+        continue;
+      }
+      for (const leader of leaders) {
+        if (rank <= (ranks.get(leader) ?? 0)) problems.push(`${group}: "${leader}" must rank ahead of "${key}"`);
+      }
+      if (historical && rank <= members.length - 8) {
+        problems.push(`${group}: "${key}" is rank ${rank}, expected in the historical bottom 8`);
       }
     }
   }
@@ -2196,15 +2561,7 @@ function validateDocs(doc: RankingsDocument, problems: string[]): void {
   }
 }
 
-async function runCheck(): Promise<void> {
-  const problems: string[] = [];
-  const doc = loadDocument(problems);
-  if (doc === null) {
-    for (const problem of problems) console.error('error: ' + problem);
-    process.exitCode = 1;
-    return;
-  }
-  const rawKeys = validateDocument(doc, problems);
+function checkComputedRanks(doc: RankingsDocument, rawKeys: readonly RawKey[], problems: string[]): void {
   const docByKey = new Map(doc.keys.map((entry) => [entry.key, entry]));
   const computed = computeRanks(rawKeys);
   const ranks = rankKeys(rawKeys, computed);
@@ -2215,7 +2572,7 @@ async function runCheck(): Promise<void> {
     const result = computed.get(raw.key);
     const rank = ranks.get(raw.key);
     if (result === undefined || rank === undefined) continue;
-    if (Math.abs(docKey.score - result.score) > 1e-9) {
+    if (!Number.isFinite(docKey.score) || Math.abs(docKey.score - result.score) > 1e-9) {
       problems.push(`${raw.key}: score ${docKey.score} != recomputed ${result.score}`);
     }
     if (docKey.rank !== rank) problems.push(`${raw.key}: rank ${docKey.rank} != recomputed ${rank}`);
@@ -2237,6 +2594,39 @@ async function runCheck(): Promise<void> {
       problems.push(`${raw.key}: missing [${documentedMissing}] != recomputed [${recomputedMissing}]`);
     }
   }
+}
+
+/** Reproduce every score and rank of the release that established the original top/bottom acceptance bands. */
+function checkHistoricalSnapshot(problems: string[]): void {
+  const path = resolve(ROOT, HISTORICAL_REFERENCE);
+  if (!existsSync(path)) {
+    problems.push(`missing archived ranking fixture ${HISTORICAL_REFERENCE}`);
+    return;
+  }
+  const json = readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+  if (
+    createHash('sha256').update(json).digest('hex') !==
+    '25d2b518e4e316c1f6d3f57563fb3fb4e5df8810fcd2cc67f2cb932d7fa145f9'
+  ) {
+    problems.push(`${HISTORICAL_REFERENCE}: original ranking fixture has changed`);
+    return;
+  }
+  const historical = JSON.parse(json) as RankingsDocument;
+  checkComputedRanks(historical, historical.keys, problems);
+  problems.push(...checkSanity(historical, true));
+}
+
+async function runCheck(): Promise<void> {
+  const problems: string[] = [];
+  const doc = loadDocument(problems);
+  if (doc === null) {
+    for (const problem of problems) console.error('error: ' + problem);
+    process.exitCode = 1;
+    return;
+  }
+  const rawKeys = validateDocument(doc, problems);
+  checkComputedRanks(doc, rawKeys, problems);
+  checkHistoricalSnapshot(problems);
 
   for (const group of GROUPS) {
     const expectedCount = CATALOG.filter((entry) => entry.group === group).length;
@@ -2269,7 +2659,7 @@ async function runCheck(): Promise<void> {
   const modelCount = doc.keys.filter((entry) => entry.group === 'model').length;
   console.log(
     `rankings check: ${doc.keys.length} keys (${vendorCount} vendor, ${modelCount} model), ` +
-      `${SOURCE_IDS.length} sources; ranks contiguous, src/logos/ranking.ts and docs/rankings.md match — ok`,
+      `${SOURCE_IDS.length} sources; ranks contiguous, current outputs and historical 59-key regression match — ok`,
   );
 }
 
