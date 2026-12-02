@@ -1242,14 +1242,12 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     return title ? text(title) : '';
   }
 
-  /** The two section headings, in DOM order (vendor first, model second). */
-  function pickerGroupTitles(picker: Element | null): string[] {
-    return picker ? qa('.dshml-picker-group-title', picker).map((node) => text(node)) : [];
+  function pickerTab(picker: Element, group: 'vendor' | 'model'): HTMLButtonElement | null {
+    return q<HTMLButtonElement>('[role="tab"][id$="-tab-' + group + '"]', picker);
   }
 
-  /** The two option grids, in DOM order (vendor first, model second). */
-  function pickerGroupGrids(picker: Element | null): HTMLElement[] {
-    return picker ? qa('.dshml-picker-grid', picker) : [];
+  function pickerPanel(tab: HTMLButtonElement | null): HTMLElement | null {
+    return document.getElementById(tab?.getAttribute('aria-controls') ?? '');
   }
 
   /** Option buttons inside one group grid. */
@@ -2246,6 +2244,13 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       );
       // The provider picker still offers the full brand set: the write has to be
       // possible from the empty declared seat as much as from an official one.
+      add(
+        'provider picker opens on the vendor tab',
+        true,
+        pickerTab(pickerNode, 'vendor')?.getAttribute('aria-selected') === 'true' &&
+          pickerPanel(pickerTab(pickerNode, 'model'))?.hidden === true,
+        pickerTitle(pickerNode),
+      );
       const providerBrandOption = findPickerOption(pickerNode, 'OpenAI');
       add(
         'provider picker offers brand options to pick from',
@@ -2825,23 +2830,38 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     let write: unknown[] | null = null;
     if (picker !== null) {
       const pickerNode = picker;
-      const groupTitles = pickerGroupTitles(pickerNode);
-      const grids = pickerGroupGrids(pickerNode);
-      const customTitle = groupTitles[0] ?? '';
-      const vendorTitle = groupTitles[1] ?? '';
-      const modelTitle = groupTitles[2] ?? '';
-      const customGrid = grids[0] ?? null;
-      const vendorGrid = grids[1] ?? null;
-      const modelGrid = grids[2] ?? null;
+      const vendorTab = pickerTab(pickerNode, 'vendor');
+      const modelTab = pickerTab(pickerNode, 'model');
+      const vendorPanel = pickerPanel(vendorTab);
+      const modelPanel = pickerPanel(modelTab);
+      const tabList = q('[role="tablist"]', pickerNode);
+      const customGrid = q('.dshml-picker-custom-grid', pickerNode);
       add(
-        'picker puts the custom group above vendor and model marks',
+        'model picker opens on Models with only its marks rendered',
         true,
-        groupTitles.length === 3 &&
-          grids.length === 3 &&
-          (customTitle === '自定义图标' || customTitle === 'Custom icons') &&
-          (vendorTitle === '厂商图标' || vendorTitle === 'Vendor icons') &&
-          (modelTitle === '模型图标' || modelTitle === 'Model icons'),
-        'groups=' + JSON.stringify(groupTitles) + ' grids=' + grids.length,
+        !!tabList &&
+          qa('[role="tab"]', tabList).length === 2 &&
+          modelTab?.getAttribute('aria-selected') === 'true' &&
+          modelTab.tabIndex === 0 &&
+          vendorTab?.getAttribute('aria-selected') === 'false' &&
+          vendorTab.tabIndex === -1 &&
+          modelPanel?.hidden === false &&
+          modelPanel.getAttribute('aria-labelledby') === modelTab.id &&
+          vendorPanel?.hidden === true &&
+          pickerOptionsInGrid(vendorPanel).length === 0,
+        'active=' +
+          text(q('[aria-selected="true"]', tabList)) +
+          ' vendor options=' +
+          pickerOptionsInGrid(vendorPanel).length,
+      );
+      add(
+        'picker keeps the custom group above the tab panels',
+        true,
+        !!customGrid &&
+          !!modelPanel &&
+          (customGrid.compareDocumentPosition(modelPanel) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+          customGrid.getAttribute('aria-label') === brandLabel('自定义图标', 'Custom icons'),
+        'custom=' + describeNode(customGrid) + ' panel=' + describeNode(modelPanel),
       );
       const createCell = q<HTMLButtonElement>('.dshml-picker-create', customGrid);
       add(
@@ -2850,58 +2870,81 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         createCell !== null && createCell.tagName === 'BUTTON' && text(createCell).trim() !== '',
         createCell ? describeNode(createCell) + ' text="' + text(createCell) + '"' : 'no .dshml-picker-create cell',
       );
-      add(
-        'vendor group contains Alibaba/Anthropic/Google/OpenAI',
-        true,
-        pickerGroupHas(vendorGrid, brandLabel('阿里巴巴', 'Alibaba')) &&
-          pickerGroupHas(vendorGrid, 'Anthropic') &&
-          pickerGroupHas(vendorGrid, brandLabel('谷歌', 'Google')) &&
-          pickerGroupHas(vendorGrid, 'OpenAI'),
-        'vendor=' + pickerOptionsInGrid(vendorGrid).map(pickerOptionLabel).join(','),
-      );
+      const modelLabels = pickerOptionsInGrid(modelPanel).map(pickerOptionLabel);
       add(
         'model group contains Qwen/Claude/Gemini/GPT/DeepSeek',
         true,
-        pickerGroupHas(modelGrid, brandLabel('千问', 'Qwen')) &&
-          pickerGroupHas(modelGrid, 'Claude') &&
-          pickerGroupHas(modelGrid, 'Gemini') &&
-          pickerGroupHas(modelGrid, 'GPT') &&
-          pickerGroupHas(modelGrid, 'DeepSeek'),
-        'model=' + pickerOptionsInGrid(modelGrid).map(pickerOptionLabel).join(','),
+        [brandLabel('千问', 'Qwen'), 'Claude', 'Gemini', 'GPT', 'DeepSeek'].every((label) =>
+          modelLabels.includes(label),
+        ),
+        'model=' + modelLabels.join(','),
       );
-      // The zh picker must show the vendor's own official names and must never
-      // fall back to a community translation or the retired 「通义千问」 brand.
+      const body = q<HTMLElement>('.dshml-picker-body', pickerNode);
+      if (body) body.scrollTop = body.scrollHeight;
+      modelTab?.focus();
+      modelTab?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+      await waitFor(() => vendorTab?.getAttribute('aria-selected') === 'true', 2000);
+      add(
+        'arrow key switches tabs, moves focus and starts the new list at the top',
+        true,
+        vendorTab !== null &&
+          document.activeElement === vendorTab &&
+          vendorTab.tabIndex === 0 &&
+          modelTab?.tabIndex === -1 &&
+          body?.scrollTop === 0 &&
+          modelPanel?.hidden === true &&
+          vendorPanel?.hidden === false &&
+          vendorPanel.getAttribute('aria-labelledby') === vendorTab.id,
+        'focus=' + describeNode(document.activeElement) + ' scrollTop=' + body?.scrollTop,
+      );
+      const vendorLabels = pickerOptionsInGrid(vendorPanel).map(pickerOptionLabel);
+      add(
+        'vendor group contains Alibaba/Anthropic/Google/OpenAI',
+        true,
+        [brandLabel('阿里巴巴', 'Alibaba'), 'Anthropic', brandLabel('谷歌', 'Google'), 'OpenAI'].every((label) =>
+          vendorLabels.includes(label),
+        ),
+        'vendor=' + vendorLabels.join(','),
+      );
       add(
         'brand titles use the official Chinese names',
         config.lang === 'zh',
         config.lang !== 'zh' ||
-          (pickerGroupHas(vendorGrid, '阿里巴巴') &&
-            pickerGroupHas(vendorGrid, '谷歌') &&
-            pickerGroupHas(modelGrid, '千问') &&
-            !pickerGroupHas(vendorGrid, 'Alibaba') &&
-            !pickerGroupHas(modelGrid, '通义千问')),
-        'vendor=' +
-          pickerOptionsInGrid(vendorGrid).map(pickerOptionLabel).join(',') +
-          ' model=' +
-          pickerOptionsInGrid(modelGrid).map(pickerOptionLabel).join(','),
+          (vendorLabels.includes('阿里巴巴') &&
+            vendorLabels.includes('谷歌') &&
+            modelLabels.includes('千问') &&
+            !vendorLabels.includes('Alibaba') &&
+            !modelLabels.includes('通义千问')),
+        'vendor=' + vendorLabels.join(',') + ' model=' + modelLabels.join(','),
       );
 
       const search = q<HTMLInputElement>('.dshml-picker-search', pickerNode);
       if (search) {
         setInputValue(search, 'qwen');
-        await waitFor(() => pickerGroupTitles(pickerNode).length === 1, 2000);
-        const filteredTitles = pickerGroupTitles(pickerNode);
-        const filteredGrids = pickerGroupGrids(pickerNode);
+        await waitFor(() => modelTab?.getAttribute('aria-selected') === 'true', 2000);
         add(
-          'picker search keeps only the matching group',
+          'global search reveals the other tab when it has the only matches',
           true,
-          filteredTitles.length === 1 && pickerGroupHas(filteredGrids[0] ?? null, brandLabel('千问', 'Qwen')),
-          'titles=' + JSON.stringify(filteredTitles),
+          modelTab?.getAttribute('aria-selected') === 'true' &&
+            pickerGroupHas(modelPanel, brandLabel('千问', 'Qwen')) &&
+            !pickerGroupHas(modelPanel, 'Claude') &&
+            q('.dshml-picker-create', pickerNode) === null,
+          'matches=' + pickerOptionsInGrid(modelPanel).map(pickerOptionLabel).join(','),
+        );
+        vendorTab?.click();
+        await waitFor(() => q('.dshml-picker-empty', vendorPanel) !== null, 2000);
+        add(
+          'clicking the empty tab keeps the query and shows the empty result',
+          true,
+          search.value === 'qwen' &&
+            vendorTab?.getAttribute('aria-selected') === 'true' &&
+            text(q('.dshml-picker-empty', vendorPanel)) === brandLabel('没有匹配的图标', 'No matching icons'),
+          'query=' + search.value + ' empty=' + text(q('.dshml-picker-empty', vendorPanel)),
         );
         setInputValue(search, '');
-        await waitFor(() => pickerGroupTitles(pickerNode).length === 3, 2000);
+        await waitFor(() => pickerGroupHas(vendorPanel, 'OpenAI'), 2000);
       } else {
-        add('picker search keeps only the matching group', true, false, 'no search input');
+        add('global search reveals the other tab when it has the only matches', true, false, 'no search input');
       }
 
       const brandOption = findPickerOption(pickerNode, 'OpenAI');
@@ -3029,6 +3072,13 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     const customPicker = await openModelPicker();
     let customId = '';
     if (customPicker !== null) {
+      add(
+        'reopening a model with a saved vendor mark selects its tab',
+        true,
+        pickerTab(customPicker, 'vendor')?.getAttribute('aria-selected') === 'true' &&
+          findPickerOption(customPicker, 'OpenAI')?.getAttribute('aria-pressed') === 'true',
+        'selected=' + text(q('.dshml-picker-option[aria-pressed="true"]', customPicker)),
+      );
       const createCell = q<HTMLButtonElement>('.dshml-picker-create', customPicker);
       if (createCell) clickable(createCell).click();
       const editor = customPicker.isConnected
@@ -4143,7 +4193,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         );
         if (accountPicker !== null && accountModel.id !== '') {
           const accountWriteStart = H.mutateCalls.length;
-          const accountBrand = findPickerOption(accountPicker, 'OpenAI');
+          const accountBrand = findPickerOption(accountPicker, 'GPT');
           if (accountBrand !== null) clickable(accountBrand).click();
           const accountWrite = await waitFor(
             () => dshmlModelOp(config.accountProvider.id, accountModel.id, 'set', accountWriteStart),
@@ -4160,7 +4210,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
               accountPath[0] === 'modelIcons' &&
               accountPath[1] === config.accountProvider.id &&
               accountPath[2] === accountModel.id &&
-              accountWrite?.value === 'openai',
+              accountWrite?.value === 'gpt',
             accountWrite !== null
               ? 'op=' + JSON.stringify(accountWrite)
               : 'mutate calls=' + JSON.stringify(H.mutateCalls.slice(accountWriteStart)),

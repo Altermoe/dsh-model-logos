@@ -4,7 +4,7 @@
 
 为你真正在用的模型配上品牌标记 —— 内置图形、你自己的图片，以及动态图标 —— 一个为 DeepSeek Harness（DSH）Web 界面写的小插件。
 
-![图标选择器：自定义图标分类（一枚已创建图标、重命名按钮与「新建」入口）、自动识别/不使用/首字母图标，下面是厂商图标与模型图标 —— 可搜索](docs/preview-picker.png)
+![图标选择器中的「厂商」「模型」标签、搜索框、自定义图标和自动识别选项](docs/preview-picker.png)
 
 ## 为什么需要图标？
 
@@ -60,7 +60,7 @@
 
 提供方覆盖存在 `providerIcons`，模型覆盖存在 `modelIcons`，自定义图标存在 `customIcons`，三者互不冲突；提供方覆盖优先于官方渠道表，未知渠道仍回退为确定性的字母色块。
 
-选择器先放你自己的图标，再上下排布厂商与模型两组，并同时搜索这些分类。有些公司和模型共用一枚图形（DeepSeek、Mistral、MiniMax），这些标记放在模型组，官方渠道行复用同一枚 artwork；当两者确实不同时 —— Anthropic≠Claude、Google≠Gemini、Alibaba≠Qwen、ByteDance≠豆包 —— 选择器会同时提供两枚标记，而不是让其中一枚冒充另一枚。
+在搜索框下方点「厂商」或「模型」就能切换。打开时优先显示已保存品牌所在的标签；使用自动识别时，编辑提供方会打开「厂商」，编辑模型会打开「模型」。搜索会同时匹配两个标签和自定义图标，标签旁的数字显示各自匹配的品牌数量。有些公司和模型共用一枚图形（DeepSeek、Mistral、MiniMax），这些标记放在模型组，官方渠道行复用同一枚 artwork；当两者确实不同时 —— Anthropic≠Claude、Google≠Gemini、Alibaba≠Qwen、ByteDance≠豆包 —— 选择器会同时提供两枚标记，而不是让其中一枚冒充另一枚。
 
 组内按可量化的网络知名度排序，而不是按字母：一份可复现的快照综合 GitHub、npm、Wikipedia、Hugging Face 与 B 站信号，让真正会被找的标记排在前面。方法与原始数据见 [`docs/rankings.md`](docs/rankings.md)。
 

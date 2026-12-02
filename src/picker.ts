@@ -11,9 +11,9 @@
  * and the two placeholder SVGs). They are exported here instead of being
  * shared through a concatenated scope.
  */
-import type { ChangeEvent, ReactElement } from 'react';
+import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
 import { h, React, getCreateRoot } from './runtime';
-import type { BrandLogo, CustomIconMotion, IconScope, IconState, VendorMark } from './types';
+import type { BrandLogo, CustomIconMotion, IconScope, IconState, LogoGroup, VendorMark } from './types';
 import { dshmlBrandName, dshmlBrandNameAliases, dshmlT } from './i18n';
 import { letterTile } from './artwork';
 import { LOGOS, filterLogoGroups, groupLogoEntries } from './logos';
@@ -504,7 +504,10 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
   const displayName = typeof props.displayName === 'string' ? props.displayName : '';
 
   const state = dshmlUiUseIconState();
-  const [query, setQuery] = React.useState('');
+  const [browseGroup, setBrowseGroup] = React.useState<LogoGroup | null>(null);
+  const [search, setSearch] = React.useState<{ query: string; group: LogoGroup | null }>({ query: '', group: null });
+  const query = search.query;
+  const bodyRef = React.useRef<HTMLDivElement>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
   const [editor, setEditor] = React.useState<{ mode: DshmlCustomIconEditorMode; id: string | null } | null>(null);
@@ -529,7 +532,7 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
         const dialog = dialogRef.current;
         if (dialog === null || typeof dialog.querySelectorAll !== 'function') return;
         const nodes = dialog.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])',
         );
         if (nodes.length === 0) return;
         const first = nodes[0];
@@ -588,8 +591,22 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
   const filteredGroups = filterLogoGroups(allGroups, query, function brandAliases(entry) {
     return dshmlBrandNameAliases(entry.key);
   });
-  const vendorBrands = filteredGroups.vendor;
-  const modelBrands = filteredGroups.model;
+  const savedGroup = selectedBrandKey === null ? undefined : LOGOS[selectedBrandKey]?.group;
+  const preferredGroup = browseGroup ?? savedGroup ?? (scope === 'provider' ? 'vendor' : 'model');
+  const otherGroup = preferredGroup === 'vendor' ? 'model' : 'vendor';
+  // A global search reveals matches in the other tab when the preferred tab is
+  // empty. A deliberate tab choice still wins for this query.
+  const searching = query.trim() !== '';
+  const activeGroup =
+    search.group ??
+    (searching && filteredGroups[preferredGroup].length === 0 && filteredGroups[otherGroup].length > 0
+      ? otherGroup
+      : preferredGroup);
+  function selectGroup(group: LogoGroup): void {
+    if (searching) setSearch({ query, group });
+    else setBrowseGroup(group);
+    bodyRef.current?.scrollTo(0, 0);
+  }
 
   function explainWriteFailure(): string {
     const message = dshmlUiCurrentError();
@@ -816,11 +833,41 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
     });
   }
 
-  const vendorCells = vendorBrands.map(toBrandCell);
-  const modelCells = modelBrands.map(toBrandCell);
-  const vendorTitle = dshmlUiCopy('picker.vendors', 'Vendor icons');
-  const modelTitle = dshmlUiCopy('picker.models', 'Model icons');
-  const hasBrandMatches = vendorCells.length > 0 || modelCells.length > 0;
+  const groups = ['vendor', 'model'] as const;
+  const groupLabels = {
+    vendor: dshmlUiCopy('picker.vendors', 'Vendors'),
+    model: dshmlUiCopy('picker.models', 'Models'),
+  };
+  const tabs = groups.map((group) => {
+    const active = activeGroup === group;
+    return h(
+      'button',
+      {
+        key: group,
+        id: titleId + '-tab-' + group,
+        type: 'button',
+        className: 'dshml-picker-tab',
+        role: 'tab',
+        'aria-selected': active,
+        'aria-controls': titleId + '-panel-' + group,
+        tabIndex: active ? 0 : -1,
+        onClick: () => selectGroup(group),
+        onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+          let nextGroup: LogoGroup;
+          if (event.key === 'Home') nextGroup = 'vendor';
+          else if (event.key === 'End') nextGroup = 'model';
+          else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+            nextGroup = group === 'vendor' ? 'model' : 'vendor';
+          else return;
+          event.preventDefault();
+          selectGroup(nextGroup);
+          document.getElementById(titleId + '-tab-' + nextGroup)?.focus();
+        },
+      },
+      groupLabels[group],
+      h('span', { className: 'dshml-picker-tab-count' }, filteredGroups[group].length),
+    );
+  });
 
   // User-created icons: always reachable through the trailing "+" cell, and
   // filtered by name while the search box has text (the create cell is a
@@ -991,37 +1038,33 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
           createCell !== null ? [...customCells, createCell] : customCells,
         )
       : null,
-    vendorCells.length > 0
-      ? h('h3', { key: 'vendor-title', className: 'dshml-picker-group-title' }, vendorTitle)
-      : null,
-    vendorCells.length > 0
-      ? h(
-          'div',
-          {
-            key: 'vendors',
-            className: 'dshml-picker-grid',
-            role: 'group',
-            'aria-label': vendorTitle,
-          },
-          vendorCells,
-        )
-      : null,
-    modelCells.length > 0 ? h('h3', { key: 'model-title', className: 'dshml-picker-group-title' }, modelTitle) : null,
-    modelCells.length > 0
-      ? h(
-          'div',
-          {
-            key: 'models',
-            className: 'dshml-picker-grid',
-            role: 'group',
-            'aria-label': modelTitle,
-          },
-          modelCells,
-        )
-      : null,
-    hasBrandMatches === false && customCells.length === 0
-      ? h('p', { key: 'no-brand', className: 'dshml-picker-empty' }, dshmlUiCopy('picker.noMatch', 'No matching icons'))
-      : null,
+    ...groups.map((group) =>
+      h(
+        'div',
+        {
+          key: group,
+          id: titleId + '-panel-' + group,
+          role: 'tabpanel',
+          'aria-labelledby': titleId + '-tab-' + group,
+          hidden: activeGroup !== group,
+        },
+        activeGroup !== group
+          ? null
+          : filteredGroups[group].length > 0
+            ? h(
+                'div',
+                { className: 'dshml-picker-grid dshml-picker-brand-grid' },
+                filteredGroups[group].map(toBrandCell),
+              )
+            : customCells.length === 0
+              ? h(
+                  'p',
+                  { className: 'dshml-picker-empty', role: 'status' },
+                  dshmlUiCopy('picker.noMatch', 'No matching icons'),
+                )
+              : null,
+      ),
+    ),
   ];
 
   return h(
@@ -1058,11 +1101,24 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
               value: query,
               autoFocus: true,
               onChange: function onSearch(event: ChangeEvent<HTMLInputElement>) {
-                setQuery(event.target.value);
+                setSearch({ query: event.target.value, group: null });
+                bodyRef.current?.scrollTo(0, 0);
               },
             }),
           ]),
-      editing ? null : h('div', { key: 'body', className: 'dshml-picker-body' }, bodyChildren),
+      editing
+        ? null
+        : h(
+            'div',
+            {
+              key: 'tabs',
+              className: 'dshml-picker-tabs',
+              role: 'tablist',
+              'aria-label': dshmlUiCopy('picker.category', 'Icon category'),
+            },
+            tabs,
+          ),
+      editing ? null : h('div', { key: 'body', ref: bodyRef, className: 'dshml-picker-body' }, bodyChildren),
     ],
   );
 }

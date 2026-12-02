@@ -417,8 +417,12 @@ private primitives internals.
   separate artwork keys when their official graphics differ (Alibaba vs Qwen,
   Anthropic vs Claude, Google vs Gemini, ByteDance vs Doubao); identical company and
   model marks are listed once in the model group and reused by the vendor channel.
-  Both groups are ordered by a checked-in, multi-source prominence snapshot, so the
-  list is not alphabetical.
+  The Vendors and Models tabs sit below the search field. The saved brand determines
+  the initial tab when present, otherwise the edited provider or model sets it. Search
+  filters both tab counts and the shared custom icons. If the current tab has no
+  brand matches, the picker reveals the tab with matches. Selecting a tab explicitly
+  keeps the query and scrolls the list to the top. Each tab uses the checked-in
+  multi-source prominence order.
 - **Brand names are localized, but only officially.** In the zh locale every
   vendor/model option shows the brand owner's own Chinese name where one exists
   (阿里巴巴, 月之暗面, 千问, 豆包, 蚂蚁百灵, …). A brand with no vendor-published

@@ -226,8 +226,21 @@ export const DSHML_UI_CSS: string = `
   color: var(--dsw-alias-label-tertiary, #8b93a3);
 }
 
-.dshml-picker-grid + .dshml-picker-group-title {
-  margin-top: 16px;
+.dshml-picker-tabs {
+  flex: none;
+  margin: 0 18px 4px;
+}
+
+.dshml-picker-tab-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-secondary, #5c6472);
+}
+
+.dshml-picker-brand-grid {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
 }
 
 .dshml-picker-grid {
@@ -908,6 +921,7 @@ export const DSHML_UI_CSS: string = `
   min-height: 0;
 }
 
+.dshml-picker-tabs,
 .dshml-custom-tabs {
   display: flex;
   gap: 4px;
@@ -916,6 +930,7 @@ export const DSHML_UI_CSS: string = `
   background: var(--dsw-alias-bg-layer-2, #f5f6f8);
 }
 
+.dshml-picker-tab,
 .dshml-custom-tab {
   flex: 1 1 0;
   display: inline-flex;
@@ -935,6 +950,7 @@ export const DSHML_UI_CSS: string = `
   cursor: pointer;
 }
 
+.dshml-picker-tab[aria-selected="true"],
 .dshml-custom-tab-active {
   background: var(--dsw-alias-bg-layer-1, #ffffff);
   color: var(--dsw-alias-label-primary, #1c1f26);
@@ -942,6 +958,7 @@ export const DSHML_UI_CSS: string = `
   box-shadow: 0 1px 2px rgba(16, 20, 28, 0.12);
 }
 
+.dshml-picker-tab:focus-visible,
 .dshml-custom-tab:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 30%, transparent);

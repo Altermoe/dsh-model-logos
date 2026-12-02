@@ -5,7 +5,7 @@
 Brand marks for the models you actually use — shipped artwork, your own images,
 and animated icons — a small plugin for the DeepSeek Harness (DSH) Web GUI.
 
-![The icon picker: the custom-icon group with a created icon, its rename pencil and the create cell, then auto / no icon / letter tile, vendor and model marks — searchable](docs/preview-picker.png)
+![The icon picker with searchable Vendors and Models tabs, automatic choices and custom icons](docs/preview-picker.png)
 
 ## Why icons?
 
@@ -138,8 +138,10 @@ user-created icons in `customIcons`, so none of them collide; a provider overrid
 wins over the official channel table, and an unknown channel still falls back to its
 deterministic letter tile.
 
-Custom icons come first, then the vendor and model groups, and search covers all of
-them at once. Some companies and their models share one graphic (DeepSeek, Mistral,
+Switch between **Vendors** and **Models** beneath the search field. The picker opens
+on the tab for the saved brand, or on the tab for the provider or model you are
+editing. Search covers both tabs and your custom icons. The counts show how many
+brands match in each tab. Some companies and their models share one graphic (DeepSeek, Mistral,
 MiniMax); those marks appear in the model group and the vendor channel rows reuse
 the same artwork. Where the two really differ — Anthropic vs Claude, Google vs
 Gemini, Alibaba vs Qwen, ByteDance vs Doubao — the picker offers both marks instead
