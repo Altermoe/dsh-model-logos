@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- Render with pnpm run preview --only-set showcase to insert the shipped SVG marks. -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Model Logos · 模型图标</title>
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        font-family: "Segoe UI", "Ubuntu Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        color: #202223;
+        background: #f8f7f3;
+        --line: #dadbd8;
+        --quiet: #657078;
+      }
+      body { margin: 0; }
+      h1, h2, p { margin: 0; }
+      main { width: 1200px; height: 750px; padding: 30px 34px; }
+      header, .brand, .row, .tools, .trigger, .input-actions, .vendor, .model, .search, .field {
+        display: flex;
+        align-items: center;
+      }
+      header { height: 64px; justify-content: space-between; margin: 0 3px 24px; }
+      .brand { gap: 15px; }
+      .brand img { width: 52px; height: 52px; }
+      h1 { font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+      .brand-name { margin-left: 5px; padding-left: 19px; border-left: 1px solid #c7c6c1; font-size: 24px; font-weight: 500; }
+      .host { text-align: right; line-height: 1.3; font-size: 18px; font-weight: 600; }
+      .host small { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--quiet); }
+      .board {
+        display: grid; grid-template-columns: 490px 1fr; grid-template-rows: 276px 308px;
+        gap: 18px; height: 602px;
+      }
+      .panel { position: relative; border-radius: 22px; overflow: hidden; padding: 24px 26px; }
+      h2 { font-size: 26px; line-height: 1.3; letter-spacing: -0.7px; }
+      .mark { display: inline-flex; flex: none; width: 28px; height: 28px; }
+      .mark > svg { display: block; width: 100%; height: 100%; }
+      .glyph { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .chat {
+        grid-row: span 2; color: #f7f5ff;
+        background:
+          radial-gradient(ellipse at 100% 14%, #565286 0, transparent 52%),
+          linear-gradient(145deg, #37384e, #282939 45%, #232432 100%);
+      }
+      .chat::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: repeating-radial-gradient(ellipse at 127% -12%, transparent 0 41px, #c8bdfb24 42px, transparent 43px 63px);
+        mask-image: linear-gradient(135deg, transparent 6%, black 62%, transparent 98%);
+      }
+      .chat > * { position: relative; }
+      .model-menu, .composer { border: 1px solid #ffffff26; background: #25262e; }
+      .model-menu {
+        margin: 34px 10px 12px 45px; padding: 10px; border-radius: 16px;
+        box-shadow: 0 12px 26px #12121a50; font-size: 19px;
+      }
+      .search { height: 42px; gap: 10px; padding: 0 11px; font-size: 15px; color: #aeb0c0; }
+      .row { height: 48px; gap: 11px; border-radius: 7px; padding: 0 10px; }
+      .model-menu .row.active { background: #404153; }
+      .badge { padding: 2px 5px; border-radius: 4px; background: #414d76; color: #c4d1ff; font-size: 12px; font-weight: 600; }
+      .active .tick { margin-left: auto; color: #c1b8ff; }
+      .composer {
+        border-radius: 18px; padding: 18px 16px 13px;
+        box-shadow: 0 10px 21px #17172135;
+      }
+      .prompt { color: #aaacb8; font-size: 16px; line-height: 26px; }
+      .tools { justify-content: space-between; margin-top: 21px; }
+      .round { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: #3c3e49; }
+      .input-actions { gap: 10px; }
+      .trigger { gap: 7px; padding: 6px 8px; border-radius: 7px; background: #353641; font-size: 16px; }
+      .trigger .mark { width: 23px; height: 23px; }
+      .trigger .glyph { width: 15px; height: 15px; color: #c8cad3; }
+      .send { background: #c8c3f5; color: #302d45; }
+      .providers { background: #e4ebf1; border: 1px solid #d8e0e7; }
+      .providers-body { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 20px; margin-top: 14px; }
+      .caption { margin-bottom: 7px; color: #4e606e; font-size: 14px; }
+      .surface { background: #fff; border: 1px solid #cdd5dc; border-radius: 10px; }
+      .vendor-list { padding: 3px 12px; }
+      .vendor { gap: 9px; height: 47px; font-size: 17px; font-weight: 550; }
+      .vendor + .vendor { border-top: 1px solid #e8ebed; }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: #24a477; margin-left: auto; }
+      .field { height: 36px; padding: 0 10px; gap: 8px; font-size: 16px; }
+      .field > .glyph { margin-left: auto; width: 15px; }
+      .options { margin-top: 4px; padding: 4px; box-shadow: 0 5px 10px #253e5512; }
+      .options .row { height: 34px; gap: 8px; padding: 0 6px; font-size: 16px; }
+      .field .mark, .options .mark { width: 23px; height: 23px; }
+      .options .active { background: #edf2fa; color: #364e9c; }
+      .models { background: #f4e9dc; border: 1px solid #e9dece; }
+      .editor { margin-top: 15px; padding: 0 13px 11px; background: #fffcf8; border: 1px solid #dcd3c7; border-radius: 12px; }
+      .editor-title { height: 47px; font-size: 18px; }
+      .editor-title .dot { margin-left: 0; }
+      .model { height: 46px; gap: 10px; padding: 0 10px; border: 1px solid #dedbd7; border-radius: 8px; }
+      .model + .model { margin-top: 6px; }
+      .model .mark { width: 25px; height: 25px; }
+      .model-id { font: 16px/1.2 "Ubuntu Sans Mono", "DejaVu Sans Mono", monospace; }
+      .model-name { font-size: 15px; color: #646b73; }
+      .model .glyph { width: 14px; color: #777a7c; margin-left: auto; }
+      .edit-field { flex: 1; padding: 5px 8px; border: 1px solid #d6d5d3; border-radius: 6px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" /></symbol>
+    </svg>
+    <main>
+      <header>
+        <div class="brand">
+          <img src="../icon.svg" alt="" />
+          <h1>Model Logos</h1>
+          <span class="brand-name">模型图标</span>
+        </div>
+        <p class="host">DeepSeek Harness<small>Web GUI 插件</small></p>
+      </header>
+      <div class="board">
+        <section class="panel chat">
+          <h2>对话模型</h2>
+          <div class="model-menu">
+            <div class="search">
+              <svg class="glyph"><use href="#search" /></svg>搜索模型
+            </div>
+            <div class="row active">
+              <span class="mark">{{logo:deepseek}}</span>DeepSeek-V4.1-Flash <span class="badge">1017</span
+              ><svg class="glyph tick"><use href="#tick" /></svg>
+            </div>
+            <div class="row"><span class="mark">{{logo:claude}}</span>Claude Sonnet 4.5</div>
+            <div class="row"><span class="mark">{{logo:gemini}}</span>Gemini 3 Pro</div>
+            <div class="row"><span class="mark">{{logo:qwen}}</span>Qwen3-Max</div>
+            <div class="row"><span class="mark">{{logo:kimi}}</span>Kimi K2 Thinking</div>
+            <div class="row"><span class="mark">{{logo:mistral}}</span>Mistral Large 3</div>
+          </div>
+          <div class="composer">
+            <p class="prompt">描述你想要构建的内容…</p>
+            <div class="tools">
+              <span class="round"
+                ><svg class="glyph"><use href="#plus" /></svg
+              ></span>
+              <div class="input-actions">
+                <div class="trigger">
+                  <span class="mark">{{logo:deepseek}}</span>DeepSeek-V4.1-Flash <span class="badge">1017</span
+                  ><svg class="glyph"><use href="#down" /></svg>
+                </div>
+                <span class="round send"
+                  ><svg class="glyph"><use href="#send" /></svg
+                ></span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="panel providers">
+          <h2>模型提供商</h2>
+          <div class="providers-body">
+            <div>
+              <p class="caption">已添加</p>
+              <div class="surface vendor-list">
+                <div class="vendor">
+                  <span class="mark">{{logo:deepseek}}</span>DeepSeek API
+                  <i class="dot"></i>
+                </div>
+                <div class="vendor">
+                  <span class="mark">{{logo:xiaomi}}</span>xiaomi
+                  <i class="dot"></i>
+                </div>
+                <div class="vendor">
+                  <span class="mark">{{logo:volcengine}}</span>火山方舟
+                  <i class="dot"></i>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="caption">添加提供商</p>
+              <div class="surface field">
+                <span class="mark">{{logo:aws}}</span>amazon-bedrock<svg class="glyph"><use href="#down" /></svg>
+              </div>
+              <div class="surface options">
+                <div class="row active"><span class="mark">{{logo:aws}}</span>amazon-bedrock</div>
+                <div class="row"><span class="mark">{{logo:anthropic}}</span>anthropic</div>
+                <div class="row"><span class="mark">{{logo:azure}}</span>azure</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="panel models">
+          <h2>模型设置</h2>
+          <div class="editor">
+            <div class="vendor editor-title">
+              <span class="mark">{{logo:xiaomi}}</span>xiaomi
+              <i class="dot"></i>
+            </div>
+            <div class="model">
+              <span class="mark">{{logo:xiaomimimo}}</span><span class="model-id edit-field">mimo-v2.6-flash</span
+              ><span class="model-name edit-field">MiMo-V2.6-Flash</span><svg class="glyph"><use href="#down" /></svg>
+            </div>
+            <div class="model">
+              <span class="mark">{{logo:xiaomimimo}}</span><span class="model-id">mimo-v2.6-pro</span
+              ><span class="model-name">MiMo-V2.6-Pro</span><svg class="glyph"><use href="#next" /></svg>
+            </div>
+            <div class="model">
+              <span class="mark">{{logo:xiaomimimo}}</span><span class="model-id">mimo-v2.6-pro-ultraspeed</span
+              ><span class="model-name">MiMo-V2.6-Pro-UltraSpeed</span><svg class="glyph"><use href="#next" /></svg>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -14,10 +14,11 @@
  *   pnpm exec tsx scripts/preview-logos.ts --only openai            # one logo, large -> .preview/openai.png
  *   pnpm exec tsx scripts/preview-logos.ts --only-set vendors       # vendor marks -> .preview/logos-vendors.png
  *   pnpm exec tsx scripts/preview-logos.ts --only-set composer      # composer + model menu -> .preview/composer.png
+ *   pnpm run preview --only-set showcase                            # market gallery cover -> .preview/showcase.png
  *   pnpm exec tsx scripts/preview-logos.ts --no-shot                # only write the html
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, writeFileSync, statSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, statSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,7 +48,7 @@ const numeric = (flag: string): number | null => {
   const value = at >= 0 ? Number(args[at + 1]) : NaN;
   return Number.isFinite(value) && value > 0 ? value : null;
 };
-const scale = numeric('--scale') ?? (only ? 2 : 1);
+const scale = numeric('--scale') ?? (only || rawOnlySet === 'showcase' ? 2 : 1);
 const forcedWidth = numeric('--width');
 const forcedHeight = numeric('--height');
 
@@ -56,19 +57,19 @@ const GROUP_KEYS: Readonly<Record<'vendor' | 'model', readonly string[]>> = {
   vendor: GROUPS.vendor.map((entry) => entry.key),
   model: GROUPS.model.map((entry) => entry.key),
 };
-/** `--only-set` targets: the two logo groups plus the composer/model-menu mock sheet. */
-type OnlySet = 'vendor' | 'model' | 'composer';
-const isOnlySet = (value: string): value is OnlySet => value === 'vendor' || value === 'model' || value === 'composer';
+type OnlySet = 'vendor' | 'model' | 'composer' | 'showcase';
+const isOnlySet = (value: string): value is OnlySet =>
+  value === 'vendor' || value === 'model' || value === 'composer' || value === 'showcase';
 // Keep the historical `vendors` spelling used by the docs.
 const normalizedOnlySet = rawOnlySet === 'vendors' ? 'vendor' : rawOnlySet;
 if (normalizedOnlySet !== null && !isOnlySet(normalizedOnlySet)) {
-  console.error(`error: unknown --only-set "${rawOnlySet}" (expected: vendor, model, composer)`);
+  console.error(`error: unknown --only-set "${rawOnlySet}" (expected: vendor, model, composer, showcase)`);
   process.exit(1);
 }
 const onlySet: OnlySet | null = normalizedOnlySet !== null && isOnlySet(normalizedOnlySet) ? normalizedOnlySet : null;
 
 const allKeys = Object.keys(LOGOS).sort();
-const keys = onlySet === null ? allKeys : onlySet === 'composer' ? [] : [...GROUP_KEYS[onlySet]];
+const keys = onlySet === null ? allKeys : onlySet === 'model' || onlySet === 'vendor' ? GROUP_KEYS[onlySet] : [];
 const missing = LOGO_KEYS.filter((key) => !(key in LOGOS));
 const unused = allKeys.filter((key) => !LOGO_KEYS.includes(key));
 
@@ -263,7 +264,7 @@ ${mockBlock()}
 ${mockBlock()}
 <section class="sheet"><h2>${sheetTitle}</h2><div class="grid">${keys.map(artworkCard).join('')}</div></section>`;
 
-const html = `<!doctype html>
+const sheetHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>dsh-model-logos preview</title>
 <style>
   :root { color-scheme: light dark; font-family: "Segoe UI", system-ui, sans-serif; }
@@ -326,9 +327,29 @@ const html = `<!doctype html>
 <p style="font-size:11px;color:#8b93a1;margin-top:24px">Static preview of src/logos/*.ts — shipped sizes are 20px (composer), 22px (Settings → Models and Model icons page) and 36px (icon picker preview).</p>
 </body></html>`;
 
-const suffix = only ? only : onlySet === 'composer' ? 'composer' : onlySet !== null ? `logos-${onlySet}` : 'logos';
-const htmlPath = join(PREVIEW, `${suffix}.html`);
-writeFileSync(htmlPath, html);
+function renderShowcase(): string {
+  const template = readFileSync(join(ROOT, 'examples', 'market-showcase.html'), 'utf8');
+  return template.replace(/{{logo:([^{}]*)}}/g, (_token, key: string) => {
+    const svg = LOGOS[key]?.svg;
+    if (!svg) throw new Error(`Unknown logo in the market showcase: ${key}`);
+    return svg;
+  });
+}
+
+const sheet = only
+  ? { name: only, width: 720, height: 900, html: sheetHtml }
+  : onlySet === 'showcase'
+    ? { name: 'showcase', width: 1200, height: 750, html: renderShowcase() }
+    : onlySet === 'composer'
+      ? { name: 'composer', width: 1000, height: 1300, html: sheetHtml }
+      : {
+          name: onlySet ? `logos-${onlySet}` : 'logos',
+          width: 1280,
+          height: 500 + Math.max(1, Math.ceil(keys.length / 4)) * 340,
+          html: sheetHtml,
+        };
+const htmlPath = join(PREVIEW, `${sheet.name}.html`);
+writeFileSync(htmlPath, sheet.html);
 console.log('wrote ' + htmlPath);
 
 if (!noShot) {
@@ -342,11 +363,9 @@ if (!noShot) {
     console.error('error: Edge not found; set EDGE=<msedge.exe path>');
     process.exit(1);
   }
-  const columns = 4;
-  const rows = Math.ceil(keys.length / columns);
-  const width = forcedWidth ?? (only ? 720 : onlySet === 'composer' ? 1000 : 1280);
-  const height = forcedHeight ?? (only ? 900 : onlySet === 'composer' ? 1300 : 500 + Math.max(1, rows) * 340);
-  const pngPath = join(PREVIEW, `${suffix}.png`);
+  const width = forcedWidth ?? sheet.width;
+  const height = forcedHeight ?? sheet.height;
+  const pngPath = join(PREVIEW, `${sheet.name}.png`);
   const profileDir = join(PREVIEW, `edge-profile-${process.pid}`);
   mkdirSync(profileDir, { recursive: true });
   const fileUrl = 'file:///' + htmlPath.replace(/\\/g, '/');
