@@ -298,3 +298,18 @@ per `provider + model` override picker persisted in the DSH settings document.
   a release. A line whose version bump already sits in an earlier commit (0.7.0) still releases
   from the tagged commit: the release commit carries the record, and the tag, the npm version
   and the asset name that commit.
+- **v0.9.0** (2026-12-03) — the expanded brand catalog and the locked release path. `package.json`
+  `0.9.0`, the annotated tag `v0.9.0`, the npm tarball and the release asset all name the tagged
+  commit. npm: <https://www.npmjs.com/package/dsh-model-logos/v/0.9.0>; GitHub:
+  <https://github.com/Altermoe/dsh-model-logos/releases/tag/v0.9.0>. This line adds 37 distinct
+  local-inference and Hugging Face model-family marks (110 artwork keys, up from 59), splits the
+  brand picker into vendor and model tabs, restores the 22px model seat beside the model-ID input
+  on the 0.2.2-alpha.3 row markup, documents two example custom icons, and locks every release
+  path (both interactive scripts and a bare `pnpm publish`) to `main`. The release carries the
+  version-free `dsh-model-logos.tgz`, packed with `pnpm pack` from the tagged commit (same asset
+  name as v0.5.0–v0.8.0, so `releases/latest/download/dsh-model-logos.tgz` cannot rot), and the
+  notes record its SHA-256 next to the npm integrity. Gates on that commit: `pnpm run verify`
+  (215/215 tests, lint 0 errors, 110 artwork keys, build + artifact freshness), `pnpm run
+  verify:dom` (163/163 assertions), `pnpm run verify:live` (the running GUI served
+  `rev=f21815f409b8`) and the `CI` workflow on the pushed `main` commit. No listing re-push: the
+  merged entry carries no version and the catalog follows npm on its daily refresh.

@@ -795,3 +795,16 @@ that recorded them, not from the current build.
   assertions** in headless Chrome, `pnpm run preview` refreshes the design sheets,
   and `pnpm run verify:live` served `rev=aae85c5d8670` (the 492,212-byte served
   bundle, 59 artwork entries).
+
+- **The 0.9.0 release run.** `pnpm run verify` on the release tree: typecheck, lint
+  (0 errors; the 104 warnings are the pre-existing `verify-dom.ts` style notes),
+  fmt:check, **215/215 unit/bundle tests** across 13 files, `logo:check` (81 upstream
+  files + 19 aliases → 100 generated marks, 10 manual marks, 110 keys), `derive-marks
+  --check` (3 pinned sources → 4 marks), `rank:check` (110 keys over 5 sources),
+  build (`client.js` 601,845 bytes, `index.js` 2,025 bytes) and artifact freshness.
+  `pnpm run verify:dom` **163/163 assertions** in headless Chrome; `pnpm run
+  verify:live` against the running Web GUI served `rev=f21815f409b8` (the 601,917-byte
+  served bundle, 110 artwork entries). `package.json` `0.9.0`, the annotated tag
+  `v0.9.0`, the npm tarball (`prepublishOnly` re-ran `verify`) and the release asset
+  packed with `pnpm pack` all name the release commit, which changes only
+  `package.json`, this record and `docs/awesome-plugin.md` §8.
