@@ -556,7 +556,10 @@ process.stdin.on("data", d => s += d).on("end", () => {
   else
     notes="$RELEASE_TMPDIR/release-notes-$TAG.md"
     github_notes_file "$notes"
-    if [[ -t 0 ]] && confirm "edit the generated release notes in \${EDITOR:-vi}?"; then
+    # --yes must mean "no interactive prompts", not "open an editor": confirm()
+    # returns true unconditionally under ASSUME_YES, so gate the optional editor
+    # on the flag itself.
+    if [[ ${ASSUME_YES:-0} != 1 && -t 0 ]] && confirm "edit the generated release notes in \${EDITOR:-vi}?"; then
       "${EDITOR:-vi}" "$notes" || die "editor exited with an error"
     fi
   fi
