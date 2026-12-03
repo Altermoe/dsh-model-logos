@@ -104,6 +104,12 @@ const DSHML_ACTION_LABEL = /^(?:Edit|Delete|编辑|删除)\s/i;
 const DSHML_MODEL_ID_LABEL = /^(?:Model ID|模型\s*ID|模型ID)\s+\d+$/i;
 const DSHML_MODEL_NAME_LABEL = /^(?:Display name|显示名称)\s+\d+$/i;
 
+// Since 0.2.3-alpha.3, folded model rows show text instead of inputs. The
+// host's CSS modules keep the local class name after a build-specific hash.
+const DSHML_MODEL_SUMMARY = '[data-row-key] > div > div[class$="_modelSummary"]';
+const DSHML_MODEL_SUMMARY_ID = ':scope > span[class$="_modelSummaryId"]:not([data-unnamed])';
+const DSHML_MODEL_SUMMARY_NAME = ':scope > span[class$="_modelSummaryName"]';
+
 /** One provider or model identity as resolved for a settings-page row. */
 interface RowIdentity {
   id: string;
@@ -114,7 +120,6 @@ interface RowIdentity {
 interface ModelRowIdentity {
   provider: RowIdentity;
   model: RowIdentity;
-  row: HTMLElement;
 }
 
 /** Provider owning one element (route id plus its catalog entry, when known). */
@@ -144,6 +149,7 @@ interface DecorState {
   timer: ReturnType<typeof setTimeout> | null;
   combo: ProviderCombo | null;
   lastRoot: Element | null;
+  summaryObserver: MutationObserver;
 }
 
 /**
@@ -529,7 +535,7 @@ function dshmlOwnerProvider(
     }
     if (node.tagName === 'LI') {
       for (const span of node.querySelectorAll<HTMLSpanElement>('span')) {
-        if (span.childElementCount !== 0) continue;
+        if (span.childElementCount !== 0 || span.parentElement?.matches(DSHML_MODEL_SUMMARY)) continue;
         const text = dshmlTextOf(span);
         if (text === '') continue;
         const entry = dshmlProviderForText(providers, text);
@@ -550,22 +556,12 @@ function dshmlModelNameInput(scope: ParentNode): HTMLInputElement | null {
   return null;
 }
 
-/** Build model identity data for one row. */
-function dshmlModelIdentity(
-  row: HTMLElement,
-  providers: readonly CatalogProvider[],
-  providerIds: ReadonlySet<string>,
-): ModelRowIdentity | null {
-  const inputs = [...row.querySelectorAll<HTMLInputElement>('input')];
-  let idInput: HTMLInputElement | null = null;
-  for (const input of inputs) {
-    const label = input.getAttribute('aria-label') ?? '';
-    if (DSHML_MODEL_ID_LABEL.test(label)) {
-      idInput = input;
-      break;
-    }
-  }
-  if (idInput === null) return null;
+function dshmlIsModelIdInput(input: HTMLInputElement): boolean {
+  return DSHML_MODEL_ID_LABEL.test(input.getAttribute('aria-label') ?? '');
+}
+
+/** Read the display name of a model with editable fields. */
+function dshmlModelInputName(row: HTMLElement): string {
   // The 0.2.2-alpha.3+ Models page wraps every field in its own column-flex
   // `.modelField` label, so the decorated row (the model-ID field) no longer
   // contains the display-name input. Fall back to the enclosing per-model
@@ -574,42 +570,46 @@ function dshmlModelIdentity(
   let nameInput = dshmlModelNameInput(row);
   if (nameInput === null && row.parentElement !== null) {
     const scope = row.parentElement;
-    const idInputs = [...scope.querySelectorAll<HTMLInputElement>('input[aria-label]')].filter((input) =>
-      DSHML_MODEL_ID_LABEL.test(input.getAttribute('aria-label') ?? ''),
-    );
-    if (idInputs.length === 1 && idInputs[0] === idInput) nameInput = dshmlModelNameInput(scope);
+    const idInputs = [...scope.querySelectorAll<HTMLInputElement>('input[aria-label]')].filter(dshmlIsModelIdInput);
+    if (idInputs.length === 1) nameInput = dshmlModelNameInput(scope);
   }
-  const modelId = idInput.value.trim();
+  return nameInput?.value.trim() ?? '';
+}
+
+/** Build model identity data for one folded summary or editable row. */
+function dshmlModelIdentity(
+  row: HTMLElement,
+  providers: readonly CatalogProvider[],
+  providerIds: ReadonlySet<string>,
+): ModelRowIdentity | null {
+  const idInput = [...row.querySelectorAll<HTMLInputElement>('input[aria-label]')].find(dshmlIsModelIdInput);
+  const modelId = idInput?.value.trim() ?? dshmlTextOf(row.querySelector(DSHML_MODEL_SUMMARY_ID));
   if (modelId === '') return null;
   const owner = dshmlOwnerProvider(row, providers, providerIds);
   if (owner === null) return null;
-  const displayName = owner.entry !== null ? owner.entry.displayName : owner.providerId;
-  const modelName = nameInput !== null && nameInput.value.trim() !== '' ? nameInput.value.trim() : modelId;
+  const modelName =
+    idInput === undefined ? dshmlTextOf(row.querySelector(DSHML_MODEL_SUMMARY_NAME)) : dshmlModelInputName(row);
   return {
-    provider: { id: owner.providerId, name: displayName },
-    model: { id: modelId, name: modelName },
-    row,
+    provider: { id: owner.providerId, name: owner.entry?.displayName ?? owner.providerId },
+    model: { id: modelId, name: modelName || modelId },
   };
 }
 
 /**
  * Update all model rows in the dialog.
  *
- * The decorated row is the model-ID input's parent: the row grid itself in older
- * builds, and the host's own field label in 0.2.2-alpha.3+, where the seat is a
- * flex sibling of the input (see the `[data-dshml-model-row]` rule). Either way
- * the seat is the field's first child, so the input never moves to make room for
- * it after the first pass.
+ * The seat leads the host's folded summary or the model-ID input's parent.
+ * In the folded summary it stays inside the existing text grid cell, beside
+ * the ID and clear of the grip and action buttons.
  */
 function dshmlDecorateModelRows(
   root: Element,
   providers: readonly CatalogProvider[],
   providerIds: ReadonlySet<string>,
 ): void {
-  const rows = new Set<HTMLElement>();
+  const rows = new Set(root.querySelectorAll<HTMLElement>(DSHML_MODEL_SUMMARY));
   for (const input of root.querySelectorAll<HTMLInputElement>('input[aria-label]')) {
-    const label = input.getAttribute('aria-label') ?? '';
-    if (!DSHML_MODEL_ID_LABEL.test(label)) continue;
+    if (!dshmlIsModelIdInput(input)) continue;
     if (input.parentElement !== null) rows.add(input.parentElement);
   }
   for (const row of rows) {
@@ -621,7 +621,7 @@ function dshmlDecorateModelRows(
     if (button === null) {
       button = dshmlModelButton(null, function onOpenPicker(anchor) {
         // Resolve on click: the catalogue may have arrived after this seat was
-        // inserted, and the row's inputs may have changed since the last pass.
+        // inserted, and the row's text or inputs may have changed since the last pass.
         const current = dshmlModelIdentity(row, dshmlCatalogProvidersNow(), dshmlCatalogProviderIdsNow());
         if (current === null) return;
         dshmlOpenIconPicker({
@@ -633,8 +633,7 @@ function dshmlDecorateModelRows(
       });
       row.insertBefore(button, row.firstChild);
     }
-    // Keep the seat — and the space it reserves beside the input — whether or not
-    // the row can be resolved yet; the dashed placeholder is the icon skeleton.
+    // Keep the seat's width while the row's identity is still unresolved.
     dshmlWriteModelMark(button, identity === null ? null : dshmlModelMark(identity.provider, identity.model));
     if (row.firstElementChild !== button) row.insertBefore(button, row.firstChild);
   }
@@ -658,6 +657,7 @@ function dshmlDecorateProviderNames(root: Element, providers: readonly CatalogPr
   const seenParents = new WeakSet<HTMLElement>();
   for (const span of root.querySelectorAll<HTMLSpanElement>('span')) {
     if (span.childElementCount !== 0) continue;
+    if (span.parentElement?.matches(DSHML_MODEL_SUMMARY)) continue;
     // Never decorate our own inserted UI (the combobox menu reuses plain spans).
     if (span.closest('[data-dshml-owner="1"]') !== null) continue;
     // The Model icons page owns its marks: an extra seat here would duplicate the
@@ -974,7 +974,15 @@ function dshmlDecorateProviderSelect(
 function dshmlDecorate(state: DecorState): void {
   if (state.disposed) return;
   const root = document.querySelector(DSHML_SETTINGS_ROOT);
-  state.lastRoot = root;
+  if (state.lastRoot !== root) {
+    state.lastRoot = root;
+    state.summaryObserver.disconnect();
+    // React can reuse a summary span and update its text in place. Watch only
+    // Settings for those updates so transcript changes do not trigger this pass.
+    if (root !== null) {
+      state.summaryObserver.observe(root, { subtree: true, characterData: true, attributeFilter: ['data-unnamed'] });
+    }
+  }
   const catalog = dshmlCatalogState();
   const providers: readonly CatalogProvider[] = Array.isArray(catalog.providers) ? catalog.providers : [];
   const providerIds = new Set(providers.map((entry) => entry.providerId));
@@ -1063,6 +1071,13 @@ export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
     timer: null,
     combo: null,
     lastRoot: null,
+    summaryObserver: new MutationObserver((records) => {
+      const changed = records.some(({ target }) => {
+        const span = target instanceof Element ? target : target.parentElement;
+        return span?.parentElement?.matches(DSHML_MODEL_SUMMARY) === true;
+      });
+      if (changed) dshmlDecorate(state);
+    }),
   };
   dshmlActiveDecorState = state;
   const schedule = (): void => dshmlScheduleDecorate(state);
@@ -1112,6 +1127,7 @@ export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
     if (dshmlActiveDecorState === state) dshmlActiveDecorState = null;
     if (state.timer !== null) clearTimeout(state.timer);
     observer.disconnect();
+    state.summaryObserver.disconnect();
     document.removeEventListener('input', onInput, true);
     document.removeEventListener('change', onChange, true);
     document.removeEventListener('pointerdown', onPointerDown, true);

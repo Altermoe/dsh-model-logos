@@ -95,7 +95,22 @@ div.editorHeader
 ```
 
 Model row (provider editor, "Model options" fold; same component in the DeepSeek
-editor and the pi-ai editor):
+editor and the pi-ai editor). Since 0.2.3-alpha.3, a folded row renders a text
+summary. It renders the inputs only while expanded:
+
+```text
+div.modelEntry[data-row-key]    (draggable while folded and enabled)
+├─ span.modelGrip[aria-hidden]  (present when draggable)
+└─ div.modelRow
+   ├─ div.modelSummary          (click to expand)
+   │  ├─ span.modelSummaryId   (data-unnamed when the ID is empty)
+   │  └─ span.modelSummaryName (optional)
+   ├─ button[aria-expanded]
+   └─ button                    (delete model)
+```
+
+Older builds render the ID and name inputs directly in the row grid or wrap each
+in a `.modelField` label. The expanded editor in 0.2.3-alpha.3 uses those labels:
 
 ```
 div.modelEntry
@@ -652,30 +667,24 @@ above.
      shape the editor-title rule accepts — the seat would land in the name's column
      flex as a second, duplicate icon above the name.
      Idempotent: a pass reconciles the seat in place and writes only on change.
-3. **Model rows**: `input` in the modal whose `aria-label` matches
-   `/^(?:Model ID|模型 ?ID|Display name|显示名称)\s+\d+$/` (model id input,
-   first column). For its `input.parentElement` (the decorated row):
-   - resolve `modelId` from the `Model ID` input's `value`;
+3. **Model rows**: find folded `.modelSummary` blocks under `[data-row-key]`
+   and numbered `Model ID` / `模型 ID` inputs in editable rows. Match the host's
+   CSS module class suffixes so the summary lookup survives a build hash change.
+   - read `modelId` and the display name from the summary spans or from the editor
+     inputs. A summary ID with `data-unnamed` represents an empty draft;
    - resolve `providerId` from: the enclosing add-card's provider `<select>` value,
      else the enclosing `li`'s provider-name text mapped through the directory,
      else the enclosing setup/editor card title mapped through the directory;
-   - insert the model-logo seat (`type=button`) as the first child of the row from
-     the first decoration pass — even while the provider identity is still
-     unresolved, in which case it shows the dashed placeholder. Add
-     `data-dshml-model-row`; the plugin stylesheet turns the row into a flex row
-     (`display:flex; flex-direction:row; align-items:center`, all `!important`), so
-     the seat's 22px sits beside the input with both on one centre line;
-   - the row's shape depends on the host release: older builds put the input
-     straight into a grid row (the seat then leads five row children); the
-     0.2.2-alpha.3+ Models page wraps each input in the host's own column-flex
-     `.modelField` label, so the seat lands inside that label and becomes the
-     input's sibling. The three layout properties are `!important` because the
-     renderer installs the host's Models stylesheet (`meta.stylesheets`) in
-     `document.head`, where it can land after this plugin's style tag; at equal
-     specificity that later rule's `flex-direction: column` then wins — the shape
-     of the 0.2.3-alpha.3 regression, where the mark stacked above the input. `min-width:0` on the input lets it
-     shrink beside the reserved seat. The display name of the row is read from the
-     enclosing per-model container when the decorated field no longer holds it;
+   - insert the 22px model-logo seat (`type=button`) as the first child of the
+     folded summary or model-ID input's parent, marked `data-dshml-model-row`.
+     An unresolved model or provider gets a dashed placeholder. The seat stays
+     inside the summary's text cell, clear of the drag grip and row actions;
+   - editable rows use the same flex alignment properties with `!important` to
+     take precedence over late-loading host `.modelField` column styles. The
+     input can shrink beside the seat. When each input has its own field label,
+     read the display name from their shared per-model container;
+   - observe summary text and `data-unnamed` updates inside Settings to refresh
+     the mark when React reuses a summary;
    - click → re-resolve the identity, then `dshmlOpenIconPicker({ providerId,
      modelId, ... })`;
    - refresh logo when the id input changes (capture `input` listener).

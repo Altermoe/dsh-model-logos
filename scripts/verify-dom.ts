@@ -15,7 +15,7 @@
  * the same interactions a user would:
  *
  *   - vendor logo before the official provider row name (and none on the custom one)
- *   - model-logo buttons on every provider-editor model row
+ *   - model-logo buttons on both editable fields and collapsed model summaries
  *   - the custom combobox painted over the native provider `<select>`
  *   - clicking a model-row logo opens the picker modal
  *   - picking a brand writes the nested override through `configForms.mutate`
@@ -1121,8 +1121,8 @@ async function browserDriver(config: DriverConfig): Promise<void> {
   }
 
   /**
-   * Decorated rows carry [data-dshml-model-row] (the model-ID field label on the
-   * 0.2.2-alpha.3+ markup); the button is `.dshml-model-icon-btn`.
+   * Decorated rows carry [data-dshml-model-row] on a model-ID field or summary;
+   * the button is `.dshml-model-icon-btn`.
    */
   function modelRowNodes(): HTMLElement[] {
     return root ? qa('[data-dshml-model-row]', root) : [];
@@ -2493,9 +2493,8 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       'field layouts=' + JSON.stringify(rowLayouts),
     );
 
-    // The mark and the model-ID input must share one horizontal centre line: the
-    // reported 0.2.3-alpha.3 regression stacked the mark above the input while
-    // `align-items:center` still held, because the host's column direction won.
+    // The mark and the model-ID input must share one horizontal centre line
+    // even when the host's field sets `flex-direction:column`.
     const markInputPairs = fieldRows.map((field) => {
       const button = q<HTMLElement>('.dshml-model-icon-btn', field);
       const input = q<HTMLElement>('input[aria-label^="模型 ID"]', field);
@@ -2524,8 +2523,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     // stylesheet and can also be more specific than the plugin's attribute
     // selector. Reproduce that cascade — a later, child-combinator column rule for
     // the field label — and require the tagged field to stay a row, then drop the
-    // probe. This is the shape that stacked the mark above the input on
-    // 0.2.3-alpha.3.
+    // probe.
     const lateHostStyle = document.createElement('style');
     lateHostStyle.textContent = '.jrmgQW_modelRow .jrmgQW_modelField{display:flex;flex-direction:column;gap:6px}';
     document.head.appendChild(lateHostStyle);
@@ -2540,6 +2538,114 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       fieldRows.length === config.modelRows && lateLayouts.every((layout) => layout === 'flex/row/center'),
       'late-host field layouts=' + JSON.stringify(lateLayouts),
     );
+
+    // Mount the collapsed 0.2.3-alpha.3 row without any model-ID inputs. Its
+    // summary click unfolds the row, while the adjacent host control does the
+    // same through an accessible button. Keep the older row for the other probes.
+    const legacyEntry = modelEntries[0];
+    const foldedTemplate = q<HTMLTemplateElement>('#dshml-fixture-folded-model');
+    const foldedEntry = foldedTemplate?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+    const foldedRow = foldedEntry ? q('.jrmgQW_modelRow', foldedEntry) : null;
+    const summary = foldedRow ? q('.jrmgQW_modelSummary', foldedRow) : null;
+    const id = summary ? q('.jrmgQW_modelSummaryId', summary) : null;
+    const grip = foldedEntry ? q('.jrmgQW_modelGrip', foldedEntry) : null;
+    const toggle = foldedRow ? q<HTMLButtonElement>('button[aria-expanded]', foldedRow) : null;
+    const fields = foldedTemplate
+      ? qa('.jrmgQW_modelField', foldedTemplate.content).map((field) => field.cloneNode(true) as HTMLElement)
+      : [];
+    if (legacyEntry && foldedEntry && foldedRow && summary && id && grip && toggle && fields.length === 2) {
+      const pristineSummary = summary.cloneNode(true) as HTMLElement;
+      let activeSummary = summary;
+      const paintedMark = '.dshml-model-icon-btn .dshml-model-mark:not(.dshml-model-placeholder) svg';
+      const summaryMark = () => q(paintedMark, activeSummary);
+      const toggleModel = (): void => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        if (expanded) {
+          foldedRow.removeAttribute('data-expanded');
+          foldedEntry.prepend(grip);
+          foldedEntry.setAttribute('draggable', 'true');
+          activeSummary = pristineSummary.cloneNode(true) as HTMLElement;
+          activeSummary.addEventListener('click', toggleModel);
+          foldedRow.prepend(activeSummary);
+          for (const field of fields) field.remove();
+        } else {
+          foldedRow.setAttribute('data-expanded', 'true');
+          grip.remove();
+          foldedEntry.removeAttribute('draggable');
+          activeSummary.remove();
+          foldedRow.prepend(...fields);
+        }
+      };
+      summary.addEventListener('click', toggleModel);
+      toggle.addEventListener('click', toggleModel);
+      legacyEntry.replaceWith(foldedEntry);
+
+      const foldedMark = await waitFor(summaryMark, 3000);
+      const button = q<HTMLButtonElement>('.dshml-model-icon-btn', summary);
+      const iconBox = button?.getBoundingClientRect();
+      const idBox = id.getBoundingClientRect();
+      const gripBox = grip.getBoundingClientRect();
+      add(
+        'the collapsed model row shows one logo between the drag grip and model ID',
+        true,
+        foldedMark !== null &&
+          button?.nextElementSibling === id &&
+          qa('.dshml-model-icon-btn', foldedEntry).length === 1 &&
+          iconBox !== undefined &&
+          gripBox.right <= iconBox.left &&
+          iconBox.right <= idBox.left &&
+          Math.abs(iconBox.top + iconBox.height / 2 - (idBox.top + idBox.height / 2)) <= 1,
+        'icon=' + describeNode(button) + ', model=' + text(id),
+      );
+
+      button?.click();
+      const foldedPicker = button ? await waitFor(findPicker, 3000) : null;
+      const foldedSubtitle = foldedPicker ? text(q('.dshml-picker-subtitle', foldedPicker)) : '';
+      add(
+        'the collapsed model logo opens its picker without expanding the draggable row',
+        true,
+        foldedPicker !== null &&
+          foldedSubtitle.includes(config.firstModel.providerId) &&
+          foldedSubtitle.includes(config.firstModel.modelId) &&
+          foldedSubtitle.includes(config.firstModel.displayName) &&
+          toggle.getAttribute('aria-expanded') === 'false' &&
+          foldedEntry.draggable,
+        'picker subtitle=' + JSON.stringify(foldedSubtitle) + ', expanded=' + toggle.getAttribute('aria-expanded'),
+      );
+      if (foldedPicker) {
+        q<HTMLButtonElement>('.dshml-picker-close', foldedPicker)?.click();
+        await waitFor(() => findPicker() === null, 3000);
+      }
+
+      summary.click();
+      const expandedMark = await waitFor(() => q(paintedMark, foldedRow.querySelector('.jrmgQW_modelField')), 3000);
+      toggle.click();
+      const collapsedAgain = await waitFor(summaryMark, 3000);
+      add(
+        'expanding and folding the row keeps a single icon in the active layout',
+        true,
+        expandedMark !== null &&
+          collapsedAgain !== null &&
+          qa('.dshml-model-icon-btn', foldedEntry).length === 1 &&
+          toggle.getAttribute('aria-expanded') === 'false',
+        'expanded icon=' + !!expandedMark + ', folded icon=' + !!collapsedAgain,
+      );
+
+      const activeId = q('.jrmgQW_modelSummaryId', activeSummary);
+      activeId?.setAttribute('data-unnamed', 'true');
+      if (activeId?.firstChild) activeId.firstChild.nodeValue = '模型 ID';
+      const blankMark = await waitFor(() => q('.dshml-model-placeholder', activeSummary), 3000);
+      add(
+        'an unnamed collapsed row reserves a placeholder for its model logo',
+        true,
+        blankMark !== null && summaryMark() === null,
+        'model=' + text(activeId) + ', placeholder=' + !!blankMark,
+      );
+      foldedEntry.replaceWith(legacyEntry);
+    } else {
+      add('the collapsed model fixture can replace a legacy row', true, false, 'row, fields or template missing');
+    }
 
     const selectHiddenOk = ((): boolean => {
       if (!select) return false;
