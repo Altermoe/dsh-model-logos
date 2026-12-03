@@ -1172,14 +1172,17 @@ describe('generated client bundle', () => {
     expect(findMark(tree), 'the composer label must not depend on the settings service').toBeTruthy();
   });
 
-  it('apply disposers remove the stylesheet, listeners and observer', () => {
+  it('apply disposers remove the stylesheet, listeners and both settings observers', () => {
     const loaded = loadClient();
     const { doc, registry, effects, disposers } = loaded;
     expect(doc.styleTags.length, 'the plugin stylesheet must be mounted once').toBe(1);
     expect(expectPresent(doc.styleTags[0], 'the plugin stylesheet must be mounted once').mounted).toBe(true);
-    expect(registry.observers.length, 'the settings decorator must observe the document').toBe(1);
-    const observer = expectPresent(registry.observers[0], 'the settings decorator must observe the document');
-    expect(observer.disconnected).toBe(false);
+    const { observers } = registry;
+    expect(observers, 'the decorator owns a document observer and a model-summary observer').toHaveLength(2);
+    expect(observers.flatMap((observer) => observer.observations)).toEqual([
+      { target: doc.body, options: { childList: true, subtree: true } },
+    ]);
+    for (const observer of observers) expect(observer.disconnected).toBe(false);
     const listenerCount = (): number => [...doc.listeners.values()].reduce((total, set) => total + set.size, 0);
     expect(listenerCount(), 'input/change/pointerdown capture listeners must be installed').toBe(3);
 
@@ -1191,6 +1194,7 @@ describe('generated client bundle', () => {
 
     expect(doc.styleTags.length, 'the stylesheet must be removed on dispose').toBe(0);
     expect(listenerCount(), 'the document listeners must be removed on dispose').toBe(0);
-    expect(observer.disconnected, 'the mutation observer must be disconnected on dispose').toBe(true);
+    for (const observer of observers)
+      expect(observer.disconnected, 'both observers must disconnect on dispose').toBe(true);
   });
 });
