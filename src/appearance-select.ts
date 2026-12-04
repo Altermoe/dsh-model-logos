@@ -1,9 +1,11 @@
-import type { FocusEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import type { ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import { dshmlT } from './i18n';
 import { h, React } from './runtime';
 
 interface Choice {
   value: string;
   label: string;
+  aliases?: readonly string[];
 }
 
 interface ChoiceGroup {
@@ -19,6 +21,7 @@ interface AppearanceSelectProps {
   disabled?: boolean;
   busy: boolean;
   minMenuWidth?: number;
+  searchable?: boolean;
   onChange(value: string): void;
 }
 
@@ -51,14 +54,32 @@ export function DshmlAppearanceSelect(props: AppearanceSelectProps): ReactElemen
   const optionId = (index: number): string => listId + '-' + index;
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const menuRef = React.useRef<HTMLDivElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
   const typed = React.useRef({ query: '', time: 0 });
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState(0);
-  const options = props.groups.flatMap((group) => group.options);
+  const [query, setQuery] = React.useState('');
+  const term = open ? query.trim().toLocaleLowerCase() : '';
+  const allOptions = props.groups.flatMap((group) => group.options);
+  const visibleGroups = term
+    ? props.groups
+        .map((group) => ({
+          ...group,
+          options: group.options.filter((option) =>
+            [option.label, option.value, ...(option.aliases ?? [])].some((text) =>
+              text.toLocaleLowerCase().includes(term),
+            ),
+          ),
+        }))
+        .filter((group) => group.options.length > 0)
+    : props.groups;
+  const options = term ? visibleGroups.flatMap((group) => group.options) : allOptions;
   const selected = Math.max(
     0,
-    options.findIndex((option) => option.value === props.value),
+    allOptions.findIndex((option) => option.value === props.value),
   );
+  const activeId = open && options[active] ? optionId(active) : undefined;
   const blocked = props.disabled || props.busy;
 
   React.useLayoutEffect(() => {
@@ -76,6 +97,7 @@ export function DshmlAppearanceSelect(props: AppearanceSelectProps): ReactElemen
     if (typeof menu.showPopover === 'function' && !menu.matches(':popover-open')) menu.showPopover();
     const position = (): void => positionListbox(trigger, menu, props.minMenuWidth ?? 0);
     position();
+    searchRef.current?.focus({ preventScroll: true });
     const dismissOutside = (event: PointerEvent): void => {
       const path = event.composedPath();
       if (!path.includes(trigger) && !path.includes(menu)) setOpen(false);
@@ -95,16 +117,17 @@ export function DshmlAppearanceSelect(props: AppearanceSelectProps): ReactElemen
   }, [open, blocked, props.minMenuWidth]);
 
   React.useLayoutEffect(() => {
-    const menu = menuRef.current;
-    const option = menu?.querySelector('[data-active="true"]');
-    if (!open || !menu || !option) return;
-    const bounds = menu.getBoundingClientRect();
+    const list = listRef.current;
+    const option = list?.querySelector('[data-active="true"]');
+    if (!open || !list || !option) return;
+    const bounds = list.getBoundingClientRect();
     const row = option.getBoundingClientRect();
-    if (row.top < bounds.top) menu.scrollTop += row.top - bounds.top;
-    if (row.bottom > bounds.bottom) menu.scrollTop += row.bottom - bounds.bottom;
-  }, [open, active]);
+    if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
+    if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
+  }, [open, active, term]);
 
   function show(index: number): void {
+    if (!open) setQuery('');
     setActive(index);
     setOpen(true);
   }
@@ -121,13 +144,43 @@ export function DshmlAppearanceSelect(props: AppearanceSelectProps): ReactElemen
     if (!blocked && option && option.value !== props.value) props.onChange(option.value);
   }
 
+  function moveActive(direction: number): void {
+    if (options.length) setActive(Math.max(0, Math.min(options.length - 1, active + direction)));
+  }
+
+  function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    if (event.nativeEvent.isComposing || (event.key === 'Tab' && !event.shiftKey)) return;
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp':
+        if (options.length) {
+          const direction = event.key === 'ArrowDown' ? 1 : -1;
+          setActive((active + direction + options.length) % options.length);
+        }
+        break;
+      case 'Enter':
+        if (activeId) choose(active);
+        break;
+      case 'Tab':
+      case 'Escape':
+        buttonRef.current?.focus({ preventScroll: true });
+        close();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
     if (blocked) return;
     const { key } = event;
     switch (key) {
       case 'ArrowDown':
       case 'ArrowUp':
-        show(open ? Math.max(0, Math.min(options.length - 1, active + (key === 'ArrowDown' ? 1 : -1))) : selected);
+        if (open) moveActive(key === 'ArrowDown' ? 1 : -1);
+        else show(selected);
         break;
       case 'Home':
       case 'End':
@@ -147,15 +200,20 @@ export function DshmlAppearanceSelect(props: AppearanceSelectProps): ReactElemen
         return;
       default: {
         if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
+        if (props.searchable) {
+          show(0);
+          setQuery(key);
+          break;
+        }
         const letter = key.toLocaleLowerCase();
         const now = performance.now();
         const previous = now - typed.current.time < 650 ? typed.current.query : '';
-        const query = previous === letter ? letter : previous + letter;
-        typed.current = { query, time: now };
-        const start = open && previous !== query && query.length > 1 ? active : (open ? active : selected) + 1;
+        const prefix = previous === letter ? letter : previous + letter;
+        typed.current = { query: prefix, time: now };
+        const start = open && previous !== prefix && prefix.length > 1 ? active : (open ? active : selected) + 1;
         for (let offset = 0; offset < options.length; offset++) {
           const index = (start + offset) % options.length;
-          if (options[index]?.label.toLocaleLowerCase().startsWith(query)) {
+          if (options[index]?.label.toLocaleLowerCase().startsWith(prefix)) {
             show(index);
             break;
           }
@@ -168,7 +226,7 @@ export function DshmlAppearanceSelect(props: AppearanceSelectProps): ReactElemen
 
   let index = 0;
   const groups = open
-    ? props.groups.map((group) =>
+    ? visibleGroups.map((group) =>
         h('div', { key: group.label ?? '', role: group.label ? 'group' : 'presentation', 'aria-label': group.label }, [
           group.label
             ? h('div', { key: 'label', className: 'dshml-appearance-menu-heading', 'aria-hidden': true }, group.label)
@@ -214,68 +272,113 @@ export function DshmlAppearanceSelect(props: AppearanceSelectProps): ReactElemen
       )
     : null;
 
-  return h('div', { className: 'dshml-section-field' }, [
-    h('label', { key: 'label', id: labelId, htmlFor: id, className: 'dshml-section-field-label' }, props.label),
-    h(
-      'button',
-      {
-        key: 'button',
-        id,
-        ref: buttonRef,
-        type: 'button',
-        className: 'dshml-section-input dshml-appearance-select',
-        role: 'combobox',
-        'aria-labelledby': labelId,
-        'aria-controls': open ? listId : undefined,
-        'aria-expanded': open,
-        'aria-activedescendant': open ? optionId(active) : undefined,
-        'aria-disabled': blocked || undefined,
-        'data-value': props.value,
-        ...props.hook,
-        disabled: props.disabled,
-        onKeyDown,
-        onBlur: (event: FocusEvent<HTMLButtonElement>) => {
-          if (event.relatedTarget && !menuRef.current?.contains(event.relatedTarget)) close();
-        },
-        onClick(event: MouseEvent<HTMLButtonElement>) {
-          if (blocked) return;
-          if (open) close();
-          else {
-            event.currentTarget.focus({ preventScroll: true });
-            show(selected);
-          }
-        },
+  const searchLabel = props.searchable ? dshmlT('picker.search') + '…' : '';
+  return h(
+    'div',
+    {
+      className: 'dshml-section-field',
+      onBlur(event: FocusEvent<HTMLDivElement>) {
+        if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
       },
-      [
-        h('span', { key: 'value', className: 'dshml-combo-label' }, options[selected]?.label),
-        h(
-          'svg',
-          { key: 'chevron', className: 'dshml-combo-chevron', viewBox: '0 0 14 14', 'aria-hidden': true },
-          h('path', {
-            d: 'm4 5.5 3 3 3-3',
-            fill: 'none',
-            stroke: 'currentColor',
-            strokeWidth: 1.5,
-            strokeLinecap: 'round',
-            strokeLinejoin: 'round',
-          }),
-        ),
-      ],
-    ),
-    open
-      ? h(
-          'div',
-          {
-            key: 'list',
-            id: listId,
-            ref: menuRef,
-            role: 'listbox',
-            'aria-labelledby': labelId,
-            popover: 'manual',
-            className: 'dshml-combo-menu dshml-appearance-menu',
+    },
+    [
+      h('label', { key: 'label', id: labelId, htmlFor: id, className: 'dshml-section-field-label' }, props.label),
+      h(
+        'button',
+        {
+          key: 'button',
+          id,
+          ref: buttonRef,
+          type: 'button',
+          className: 'dshml-section-input dshml-appearance-select',
+          role: 'combobox',
+          'aria-labelledby': labelId,
+          'aria-controls': open ? listId : undefined,
+          'aria-expanded': open,
+          'aria-activedescendant': props.searchable ? undefined : activeId,
+          'aria-disabled': blocked || undefined,
+          'data-value': props.value,
+          ...props.hook,
+          disabled: props.disabled,
+          onKeyDown,
+          onClick(event: MouseEvent<HTMLButtonElement>) {
+            if (blocked) return;
+            if (open) close();
+            else {
+              event.currentTarget.focus({ preventScroll: true });
+              show(selected);
+            }
           },
-          groups,
-        )
-      : null,
-  ]);
+        },
+        [
+          h('span', { key: 'value', className: 'dshml-combo-label' }, allOptions[selected]?.label),
+          h(
+            'svg',
+            { key: 'chevron', className: 'dshml-combo-chevron', viewBox: '0 0 14 14', 'aria-hidden': true },
+            h('path', {
+              d: 'm4 5.5 3 3 3-3',
+              fill: 'none',
+              stroke: 'currentColor',
+              strokeWidth: 1.5,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }),
+          ),
+        ],
+      ),
+      open
+        ? h(
+            'div',
+            {
+              key: 'menu',
+              ref: menuRef,
+              popover: 'manual',
+              className: 'dshml-combo-menu dshml-appearance-menu',
+            },
+            [
+              props.searchable
+                ? h('input', {
+                    key: 'search',
+                    ref: searchRef,
+                    type: 'search',
+                    className: 'dshml-appearance-search',
+                    'aria-label': searchLabel,
+                    'aria-controls': listId,
+                    'aria-activedescendant': activeId,
+                    placeholder: searchLabel,
+                    autoComplete: 'off',
+                    spellCheck: false,
+                    value: query,
+                    onChange(event: ChangeEvent<HTMLInputElement>) {
+                      if (listRef.current) listRef.current.scrollTop = 0;
+                      setQuery(event.target.value);
+                      setActive(0);
+                    },
+                    onKeyDown: onSearchKeyDown,
+                  })
+                : null,
+              h(
+                'div',
+                {
+                  key: 'list',
+                  ref: listRef,
+                  id: listId,
+                  className: 'dshml-appearance-list',
+                  role: 'listbox',
+                  'aria-labelledby': labelId,
+                },
+                groups,
+              ),
+              props.searchable && !options.length
+                ? h(
+                    'div',
+                    { key: 'empty', role: 'status', className: 'dshml-appearance-empty' },
+                    dshmlT('picker.noMatch'),
+                  )
+                : null,
+            ],
+          )
+        : null,
+    ],
+  );
 }

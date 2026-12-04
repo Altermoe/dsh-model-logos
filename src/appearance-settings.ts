@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { DSHML_APPEARANCE_OPTIONS, dshmlStyledBrandSvg } from './appearance';
 import { DshmlAppearanceSelect } from './appearance-select';
-import { dshmlBrandName, dshmlT } from './i18n';
+import { dshmlBrandName, dshmlBrandNameAliases, dshmlT } from './i18n';
 import { LOGOS } from './logos';
 import { dshmlClearBrandAppearance, dshmlSetAppearance } from './overrides';
 import { h, React } from './runtime';
@@ -64,7 +64,7 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
       options: BRANDS.filter(([, logo]) => logo.group === group).map(([brand, logo]) => {
         const name = dshmlBrandName(brand, logo.title);
         const label = appearance.icons[brand] ? dshmlT('appearance.customized', { name }) : name;
-        return { value: brand, label };
+        return { value: brand, label, aliases: [logo.title, ...dshmlBrandNameAliases(brand)] };
       }),
     })),
   ];
@@ -97,6 +97,7 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
           hook: { 'data-dshml-appearance-icon': '1' },
           groups: brandGroups,
           minMenuWidth: 224,
+          searchable: true,
           onChange(value: string) {
             setKey(value);
             setFailed(false);

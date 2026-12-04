@@ -4360,9 +4360,13 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           if (listboxId === null || button.getAttribute('aria-expanded') !== 'true') return null;
           return q('#' + CSS.escape(listboxId) + '[role="listbox"]');
         };
-        const activeAppearanceOption = (button: HTMLButtonElement): HTMLElement | null => {
-          const optionId = button.getAttribute('aria-activedescendant');
-          return optionId === null ? null : q('#' + CSS.escape(optionId) + '[role="option"]', appearanceMenu(button));
+        const appearanceSearch = (button: HTMLButtonElement): HTMLInputElement | null => {
+          const menu = appearanceMenu(button)?.parentElement;
+          return menu ? q<HTMLInputElement>('input[type="search"]', menu) : null;
+        };
+        const activeAppearanceOption = (control: HTMLElement): HTMLElement | null => {
+          const optionId = control.getAttribute('aria-activedescendant');
+          return optionId === null ? null : q('#' + CSS.escape(optionId) + '[role="option"]');
         };
         const chooseAppearance = async (button: HTMLButtonElement | null, value: string): Promise<void> => {
           if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') {
@@ -4437,6 +4441,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           activeMono === true &&
             activeBrand === true &&
             document.activeElement === color &&
+            q('input[type="search"]', colorMenu.parentElement) === null &&
             color.getAttribute('aria-expanded') === 'true' &&
             q('[role="option"][aria-selected="true"]', colorMenu)?.dataset.value === 'brand' &&
             color.dataset.value === 'brand',
@@ -4504,20 +4509,24 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           host.style.left = Math.max(0, window.innerWidth - 323) + 'px';
           host.style.top = Math.max(0, window.innerHeight - scope.getBoundingClientRect().bottom - 8) + 'px';
           scope.click();
-          const scopeMenu = await waitFor(() => {
+          const scopeList = await waitFor(() => {
             const listbox = appearanceMenu(scope);
             return visible(listbox) ? listbox : null;
           });
+          if (!scopeList) throw new Error('Missing scope list');
+          const scopeMenu = scopeList.parentElement;
+          const scopeSearch = appearanceSearch(scope);
+          if (!scopeSearch) throw new Error('Missing scope search');
           const menuBox = scopeMenu?.getBoundingClientRect();
-          const scopeOptions = scopeMenu ? qa('[role="option"]', scopeMenu) : [];
-          const canScroll =
-            scopeMenu !== null &&
-            [scopeMenu, ...qa('*', scopeMenu)].some(
-              (element) =>
-                /auto|scroll/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight,
+          const scopeOptions = qa('[role="option"]', scopeList);
+          const searchBox = scopeSearch.getBoundingClientRect();
+          const pressScopeSearch = (key: string, isComposing = false): void => {
+            scopeSearch.dispatchEvent(
+              new KeyboardEvent('keydown', { key, isComposing, bubbles: true, cancelable: true }),
             );
+          };
           add(
-            'the long appearance scope menu fits inside the viewport and scrolls near the bottom edge',
+            'the appearance scope opens within the viewport and focuses the search above the scrollable list',
             true,
             menuBox !== undefined &&
               menuBox.left >= 0 &&
@@ -4526,25 +4535,79 @@ async function browserDriver(config: DriverConfig): Promise<void> {
               menuBox.bottom <= window.innerHeight &&
               menuBox.bottom <= scope.getBoundingClientRect().top &&
               scopeOptions.length > 100 &&
-              canScroll,
+              scopeList.scrollHeight > scopeList.clientHeight &&
+              searchBox.bottom <= scopeList.getBoundingClientRect().top &&
+              document.activeElement === scopeSearch,
             'options=' + scopeOptions.length + ', bounds=' + JSON.stringify(menuBox),
           );
-          scope.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+          pressScopeSearch('ArrowUp');
           const lastOption = await waitFor(() => {
-            const active = activeAppearanceOption(scope);
+            const active = activeAppearanceOption(scopeSearch);
             return active === scopeOptions.at(-1) ? active : null;
           });
           const lastBox = lastOption?.getBoundingClientRect();
           add(
-            'End navigates to the last brand and scrolls it into view while keeping focus on the trigger',
+            'scope search keeps its position and focus as keyboard navigation scrolls the list',
             true,
             !!lastBox &&
               !!menuBox &&
-              lastBox.top >= menuBox.top &&
+              lastBox.top >= searchBox.bottom &&
               lastBox.bottom <= menuBox.bottom + 1 &&
-              document.activeElement === scope &&
+              scopeSearch.getBoundingClientRect().top === searchBox.top &&
+              document.activeElement === scopeSearch &&
               scope.dataset.value === '',
-            'active=' + lastOption?.dataset.value + ', scroll top=' + scopeMenu?.scrollTop,
+            'active=' + lastOption?.dataset.value + ', scroll top=' + scopeList.scrollTop,
+          );
+
+          setInputValue(scopeSearch, '  MOONSHOT AI  ');
+          const moonshot = await waitFor(() => activeAppearanceOption(scopeSearch)?.dataset.value === 'moonshot');
+          add(
+            'scope search matches the English brand name in Chinese settings and hides empty groups',
+            true,
+            moonshot === true &&
+              qa('[role="option"]', scopeList).length === 1 &&
+              qa('[role="group"]', scopeList).length === 1 &&
+              text(activeAppearanceOption(scopeSearch)).includes('月之暗面') &&
+              scope.dataset.value === '',
+            text(scopeList),
+          );
+          setInputValue(scopeSearch, '千问');
+          const qwen = await waitFor(() => activeAppearanceOption(scopeSearch)?.dataset.value === 'qwen');
+          pressScopeSearch('Enter', true);
+          add(
+            'scope search matches Chinese names and lets the IME confirm composition before selecting',
+            true,
+            qwen === true && scope.getAttribute('aria-expanded') === 'true' && scope.dataset.value === '',
+            text(scopeList),
+          );
+
+          setInputValue(scopeSearch, 'no-such-logo');
+          const empty = await waitFor(() => q('[role="status"]', scopeMenu));
+          pressScopeSearch('Enter');
+          add(
+            'scope search shows an empty state and keeps the current selection when there are no matches',
+            true,
+            text(empty) === '没有匹配的图标' &&
+              qa('[role="option"]', scopeList).length === 0 &&
+              activeAppearanceOption(scopeSearch) === null &&
+              scope.getAttribute('aria-expanded') === 'true' &&
+              scope.dataset.value === '',
+            text(empty),
+          );
+
+          pressScopeSearch('Escape');
+          await waitFor(() => appearanceMenu(scope) === null);
+          const escapedToScope = document.activeElement === scope && scope.dataset.value === '';
+          scope.click();
+          const reopenedSearch = await waitFor(() => appearanceSearch(scope));
+          add(
+            'Escape restores focus to the scope trigger and reopening clears the search',
+            true,
+            escapedToScope &&
+              reopenedSearch?.value === '' &&
+              document.activeElement === reopenedSearch &&
+              qa('[role="option"]', appearanceMenu(scope)).length === scopeOptions.length,
+            { escapedToScope, query: reopenedSearch?.value, focused: document.activeElement === reopenedSearch },
           );
           document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
           const closedOutside = await waitFor(() => scope.getAttribute('aria-expanded') === 'false');
@@ -4591,7 +4654,19 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             'missing glyph',
           );
         }
-        await chooseAppearance(scope, 'google');
+        scope.click();
+        const brandSearch = await waitFor(() => appearanceSearch(scope));
+        if (!brandSearch) throw new Error('Missing scope search');
+        setInputValue(brandSearch, 'Google');
+        await waitFor(() => activeAppearanceOption(brandSearch)?.dataset.value === 'google');
+        brandSearch.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        const brandSelected = await waitFor(() => scope.dataset.value === 'google' && appearanceMenu(scope) === null);
+        add(
+          'Enter selects the highlighted search result and restores focus to the scope trigger',
+          true,
+          brandSelected === true && document.activeElement === scope,
+          'selected=' + scope.dataset.value,
+        );
         await waitFor(() => field('size') === null);
         await chooseAppearance(field('color'), 'brand');
         add(

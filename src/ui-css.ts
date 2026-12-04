@@ -858,12 +858,56 @@ export const DSHML_UI_CSS: string = `
 
 .dshml-appearance-menu {
   position: fixed;
+  display: flex;
+  flex-direction: column;
   inset: auto;
   z-index: 1001;
   box-sizing: border-box;
   margin: 0;
-  overscroll-behavior: contain;
+  overflow: hidden;
   box-shadow: var(--dsw-shadow-lv3, 0 10px 30px rgba(16, 20, 28, 0.18));
+}
+
+.dshml-appearance-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dshml-appearance-search {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  margin: 2px 0 3px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-md, 8px);
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #1c1f26);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dshml-appearance-search::placeholder {
+  color: var(--dsw-alias-label-caption, #697280);
+}
+
+.dshml-appearance-search:focus {
+  outline: none;
+  background: var(--dsw-alias-bg-layer-2, #f5f6f8);
+}
+
+@media (pointer: coarse) {
+  .dshml-appearance-search {
+    font-size: 16px;
+  }
+}
+
+.dshml-appearance-empty {
+  padding: 8px;
+  color: var(--dsw-alias-label-secondary, #5c6472);
+  font-size: 12px;
 }
 
 .dshml-appearance-menu .dshml-combo-item {
