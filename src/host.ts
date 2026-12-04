@@ -71,6 +71,15 @@ export const Config = z.object({
   modelIcons: z.dict(z.dict(z.string())).volatile(),
   /** provider route id → logo key (or `none` / `letter` / `custom:<id>`). */
   providerIcons: z.dict(z.string()).volatile(),
+  /** Global display preferences and sparse per-artwork background/color overrides. */
+  appearance: z
+    .object({
+      plate: z.string().default('tile'),
+      color: z.string().default('brand'),
+      size: z.string().default('default'),
+      icons: z.dict(z.object({ plate: z.string(), color: z.string() })),
+    })
+    .volatile(),
   /**
    * User-created icons: generated id → { name, kind, image, motion?, createdAt }.
    *

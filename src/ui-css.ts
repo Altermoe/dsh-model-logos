@@ -294,6 +294,7 @@ export const DSHML_UI_CSS: string = `
 /* Selected mode/brand option: the same blue as an active input, on the theme's
    blue tint instead of the neutral hover fill the old rule inherited. */
 .dshml-picker-option[aria-pressed="true"] {
+  --dshml-mark-surface: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 12%, var(--dsw-alias-bg-layer-1, Canvas));
   border-color: var(--dsw-alias-state-business-primary, #4176e6);
   background: var(--dsw-alias-state-business-tertiary, rgba(86, 134, 254, 0.12));
 }
@@ -317,8 +318,8 @@ export const DSHML_UI_CSS: string = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--dshml-picker-edge, 36px);
+  height: var(--dshml-picker-edge, 36px);
   line-height: 0;
 }
 
@@ -520,6 +521,7 @@ export const DSHML_UI_CSS: string = `
 }
 
 .dshml-section-rows {
+  --dshml-mark-surface: var(--dsw-alias-settings-card-fill, Canvas);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -550,8 +552,8 @@ export const DSHML_UI_CSS: string = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: var(--dshml-list-edge, 22px);
+  height: var(--dshml-list-edge, 22px);
   line-height: 0;
 }
 
@@ -675,6 +677,7 @@ export const DSHML_UI_CSS: string = `
   color: var(--dsw-alias-label-tertiary, #8b93a3);
 }
 
+.dshml-section-appearance,
 .dshml-section-manual {
   display: flex;
   flex-direction: column;
@@ -684,6 +687,22 @@ export const DSHML_UI_CSS: string = `
   border: 0.5px solid var(--dsw-alias-settings-card-stroke, rgba(0, 0, 0, 0.1));
   border-radius: var(--dsw-radius-lg, 10px);
   background: var(--dsw-alias-settings-card-fill, #ffffff);
+}
+
+.dshml-section-appearance .dshml-section-group-head {
+  align-items: center;
+}
+
+.dshml-section-appearance {
+  --dshml-mark-surface: var(--dsw-alias-settings-card-fill, Canvas);
+  container: dshml-appearance / inline-size;
+}
+
+@container dshml-appearance (max-width: 350px) {
+  .dshml-section-appearance .dshml-section-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .dshml-section-manual-title {

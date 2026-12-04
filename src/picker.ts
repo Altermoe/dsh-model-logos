@@ -16,6 +16,7 @@ import { h, React, getCreateRoot } from './runtime';
 import type { BrandLogo, CustomIconMotion, IconScope, IconState, LogoGroup, VendorMark } from './types';
 import { dshmlBrandName, dshmlBrandNameAliases, dshmlT } from './i18n';
 import { letterTile } from './artwork';
+import { dshmlAppearanceOf, dshmlStyledBrandSvg } from './appearance';
 import { LOGOS, filterLogoGroups, groupLogoEntries } from './logos';
 import { LOGO_RANKS } from './logos/ranking';
 import type { GroupedLogoEntry, LogoGroups } from './logos/groups';
@@ -115,6 +116,7 @@ function dshmlUiFallbackState(): IconState {
     providerOverrides: {},
     customIcons: {},
     playback: { ...DSHML_PLAYBACK_DEFAULTS },
+    appearance: dshmlAppearanceOf(undefined),
     writable: false,
     error: '',
   };
@@ -207,7 +209,7 @@ export function dshmlUiLogo(key: unknown): DshmlUiLogoEntry | null {
     return {
       key: key,
       title: typeof entry.title === 'string' && entry.title !== '' ? entry.title : key,
-      svg: entry.svg,
+      svg: dshmlStyledBrandSvg(dshmlUiState().appearance, key, entry.svg),
       group: entry.group,
       rank: rank,
     };
@@ -821,7 +823,7 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
     return h(DshmlPickerOption, {
       key: 'brand-' + entry.key,
       optionKey: entry.key,
-      svg: entry.svg,
+      svg: dshmlStyledBrandSvg(state.appearance, entry.key, entry.svg),
       label: brandTitle,
       hint: brandTitle,
       ariaLabel: brandTitle,

@@ -26,6 +26,7 @@
 import {
   flattenOverrides,
   flattenProviderOverrides,
+  isKnownLogoKey,
   letterTextFor,
   providerLetterTextFor,
   resolveModelIcon,
@@ -57,6 +58,12 @@ import {
   dshmlPlaybackOf,
 } from './motion';
 import { letterTile } from './artwork';
+import {
+  DSHML_APPEARANCE_DEFAULTS,
+  dshmlAppearanceOf,
+  dshmlIsAppearanceOption,
+  dshmlStyledBrandSvg,
+} from './appearance';
 import { LOGOS } from './logos';
 import { React } from './runtime';
 import { dshmlBrandName, dshmlT, dshmlSetLang } from './i18n';
@@ -71,6 +78,7 @@ import type {
   CustomIcon,
   CustomIconMotion,
   DshContext,
+  DshmlAppearanceDefaults,
   DshmlPlayback,
   DshmlPlaybackMode,
   DshmlPlaybackSurface,
@@ -113,6 +121,7 @@ const dshmlIconsRef: { snapshot: IconState; listeners: Set<() => void> } = {
     providerOverrides: {},
     customIcons: {},
     playback: { ...DSHML_PLAYBACK_DEFAULTS },
+    appearance: dshmlAppearanceOf(undefined),
     writable: false,
     error: null,
   },
@@ -291,7 +300,12 @@ export function dshmlModelMark(provider: Identity | null | undefined, model: Ide
   }
   const key = resolved.key;
   const logo = key !== null ? LOGOS[key] : undefined;
-  if (logo !== undefined) return { resolved, svg: logo.svg, title: dshmlBrandName(key, logo.title) };
+  if (key !== null && logo !== undefined)
+    return {
+      resolved,
+      svg: dshmlStyledBrandSvg(dshmlIconState().appearance, key, logo.svg),
+      title: dshmlBrandName(key, logo.title),
+    };
   return { resolved, svg: null, title: null };
 }
 
@@ -322,7 +336,13 @@ export function dshmlVendorMark(providerId: string, displayName?: string | null,
   }
   const key = resolved.key;
   const logo = key !== null ? LOGOS[key] : undefined;
-  if (logo !== undefined) return { key, svg: logo.svg, title: dshmlBrandName(key, logo.title), resolved };
+  if (key !== null && logo !== undefined)
+    return {
+      key,
+      svg: dshmlStyledBrandSvg(dshmlIconState().appearance, key, logo.svg),
+      title: dshmlBrandName(key, logo.title),
+      resolved,
+    };
   return { key: null, svg: null, title: null, resolved };
 }
 
@@ -353,6 +373,7 @@ function dshmlAcceptIconForm(form: ConfigForm): void {
       providerOverrides: previous.providerOverrides,
       customIcons: previous.customIcons,
       playback: previous.playback,
+      appearance: previous.appearance,
       writable: false,
       error: typeof snapshot.error === 'string' ? snapshot.error : dshmlT('picker.unavailable'),
     });
@@ -401,6 +422,8 @@ function dshmlAcceptIconForm(form: ConfigForm): void {
     providerOverrides: mergedProviders,
     customIcons: mergedCustom,
     playback: mergedPlayback,
+    appearance:
+      previous.status === 'ready' && writing ? previous.appearance : dshmlAppearanceOf(dshmlRead(value, 'appearance')),
     writable: snapshot.writable === true,
     error: null,
   });
@@ -711,6 +734,40 @@ export async function dshmlSetPlayback(surface: unknown, mode: unknown): Promise
       : [{ op: 'set', path: [DSHML_PLAYBACK_SETTINGS_FIELD, target], value: mode }];
   return dshmlWriteOps(ops, function optimistic(previous) {
     return { ...previous, playback: next };
+  });
+}
+
+/** Write one display preference; sibling settings belong to separate paths. */
+export function dshmlSetAppearance(
+  field: keyof DshmlAppearanceDefaults,
+  value: string | null,
+  key: string | null,
+): Promise<boolean> {
+  const global = key === null;
+  if (!global && (!isKnownLogoKey(key) || field === 'size')) return Promise.resolve(false);
+  if (value !== null && !dshmlIsAppearanceOption(field, value)) return Promise.resolve(false);
+  const path = key === null ? ['appearance', field] : ['appearance', 'icons', key, field];
+  const unset = value === null || (global && value === DSHML_APPEARANCE_DEFAULTS[field]);
+  const op: ConfigMutateOp = unset ? { op: 'unset', path } : { op: 'set', path, value };
+  return dshmlWriteOps([op], (state) => {
+    const current = state.appearance;
+    if (key === null) {
+      return { ...state, appearance: { ...current, [field]: value ?? DSHML_APPEARANCE_DEFAULTS[field] } };
+    }
+    const icons = { ...current.icons };
+    const override = { ...icons[key], [field]: value ?? undefined };
+    if (override.plate === undefined && override.color === undefined) delete icons[key];
+    else icons[key] = override;
+    return { ...state, appearance: { ...current, icons } };
+  });
+}
+
+export function dshmlClearBrandAppearance(key: string): Promise<boolean> {
+  if (!isKnownLogoKey(key)) return Promise.resolve(false);
+  return dshmlWriteOps([{ op: 'unset', path: ['appearance', 'icons', key] }], (state) => {
+    const icons = { ...state.appearance.icons };
+    delete icons[key];
+    return { ...state, appearance: { ...state.appearance, icons } };
   });
 }
 

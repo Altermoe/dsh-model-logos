@@ -31,6 +31,7 @@
  *   pnpm exec tsx scripts/derive-marks.ts --check    # verify it, offline
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { brandTile } from '../src/logos/brand-tile';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1215,7 +1216,8 @@ function renderModule(record: DerivedTiles): string {
       .flatMap((entry) => entry.marks.map((mark) => mark.key.toUpperCase()))
       .join(', ');
     lines.push(`/** Derived tile, used by ${aliases}. */`);
-    const quoted = `'${tile.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+    const artwork = brandTile(tile, name === 'ZHIPU_SVG' ? 'mono' : 'layers');
+    const quoted = `'${artwork.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
     const oneLine = `const ${name} = ${quoted};`;
     if (oneLine.length > PRINT_WIDTH) lines.push(`const ${name} =`, `  ${quoted};`);
     else lines.push(oneLine);

@@ -412,12 +412,17 @@ private primitives internals.
     DOM) share it. The composer defaults to always, Settings → Models / Model icons
     page / picker default to hover. Reduced motion always wins over the stored mode
     without changing the document.
-- Icons are inline SVG tiles. Settings marks render on one shared 22px base; the
-  composer label draws a 20px mark that fits its 13px/20px line box exactly, and the
-  icon picker preview is the single enlarged surface at 36px. The composer label is
-  a flex row (`display:flex; align-items:center`), so the 20px box's centre lands on
-  the name's line and on the 28px trigger's hit-area centre without a paint offset.
-  Settings → Models reserves its 22px in two places from the first decoration pass:
+- The `appearance` setting controls the plate, palette and display size. Built-in
+  marks can override either the plate or palette by catalog key. Each missing
+  field inherits its global setting. Existing profiles use a plate, brand colors
+  and the default size. The annotated inline SVGs distinguish the removable plate
+  from paths, strokes and colored details. Adaptive grayscale draws from the local
+  foreground, with lighter layers blended toward the surface or the plate.
+- The small/default/large sizes in CSS pixels are 16/20/24 in the composer,
+  14/16/20 in its compact trigger, 18/22/26 in Settings and 28/36/44 in the picker.
+  In either trigger layout the icon and its horizontal margins occupy one fixed
+  width. The host button keeps its 28px hit area and owns pointer and keyboard input.
+  Settings → Models reserves a seat in two places from the first decoration pass:
   a mark seat in front of every provider row name / editor title (the vendor mark
   on official channels, empty width on hand-declared providers) and the icon seat at
   the start of every model row (the mark, or the dashed placeholder). Both seats are

@@ -45,6 +45,7 @@ import {
 } from './overrides';
 import { DshmlPlayableMark } from './playable-mark';
 import { dshmlPlaybackOf } from './motion';
+import { DshmlAppearanceSettings } from './appearance-settings';
 import { dshmlCustomIconsOf, dshmlCustomMarkFor } from './custom-icons';
 
 /** One model row inside a normalized catalog group. */
@@ -1096,6 +1097,9 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
 
   const children: ReactElement[] = [h('div', { key: 'head', className: 'dshml-section-head' }, headChildren)];
   for (const notice of notices) children.push(notice);
+  children.push(
+    h(DshmlAppearanceSettings, { key: 'appearance', appearance: iconState.appearance, writable: iconState.writable }),
+  );
   if (hasContent === true) children.push(toolbar);
   if (hasContent === true) {
     children.push(h('div', { key: 'scroll', className: 'dshml-section-scroll' }, groupElements));

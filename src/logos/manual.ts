@@ -31,6 +31,7 @@
  * external references.
  */
 import type { LogoSet } from '../types';
+import { brandTile } from './brand-tile';
 import { GEMINI, GLM, STRATA, ZHIPU } from './derived.generated';
 
 /** Official AWS smile-arrow symbol on the dark navy tile. */
@@ -56,15 +57,17 @@ const VOLCENGINE_SVG =
 const XIAOMI_SVG =
   '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FF6900"/><path d="M4.906 7.405h5.624c1.47 0 3.007.068 3.764.827.746.746.827 2.233.83 3.676v4.54a.15.15 0 0 1-.152.147h-1.947a.15.15 0 0 1-.152-.148V11.83c-.002-.806-.048-1.634-.464-2.051-.358-.36-1.026-.441-1.72-.458H7.158a.15.15 0 0 0-.151.147v6.98a.15.15 0 0 1-.152.148H4.906a.15.15 0 0 1-.15-.148V7.554a.15.15 0 0 1 .15-.149zm12.131 0h1.949a.15.15 0 0 1 .15.15v8.892a.15.15 0 0 1-.15.148h-1.949a.15.15 0 0 1-.151-.148V7.554a.15.15 0 0 1 .151-.149zM8.92 10.948h2.046c.083 0 .15.066.15.147v5.352a.15.15 0 0 1-.15.148H8.92a.15.15 0 0 1-.152-.148v-5.352a.15.15 0 0 1 .152-.147Z" fill="#FFFFFF"/></svg>';
 
+const aws = brandTile(AWS_SVG, 'mono', '#FF9900');
+
 export const LOGOS: LogoSet = {
-  aws: { title: 'AWS', group: 'vendor', svg: AWS_SVG },
-  deepseek: { title: 'DeepSeek', group: 'model', svg: DEEPSEEK_SVG },
+  aws: { title: 'AWS', group: 'vendor', svg: aws },
+  deepseek: { title: 'DeepSeek', group: 'model', svg: brandTile(DEEPSEEK_SVG, 'mono') },
   gemini: GEMINI,
   glm: GLM,
-  nova: { title: 'Nova', group: 'model', svg: AWS_SVG },
-  radius: { title: 'Radius', group: 'vendor', svg: RADIUS_SVG },
+  nova: { title: 'Nova', group: 'model', svg: aws },
+  radius: { title: 'Radius', group: 'vendor', svg: brandTile(RADIUS_SVG, 'mono') },
   strata: STRATA,
-  volcengine: { title: 'Volcengine', group: 'vendor', svg: VOLCENGINE_SVG },
-  xiaomi: { title: 'Xiaomi', group: 'vendor', svg: XIAOMI_SVG },
+  volcengine: { title: 'Volcengine', group: 'vendor', svg: brandTile(VOLCENGINE_SVG, 'layers') },
+  xiaomi: { title: 'Xiaomi', group: 'vendor', svg: brandTile(XIAOMI_SVG, 'mono') },
   zhipu: ZHIPU,
 };

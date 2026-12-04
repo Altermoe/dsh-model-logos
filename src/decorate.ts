@@ -23,6 +23,7 @@
 import { dshmlT } from './i18n';
 import {
   dshmlCatalogState,
+  dshmlIconState,
   dshmlModelMark,
   dshmlSubscribeCatalog,
   dshmlSubscribeIconState,
@@ -733,6 +734,9 @@ function dshmlBuildCombo(
 
   wrapper.append(button, menu);
 
+  // Refresh the marks of an already-open menu without replacing its focused
+  // option when an appearance or icon override arrives from the settings store.
+  let menuIconState = dshmlIconState();
   const sync = (): void => {
     const options = [...select.options];
     const selected = options.find((option) => option.selected) ?? options[0];
@@ -752,6 +756,15 @@ function dshmlBuildCombo(
     if (mark.hidden !== (vendor.svg === null)) mark.hidden = vendor.svg === null;
     const aria = dshmlT('section.provider') + ': ' + labelText;
     if (button.getAttribute('aria-label') !== aria) button.setAttribute('aria-label', aria);
+    if (combo.open && menuIconState !== dshmlIconState()) {
+      for (const [index, item] of combo.items.entries()) {
+        const option = options[index];
+        const itemMark = item.querySelector<HTMLElement>('.dshml-combo-mark');
+        if (itemMark && option)
+          dshmlAttachPlayableMark(itemMark, dshmlVendorMark(option.value, option.textContent, true), 'settings');
+      }
+      menuIconState = dshmlIconState();
+    }
   };
 
   const combo: ProviderCombo = {
@@ -799,6 +812,7 @@ function dshmlBuildCombo(
   };
 
   const buildMenu = (): void => {
+    menuIconState = dshmlIconState();
     for (const item of combo.items) {
       const staleMark = item.querySelector<HTMLElement>('.dshml-combo-mark');
       if (staleMark !== null) dshmlDetachPlayableMark(staleMark);

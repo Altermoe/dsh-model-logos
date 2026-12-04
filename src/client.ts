@@ -21,12 +21,14 @@ import { h } from './runtime';
 import type { DshContext, Identity, ModelLabelInput, ModelMark } from './types';
 import { dshmlT } from './i18n';
 import { DSHML_UI_CSS } from './ui-css';
+import { DSHML_BRAND_ARTWORK_CSS } from './brand-artwork';
 import {
   dshmlCatalogState,
   dshmlIconState,
   dshmlModelMark,
   dshmlMountIconStore,
   dshmlRefreshCatalog,
+  dshmlSubscribeIconState,
   dshmlUseIconState,
 } from './overrides';
 import { dshmlDecorateNow, dshmlMountSettingsDecorator, dshmlRequestDecorate } from './decorate';
@@ -37,13 +39,19 @@ import { DshmlModelIconsSection } from './section';
 const LABEL_STYLE_ID = 'dsh-model-logos/label.css';
 
 const LABEL_CSS = `
-/* Composer model label. The mark is 20px so its box fits the label's 13px/20px
-   line exactly and flex centring puts it on the name's line without a paint
-   offset; Settings marks stay on the 22px base, and only the icon picker preview
-   enlarges a mark (36px). */
+/* Each surface has its own default optical size and available space. */
+:root[data-dshml-size="small"] {
+  --dshml-composer-edge: 16px; --dshml-compact-edge: 14px; --dshml-list-edge: 18px; --dshml-picker-edge: 28px;
+}
+:root[data-dshml-size="large"] {
+  --dshml-composer-edge: 24px; --dshml-compact-edge: 20px; --dshml-list-edge: 26px; --dshml-picker-edge: 44px;
+}
 .dshml-root { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; vertical-align: baseline; }
-.dshml-mark { flex: none; width: 20px; height: 20px; display: inline-block; line-height: 0; position: relative; }
+.dshml-mark { flex: none; width: var(--dshml-composer-edge, 20px); height: var(--dshml-composer-edge, 20px); display: inline-block; line-height: 0; position: relative; }
 .dshml-mark > svg { display: block; width: 100%; height: 100%; }
+/* Reserve the largest mark's width in the trigger at every size. The host
+   button owns all pointer/keyboard interaction and its 28px hit area. */
+.dshml-trigger > .dshml-mark { margin-inline: calc((24px - var(--dshml-composer-edge, 20px)) / 2); }
 .dshml-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dshml-menu { gap: 5px; }
 .dshml-option { gap: 6px; }
@@ -63,24 +71,25 @@ const LABEL_CSS = `
   display: none;
 }
 [data-model-compact] .dshml-trigger > .dshml-mark {
-  width: 16px;
-  height: 16px;
+  width: var(--dshml-compact-edge, 16px);
+  height: var(--dshml-compact-edge, 16px);
+  margin-inline: calc((20px - var(--dshml-compact-edge, 16px)) / 2);
 }
 
 /* Settings → Models: inserted vendor / model marks. */
 .dshml-insert { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; }
-.dshml-vendor { width: 22px; height: 22px; }
-.dshml-vendor > svg, .dshml-model-mark > svg { display: block; width: 100%; height: 100%; }
+.dshml-vendor { width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); min-width: 22px; min-height: 22px; }
+.dshml-vendor > svg, .dshml-model-mark > svg { display: block; width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); }
 /* The provider seat is a button: the same reserved 22px width, now clickable so
    a vendor mark can be chosen (or cleared) without editing a config file. */
-.dshml-vendor-btn { box-sizing: border-box; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-tertiary, #8a90a0); cursor: pointer; }
+.dshml-vendor-btn { box-sizing: border-box; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-primary, inherit); cursor: pointer; }
 .dshml-vendor-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06)); }
 .dshml-vendor-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #5686FE); outline-offset: 1px; }
 .dshml-vendor-empty { opacity: .55; }
-.dshml-model-icon-btn { box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-tertiary, #8a90a0); cursor: pointer; line-height: 0; }
+.dshml-model-icon-btn { box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); min-width: 22px; min-height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-primary, inherit); cursor: pointer; line-height: 0; }
 .dshml-model-icon-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06)); }
 .dshml-model-icon-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #5686FE); outline-offset: 1px; }
-.dshml-model-icon-btn .dshml-model-mark { width: 22px; height: 22px; display: inline-flex; }
+.dshml-model-icon-btn .dshml-model-mark { width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); display: inline-flex; }
 .dshml-model-placeholder { opacity: .55; }
 .dshml-model-icon-disabled .dshml-model-mark { opacity: .35; }
 /* Settings → Models: the model-ID field. The shipped page has had two shapes:
@@ -108,7 +117,7 @@ const LABEL_CSS = `
 .dshml-combo-button { box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 10px; border: .5px solid var(--dsw-alias-border-l4, #d9dbe1); border-radius: var(--dsw-radius-md, 8px); background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #1b1f27); font: inherit; font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; }
 .dshml-combo-button:hover { border-color: var(--dsw-alias-border-l3, #c9ccd4); }
 .dshml-combo-button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #5686FE); outline-offset: 1px; }
-.dshml-combo-mark { flex: none; display: inline-flex; width: 22px; height: 22px; line-height: 0; }
+.dshml-combo-mark { flex: none; display: inline-flex; width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); line-height: 0; }
 .dshml-combo-mark > svg { display: block; width: 100%; height: 100%; }
 .dshml-combo-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dshml-combo-chevron { flex: none; display: inline-flex; width: 14px; height: 14px; opacity: .6; color: var(--dsw-alias-menu-icon, currentColor); }
@@ -129,9 +138,22 @@ function mountLabelStyles(): () => void {
   const tag = document.createElement('style');
   tag.dataset.plugin = 'dsh-model-logos';
   tag.dataset.pluginCss = LABEL_STYLE_ID;
-  tag.textContent = LABEL_CSS + DSHML_NAV_ICON_CSS + (typeof DSHML_UI_CSS === 'string' ? DSHML_UI_CSS : '');
+  tag.textContent = LABEL_CSS + DSHML_NAV_ICON_CSS + DSHML_BRAND_ARTWORK_CSS + DSHML_UI_CSS;
   document.head.appendChild(tag);
+  const root = document.documentElement;
+  const updateSize = (): void => {
+    const size = dshmlIconState().appearance.size;
+    if (size === 'default') {
+      delete root.dataset.dshmlSize;
+    } else if (root.dataset.dshmlSize !== size) {
+      root.dataset.dshmlSize = size;
+    }
+  };
+  updateSize();
+  const unsubscribe = dshmlSubscribeIconState(updateSize);
   return function unmountLabelStyles() {
+    unsubscribe();
+    delete root.dataset.dshmlSize;
     tag.remove();
   };
 }

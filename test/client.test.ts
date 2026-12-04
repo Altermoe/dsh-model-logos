@@ -88,7 +88,7 @@ interface FakeStyleTag {
 
 /** Minimal document: stylesheet mounting plus the decorator's listeners. */
 interface FakeDocument {
-  documentElement: { lang: string };
+  documentElement: { lang: string; dataset: Record<string, string> };
   body: { tagName: string };
   activeElement: null;
   styleTags: FakeStyleTag[];
@@ -105,7 +105,7 @@ function createFakeDocument(): FakeDocument {
   const styleTags: FakeStyleTag[] = [];
   const listeners = new Map<string, Set<unknown>>();
   return {
-    documentElement: { lang: 'en' },
+    documentElement: { lang: 'en', dataset: {} },
     body: { tagName: 'BODY' },
     activeElement: null,
     styleTags,
@@ -768,7 +768,9 @@ describe('generated client bundle', () => {
     /** Whether one rule declares both the width and the height. */
     const sized = (selector: string, px: number): boolean => {
       const block = cssRule(style, selector);
-      return new RegExp('width:\\s*' + px + 'px').test(block) && new RegExp('height:\\s*' + px + 'px').test(block);
+      return ['width', 'height'].every((axis) =>
+        new RegExp('(?:^|[;\\s])' + axis + ':\\s*var\\(--dshml-[a-z-]+, ' + px + 'px\\)').test(block),
+      );
     };
     // The composer mark fits the 13px/20px label line exactly. The Settings → Models
     // marks and the Model icons page share one 22px base, and the picker preview is
@@ -795,8 +797,8 @@ describe('generated client bundle', () => {
     expect(root, 'the row centres the 20px mark box and the name').toMatch(/align-items:\s*center/);
     expect(root, 'the label keeps the host line baseline').toMatch(/vertical-align:\s*baseline/);
     const mark = cssRule(style, '.dshml-mark');
-    expect(mark, 'the mark fits the label line box').toMatch(/width:\s*20px/);
-    expect(mark).toMatch(/height:\s*20px/);
+    expect(mark, 'the default mark fits the label line box').toContain('width: var(--dshml-composer-edge, 20px)');
+    expect(mark).toContain('height: var(--dshml-composer-edge, 20px)');
     expect(mark, 'the composer mark needs no optical nudge').not.toMatch(/top:\s*2px/);
     for (const seat of [
       '.dshml-vendor',

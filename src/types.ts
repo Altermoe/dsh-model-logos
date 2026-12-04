@@ -198,6 +198,19 @@ export type DshmlPlaybackSurface = 'composer' | 'settings' | 'iconsPage' | 'pick
 /** Per-surface playback policy persisted as `playback` in the settings document. */
 export type DshmlPlayback = Record<DshmlPlaybackSurface, DshmlPlaybackMode>;
 
+/** Artwork choices shared by all render surfaces. Size is always global. */
+export interface DshmlAppearanceDefaults {
+  plate: 'tile' | 'none';
+  color: 'brand' | 'mono';
+  size: 'small' | 'default' | 'large';
+}
+
+export type DshmlBrandAppearance = Partial<Pick<DshmlAppearanceDefaults, 'plate' | 'color'>>;
+
+export interface DshmlAppearance extends DshmlAppearanceDefaults {
+  icons: Record<string, DshmlBrandAppearance>;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Browser-side stores                                                        */
 /* -------------------------------------------------------------------------- */
@@ -215,6 +228,7 @@ export interface IconState {
   customIcons: CustomIconDocument;
   /** Per-surface playback policy for icons that carry a `motion` atlas. */
   playback: DshmlPlayback;
+  appearance: DshmlAppearance;
   writable: boolean;
   error: string | null;
 }

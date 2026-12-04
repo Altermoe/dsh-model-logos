@@ -2720,6 +2720,17 @@ async function browserDriver(config: DriverConfig): Promise<void> {
               ),
       );
 
+      const focusedItem = document.activeElement;
+      form.mutate([{ op: 'set', path: ['appearance', 'plate'], value: 'none' }]);
+      const refreshed = await waitFor(() => menuItems.every((item) => q('svg[data-dshml-plate="none"]', item.node)));
+      add(
+        'an open provider menu updates its appearance in place',
+        true,
+        refreshed === true && focusedItem === document.activeElement && face.getAttribute('aria-expanded') === 'true',
+        'items=' + menuItems.length + ', focus preserved=' + (document.activeElement === focusedItem),
+      );
+      form.mutate([{ op: 'unset', path: ['appearance'] }]);
+
       // The decorator inserts marks before *provider identity* text; it must never
       // touch the plugin's own combobox DOM (each menu item already draws its mark).
       // Wait out the decorator's 40 ms debounce so a pass over the open menu lands.
@@ -4026,6 +4037,114 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           'provider rows=' + JSON.stringify(providerRowIds),
         );
 
+        const appearancePanel = q('[data-dshml-appearance-settings]', host);
+        if (!appearancePanel) throw new Error('Missing appearance settings');
+        const field = (name: string): HTMLSelectElement | null =>
+          q<HTMLSelectElement>('[data-dshml-appearance-field="' + name + '"]', appearancePanel);
+        const scope = q<HTMLSelectElement>('[data-dshml-appearance-icon]', appearancePanel);
+        const chooseAppearance = async (select: HTMLSelectElement | null, value: string): Promise<void> => {
+          if (!select || !Array.from(select.options).some((option) => option.value === value)) {
+            throw new Error('Missing appearance option: ' + value);
+          }
+          select.value = value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          await waitFor(() => !select.disabled && select.value === value);
+        };
+        const preview = (): SVGSVGElement | null => q<SVGSVGElement>('.dshml-section-mark svg', appearancePanel);
+        const initialSectionWidth = host.style.width;
+        host.style.width = '320px';
+        const narrowBounds = appearancePanel.getBoundingClientRect();
+        const selects = qa('select', appearancePanel).map((element) => element.getBoundingClientRect());
+        add(
+          'the appearance editor lays its four controls in one column in a narrow Settings panel',
+          true,
+          selects.length === 4 &&
+            selects.every(
+              (box, index) =>
+                box.width > 0 &&
+                box.left >= narrowBounds.left &&
+                box.right <= narrowBounds.right &&
+                (index === 0 || box.top >= (selects[index - 1]?.bottom ?? 0)),
+            ),
+          selects.map((box) => ({ left: box.left, top: box.top, width: box.width })),
+        );
+        host.style.width = initialSectionWidth;
+        add(
+          'appearance defaults to original colors on a plate at the default size',
+          true,
+          field('plate')?.value === 'tile' && field('color')?.value === 'brand' && field('size')?.value === 'default',
+          preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
+        );
+        await chooseAppearance(field('plate'), 'none');
+        await chooseAppearance(field('color'), 'mono');
+        await chooseAppearance(field('size'), 'large');
+        const globalPreview = preview();
+        const plate = globalPreview?.querySelector('.dshml-art-plate');
+        add(
+          'global appearance hides the plate, applies theme grayscale and resizes the Settings marks',
+          true,
+          globalPreview?.dataset.dshmlColor === 'mono' &&
+            !!plate &&
+            getComputedStyle(plate).display === 'none' &&
+            globalPreview.getBoundingClientRect().width === 26 &&
+            q('.dshml-vendor > svg', root)?.getBoundingClientRect().width === 26,
+          globalPreview?.outerHTML.slice(0, 130) ?? 'missing preview',
+        );
+        const ink = globalPreview?.querySelector('path');
+        if (ink && globalPreview?.parentElement) {
+          const container = globalPreview.parentElement;
+          container.style.color = 'rgb(32, 36, 44)';
+          const lightInk = getComputedStyle(ink).fill;
+          container.style.color = 'rgb(233, 235, 239)';
+          const darkInk = getComputedStyle(ink).fill;
+          container.style.removeProperty('color');
+          add(
+            'a mounted monochrome logo tracks the local foreground across theme changes',
+            true,
+            lightInk === 'rgb(32, 36, 44)' && darkInk === 'rgb(233, 235, 239)',
+            lightInk + ' → ' + darkInk,
+          );
+        } else {
+          add(
+            'a mounted monochrome logo tracks the local foreground across theme changes',
+            true,
+            false,
+            'missing glyph',
+          );
+        }
+        await chooseAppearance(scope, 'google');
+        await waitFor(() => field('size') === null);
+        await chooseAppearance(field('color'), 'brand');
+        add(
+          'a brand can override color while inheriting the global plate',
+          true,
+          field('plate')?.value === '' &&
+            preview()?.dataset.dshmlPlate === 'none' &&
+            preview()?.dataset.dshmlColor === undefined &&
+            field('size') === null,
+          preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
+        );
+        await chooseAppearance(field('plate'), 'tile');
+        await chooseAppearance(field('color'), '');
+        add(
+          'a brand can restore inherited color without clearing its own plate choice',
+          true,
+          field('plate')?.value === 'tile' &&
+            !!preview() &&
+            preview()?.dataset.dshmlPlate === undefined &&
+            preview()?.dataset.dshmlColor === 'mono',
+          preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
+        );
+        q<HTMLButtonElement>('[data-dshml-appearance-reset]', appearancePanel)?.click();
+        const restored = await waitFor(() => field('plate')?.value === '' && preview()?.dataset.dshmlPlate === 'none');
+        add(
+          'resetting the brand restores both global choices',
+          true,
+          restored === true && preview()?.dataset.dshmlColor === 'mono',
+          preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
+        );
+        form.mutate([{ op: 'unset', path: ['appearance'] }]);
+
         // Motion playback per surface: four rows, three modes each, and the
         // default policy the plan documents (composer always, lists hover).
         const playbackGroup = q('[data-dshml-playback-settings="1"]', host);
@@ -4753,6 +4872,50 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             trigger.getAttribute('aria-label') === model.name + ' · High',
           'trigger label: ' + trigger.getAttribute('aria-label'),
         );
+
+        // Use the browser's hit test on both edges, including the padding
+        // outside the SVG. The adjacent control must retain its own target.
+        probe.style.cssText = 'left:0;top:0;z-index:2147483647;display:flex;align-items:center';
+        const neighbor = document.createElement('button');
+        neighbor.textContent = '+';
+        probe.appendChild(neighbor);
+        for (const compact of [false, true]) {
+          probe.toggleAttribute('data-model-compact', compact);
+          const reference = trigger.getBoundingClientRect();
+          const neighborLeft = neighbor.getBoundingClientRect().left;
+          for (const [size, expandedEdge, compactEdge] of [
+            ['small', 16, 14],
+            ['default', 20, 16],
+            ['large', 24, 20],
+          ] as const) {
+            form.mutate([{ op: 'set', path: ['appearance', 'size'], value: size }]);
+            const edge = compact ? compactEdge : expandedEdge;
+            const box = trigger.getBoundingClientRect();
+            const glyph = q('svg', mark)?.getBoundingClientRect();
+            const y = box.top + box.height / 2;
+            const inside = (x: number): boolean => document.elementFromPoint(x, y)?.closest('button') === trigger;
+            add(
+              (compact ? 'compact' : 'expanded') + ' composer keeps the same hit area with ' + size + ' icons',
+              true,
+              box.height === 28 &&
+                box.width === reference.width &&
+                box.left === reference.left &&
+                glyph?.width === edge &&
+                glyph.height === edge &&
+                glyph.top >= box.top &&
+                glyph.bottom <= box.bottom &&
+                Math.abs(glyph.top + edge / 2 - y) <= 1.5 &&
+                inside(box.left + 1) &&
+                inside(box.right - 1) &&
+                neighborLeft === neighbor.getBoundingClientRect().left &&
+                document.elementFromPoint(neighborLeft + 2, y) === neighbor,
+              'mark=' + glyph?.width + ', hit area=' + box.width + '×' + box.height,
+            );
+          }
+        }
+        form.mutate([{ op: 'unset', path: ['appearance', 'size'] }]);
+        probe.style.cssText = '';
+        neighbor.remove();
 
         form.mutate([{ op: 'set', path: overridePath, value: 'letter' }]);
         const updated = await waitFor(() => {

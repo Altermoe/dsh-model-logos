@@ -23,6 +23,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import type { LogoGroup } from '../src/types';
+import { brandTile } from '../src/logos/brand-tile';
 import { LOGOS as MANUAL_LOGOS } from '../src/logos/manual';
 import {
   MANIFEST_FILE,
@@ -403,12 +404,22 @@ function renderLogo(mark: ManifestMark, source: string, key: string): string {
   const transform = `translate(${pad} ${pad}) scale(${formatNumber(mark.scale)})`;
   const fill = mark.mode === 'mono' ? ` fill="${mark.glyph}"` : '';
   const fillRule = evenOdd ? ' fill-rule="evenodd"' : '';
-  return (
+  const svg =
     `<svg viewBox="0 0 ${TILE_SIZE} ${TILE_SIZE}">` +
     `<rect width="${TILE_SIZE}" height="${TILE_SIZE}" rx="${TILE_RADIUS}" fill="${mark.tile}"/>` +
     `<g transform="${transform}"${fill}${fillRule}>${glyph}</g>` +
-    '</svg>'
-  );
+    '</svg>';
+  if (mark.mode === 'mono') {
+    // The tile usually carries the brand hue. Baseten instead supplies it on the glyph.
+    return brandTile(svg, 'mono', key === 'baseten' ? mark.glyph : mark.tile);
+  }
+  if (key === 'huggingface') return brandTile(svg, 'face');
+  if (key === 'google' || key === 'microsoft') return brandTile(svg, 'silhouette');
+  // Some upstream "-color" files paint a single hue. LongCat also has two
+  // unpainted eye shapes that inherit the foreground, so it remains layered.
+  const fills = new Set(Array.from(glyph.matchAll(/ fill="(#[\da-f]{6})"/gi), (match) => match[1]));
+  if (key !== 'longcat' && fills.size === 1) return brandTile(svg, 'mono', [...fills][0]);
+  return brandTile(svg, 'layers');
 }
 
 /* -------------------------------------------------------------------------- */
