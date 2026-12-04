@@ -5,7 +5,7 @@
 Brand marks for the models you actually use — shipped artwork, your own images,
 and animated icons — a small plugin for the DeepSeek Harness (DSH) Web GUI.
 
-![DeepSeek, OpenAI and Google in original colors and adaptive grayscale, with a tile or a transparent background, on light and dark surfaces](docs/preview-appearance.png)
+![DeepSeek, Qwen, OpenAI and Google on light and dark surfaces, showing background and color options and a 20px comparison of original and optical sizing](docs/preview-appearance.png)
 
 ## Why icons?
 
@@ -95,6 +95,12 @@ or large). The defaults are a tile, brand colors and default size. Select a buil
 mark in **Edit scope** to override its background or color everywhere it appears.
 Each setting can independently return to **Use global setting**. Size applies
 globally. The compact composer button keeps the same click target at all three sizes.
+
+If the transparent DeepSeek whale looks small next to Qwen, switch **Optical sizing**
+from **Original proportions** to **Optimize per icon** under **Global defaults**.
+The composer, model menu and Settings lists then scale each built-in glyph according
+to its shape and padding. This works with all three sizes and either background.
+Custom images keep the crop you saved.
 
 Models are matched automatically first — a best-guess "initial" icon from the model
 id and name, then from the provider. That is a useful default, not a rule, and every

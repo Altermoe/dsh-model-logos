@@ -198,11 +198,12 @@ export type DshmlPlaybackSurface = 'composer' | 'settings' | 'iconsPage' | 'pick
 /** Per-surface playback policy persisted as `playback` in the settings document. */
 export type DshmlPlayback = Record<DshmlPlaybackSurface, DshmlPlaybackMode>;
 
-/** Artwork choices shared by all render surfaces. Size is always global. */
+/** Artwork choices shared by all render surfaces. Size and optical sizing are global. */
 export interface DshmlAppearanceDefaults {
   plate: 'tile' | 'none';
   color: 'brand' | 'mono';
   size: 'small' | 'default' | 'large';
+  sizing: 'original' | 'optical';
 }
 
 export type DshmlBrandAppearance = Partial<Pick<DshmlAppearanceDefaults, 'plate' | 'color'>>;

@@ -744,7 +744,7 @@ export function dshmlSetAppearance(
   key: string | null,
 ): Promise<boolean> {
   const global = key === null;
-  if (!global && (!isKnownLogoKey(key) || field === 'size')) return Promise.resolve(false);
+  if (!global && (!isKnownLogoKey(key) || (field !== 'plate' && field !== 'color'))) return Promise.resolve(false);
   if (value !== null && !dshmlIsAppearanceOption(field, value)) return Promise.resolve(false);
   const path = key === null ? ['appearance', field] : ['appearance', 'icons', key, field];
   const unset = value === null || (global && value === DSHML_APPEARANCE_DEFAULTS[field]);

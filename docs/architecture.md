@@ -418,6 +418,11 @@ private primitives internals.
   and the default size. The annotated inline SVGs distinguish the removable plate
   from paths, strokes and colored details. Adaptive grayscale draws from the local
   foreground, with lighter layers blended toward the surface or the plate.
+- The global `appearance.sizing` defaults to `original`. In `optical` mode,
+  `src/logos/optical-size.ts` supplies the scale for each built-in glyph. The SVG
+  renderer scales the foreground about the center of its 24-unit viewBox. The
+  plate, icon seat and hit target retain their dimensions. Letter tiles and
+  user-cropped images use their existing renderers.
 - The small/default/large sizes in CSS pixels are 16/20/24 in the composer,
   14/16/20 in its compact trigger, 18/22/26 in Settings and 28/36/44 in the picker.
   In either trigger layout the icon and its horizontal margins occupy one fixed

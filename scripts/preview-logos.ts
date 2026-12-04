@@ -342,31 +342,41 @@ function renderShowcase(): string {
   });
 }
 
+const appearanceLabels = (modes: readonly { label: string }[]): string =>
+  modes.map(({ label }) => `<div>${label}</div>`).join('');
+
 function renderAppearance(): string {
-  const examples = ['deepseek', 'openai', 'google'].map((key) => {
+  const examples = ['deepseek', 'qwen', 'openai', 'google'].map((key) => {
     const logo = LOGOS[key];
     if (!logo) throw new Error(`Unknown README sample: ${key}`);
     return { key, logo };
   });
-  const modes = [
-    { plate: 'tile', color: 'brand', label: 'Tile · Original' },
-    { plate: 'none', color: 'brand', label: 'Transparent · Original' },
-    { plate: 'tile', color: 'mono', label: 'Tile · Grayscale' },
-    { plate: 'none', color: 'mono', label: 'Transparent · Grayscale' },
+  const colorModes = [
+    { plate: 'tile', color: 'brand', sizing: 'original', label: 'Tile · Brand colors' },
+    { plate: 'none', color: 'brand', sizing: 'original', label: 'Transparent · Brand colors' },
+    { plate: 'tile', color: 'mono', sizing: 'original', label: 'Tile · Grayscale' },
+    { plate: 'none', color: 'mono', sizing: 'original', label: 'Transparent · Grayscale' },
+  ] as const;
+  const sizingModes = [
+    { plate: 'none', color: 'brand', sizing: 'original', label: 'Original proportions' },
+    { plate: 'none', color: 'brand', sizing: 'optical', label: 'Optimize per icon' },
   ] as const;
   const headings = examples.map(({ logo }) => `<span>${escape(logo.title)}</span>`).join('');
-  const rows = modes
-    .map(({ plate, color }) => {
-      const appearance = { ...DSHML_APPEARANCE_DEFAULTS, plate, color, icons: {} };
-      const icons = examples.map(({ key, logo }) => dshmlStyledBrandSvg(appearance, key, logo.svg));
-      return `<div class="row">${icons.join('')}</div>`;
-    })
-    .join('');
+  const rows = (modes: typeof colorModes | typeof sizingModes): string =>
+    modes
+      .map(({ plate, color, sizing }) => {
+        const appearance = { ...DSHML_APPEARANCE_DEFAULTS, plate, color, sizing, icons: {} };
+        const icons = examples.map(({ key, logo }) => dshmlStyledBrandSvg(appearance, key, logo.svg));
+        return `<div class="row">${icons.join('')}</div>`;
+      })
+      .join('');
   const panel = (theme: 'Light' | 'Dark'): string => `
     <section class="${theme.toLowerCase()}">
       <h2>${theme}</h2>
       <header>${headings}</header>
-      ${rows}
+      ${rows(colorModes)}
+      <div class="divider"></div>
+      ${rows(sizingModes)}
     </section>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Built-in icon appearance</title>
@@ -374,23 +384,28 @@ function renderAppearance(): string {
   ${DSHML_BRAND_ARTWORK_CSS}
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.3 "Segoe UI", system-ui, sans-serif; }
-  main { display: grid; grid-template-columns: 170px 1fr 1fr; height: 100vh; }
-  section { display: grid; grid-template-rows: 30px 26px repeat(4, 1fr); padding: 14px 16px 12px; }
+  main { display: grid; grid-template-columns: 190px 1fr 1fr; height: 100vh; }
+  section { display: grid; grid-template-rows: 30px 26px repeat(4, 1fr) 32px 28px 28px; padding: 14px 16px 12px; }
   .labels { background: #f3f4f6; color: #323843; }
   .light { color-scheme: light; --dsw-alias-bg-layer-1: #fff; --dsw-alias-label-primary: #20242c; }
   .dark { color-scheme: dark; --dsw-alias-bg-layer-1: #1b1e25; --dsw-alias-label-primary: #e9ebef; }
   .light, .dark { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); text-align: center; }
   h2 { font-size: 17px; font-weight: 600; margin: 0; }
-  header, .row { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; }
+  header, .row { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; justify-items: center; }
   header { font-size: 12px; }
   .labels div { align-self: center; font-size: 13px; }
+  .divider { align-self: end; border-top: 1px solid #8885; height: 26px; padding-top: 6px; }
+  .labels .divider { align-self: end; font-weight: 600; }
   .row > svg { display: block; width: 30px; height: 30px; }
+  .divider ~ .row > svg { width: 20px; height: 20px; }
 </style></head>
 <body><main><section class="labels"><h2>Appearance</h2><div></div>
-  ${modes.map(({ label }) => `<div>${label}</div>`).join('')}</section>${panel('Light')}${panel('Dark')}</main></body></html>`;
+  ${appearanceLabels(colorModes)}
+  <div class="divider">Optical sizing · 20px</div>
+  ${appearanceLabels(sizingModes)}</section>${panel('Light')}${panel('Dark')}</main></body></html>`;
 }
 
-const appearanceSheet = { name: 'appearance', width: 680, height: 240, html: renderAppearance() };
+const appearanceSheet = { name: 'appearance', width: 760, height: 316, html: renderAppearance() };
 const sheet = only
   ? { name: only, width: 720, height: 900, html: sheetHtml }
   : onlySet === 'appearance'

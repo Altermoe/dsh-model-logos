@@ -77,6 +77,7 @@ export const Config = z.object({
       plate: z.string().default('tile'),
       color: z.string().default('brand'),
       size: z.string().default('default'),
+      sizing: z.string().default('original'),
       icons: z.dict(z.object({ plate: z.string(), color: z.string() })),
     })
     .volatile(),

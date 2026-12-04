@@ -31,12 +31,13 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
   }
 
   function fieldSelect(field: keyof DshmlAppearanceDefaults): ReactElement {
-    const stored = global || field === 'size' ? appearance[field] : (override?.[field] ?? '');
+    const brandField = !global && (field === 'plate' || field === 'color');
+    const stored = brandField ? (override?.[field] ?? '') : appearance[field];
     const options: { value: string; label: string }[] = DSHML_APPEARANCE_OPTIONS[field].map((value) => ({
       value,
       label: dshmlT('appearance.' + value),
     }));
-    if (!global) {
+    if (brandField) {
       options.unshift({
         value: '',
         label: dshmlT('appearance.inherit', { value: dshmlT('appearance.' + appearance[field]) }),
@@ -68,7 +69,7 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
     })),
   ];
   const previewAppearance = global ? { ...appearance, icons: {} } : appearance;
-  const previews = (global ? ['openai', 'google'] : [key]).map((brand) => {
+  const previews = (global ? ['openai', 'google', 'deepseek'] : [key]).map((brand) => {
     const logo = LOGOS[brand];
     if (!logo) return null;
     return h('span', {
@@ -104,7 +105,7 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
         fieldSelect('plate'),
         fieldSelect('color'),
         global
-          ? fieldSelect('size')
+          ? null
           : h(
               'button',
               {
@@ -118,6 +119,9 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
               dshmlT('appearance.reset'),
             ),
       ]),
+      global
+        ? h('div', { key: 'sizing', className: 'dshml-section-fields' }, [fieldSelect('size'), fieldSelect('sizing')])
+        : null,
       failed
         ? h('p', { key: 'error', className: 'dshml-section-error', role: 'alert' }, dshmlT('picker.saveFailed'))
         : null,

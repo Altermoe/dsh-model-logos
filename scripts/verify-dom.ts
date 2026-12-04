@@ -4078,9 +4078,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           element.getBoundingClientRect(),
         );
         add(
-          'the appearance editor lays its four controls in one column in a narrow Settings panel',
+          'the appearance editor lays its five controls in one column in a narrow Settings panel',
           true,
-          controls.length === 4 &&
+          controls.length === 5 &&
             controls.every(
               (box, index) =>
                 box.width > 0 &&
@@ -4097,6 +4097,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           field('plate')?.dataset.value === 'tile' &&
             field('color')?.dataset.value === 'brand' &&
             field('size')?.dataset.value === 'default' &&
+            field('sizing')?.dataset.value === 'original' &&
             q('select', appearancePanel) === null,
           preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
         );
@@ -4155,6 +4156,34 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           'value=' + color.dataset.value + ', expanded=' + color.getAttribute('aria-expanded'),
         );
         await chooseAppearance(field('size'), 'large');
+
+        const accountSvg = (): SVGSVGElement | null =>
+          q<SVGSVGElement>('[data-dshml-vendor="' + config.accountProvider.id + '"] > svg', root);
+        const whaleWidth = (): number =>
+          accountSvg()?.querySelector('.dshml-art-single')?.getBoundingClientRect().width ?? 0;
+        const originalWidth = whaleWidth();
+        await chooseAppearance(field('sizing'), 'optical');
+        const enlarged = await waitFor(() => whaleWidth() > originalWidth && whaleWidth());
+        const savedAppearance = settingsValue.appearance;
+        add(
+          'optical sizing persists and enlarges the mounted DeepSeek glyph within its chosen 26px icon',
+          true,
+          originalWidth > 0 &&
+            enlarged !== null &&
+            isRecord(savedAppearance) &&
+            savedAppearance.sizing === 'optical' &&
+            field('size')?.dataset.value === 'large' &&
+            accountSvg()?.getBoundingClientRect().width === 26,
+          { originalWidth, enlarged, iconWidth: accountSvg()?.getBoundingClientRect().width },
+        );
+        await chooseAppearance(field('sizing'), 'original');
+        const originalRestored = await waitFor(() => whaleWidth() === originalWidth);
+        add(
+          'switching back to original sizing restores the original glyph width',
+          true,
+          originalRestored === true && originalWidth > 0,
+          { originalWidth, restoredWidth: whaleWidth() },
+        );
 
         const initialHostStyle = host.style.cssText;
         try {
@@ -4258,7 +4287,8 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           field('plate')?.dataset.value === '' &&
             preview()?.dataset.dshmlPlate === 'none' &&
             preview()?.dataset.dshmlColor === undefined &&
-            field('size') === null,
+            field('size') === null &&
+            field('sizing') === null,
           preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
         );
         await chooseAppearance(field('plate'), 'tile');
@@ -5056,10 +5086,37 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         probe.style.cssText = '';
         neighbor.remove();
 
+        form.mutate([
+          { op: 'unset', path: overridePath },
+          { op: 'set', path: ['appearance', 'plate'], value: 'none' },
+        ]);
+        const compactWhale = (): DOMRect | undefined =>
+          labelSlot.querySelector('.dshml-mark[title="DeepSeek"] .dshml-art-single')?.getBoundingClientRect();
+        const originalWhale = await waitFor(compactWhale);
+        const originalTrigger = trigger.getBoundingClientRect();
+        form.mutate([{ op: 'set', path: ['appearance', 'sizing'], value: 'optical' }]);
+        const tunedWhale = await waitFor(() => {
+          const ink = compactWhale();
+          return originalWhale && ink && ink.width > originalWhale.width ? ink : null;
+        });
+        const compactSvg = labelSlot.querySelector('.dshml-mark svg')?.getBoundingClientRect();
+        add(
+          'optical sizing enlarges the detected DeepSeek whale inside the compact composer icon',
+          true,
+          tunedWhale !== null &&
+            compactSvg?.width === 16 &&
+            tunedWhale.left >= compactSvg.left &&
+            tunedWhale.right <= compactSvg.right &&
+            tunedWhale.top >= compactSvg.top &&
+            tunedWhale.bottom <= compactSvg.bottom &&
+            trigger.getBoundingClientRect().width === originalTrigger.width,
+          { originalWidth: originalWhale?.width, tunedWidth: tunedWhale?.width, iconWidth: compactSvg?.width },
+        );
+        const tunedMarkup = labelSlot.querySelector('.dshml-mark svg')?.outerHTML;
         form.mutate([{ op: 'set', path: overridePath, value: 'letter' }]);
         const updated = await waitFor(() => {
           const svg = q<SVGElement>('.dshml-mark svg', labelSlot);
-          return svg !== wideSvg && visible(svg) ? svg : null;
+          return svg?.querySelector('text') && visible(svg) ? svg : null;
         }, 4000);
         add(
           'compact composer trigger updates its mark when the icon setting changes',
@@ -5085,6 +5142,22 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           fallback === true && !visible(modelText) && !visible(badge) && !visible(effort) && visible(chevron),
           'stock glyph visible: ' + visible(stockIcon),
         );
+
+        probe.removeAttribute('data-model-compact');
+        form.mutate([{ op: 'unset', path: overridePath }]);
+        probeRoot.render(
+          window.React.createElement(labelRegistration.component, { provider, model, placement: 'option' }),
+        );
+        const optionSvg = await waitFor(() =>
+          labelSlot.querySelector('.dshml-option .dshml-mark[title="DeepSeek"] > svg'),
+        );
+        add(
+          'the composer model menu option displays the same corrected artwork at its own 20px size',
+          true,
+          optionSvg !== null && optionSvg.outerHTML === tunedMarkup && optionSvg.getBoundingClientRect().width === 20,
+          { width: optionSvg?.getBoundingClientRect().width, matchesTrigger: optionSvg?.outerHTML === tunedMarkup },
+        );
+        form.mutate([{ op: 'unset', path: ['appearance'] }]);
       } catch (error) {
         add('composer mark is centred in the 28px trigger hit area', true, false, 'threw: ' + errorText(error));
       } finally {
