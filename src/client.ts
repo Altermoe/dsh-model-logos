@@ -51,11 +51,12 @@ const LABEL_CSS = `
 
 /* DSH measures the expanded controls and sets the compact state on the row.
    When the label has a mark, keep its slot visible and hide the host glyph.
+   The slot outlet wraps the contribution inside the model identity span.
    The effort sibling still inherits the row's hidden text state. */
-[data-model-compact] button[aria-haspopup="menu"]:has(> span > [data-model-id] > .dshml-trigger > .dshml-mark) {
+[data-model-compact] button[aria-haspopup="menu"]:has(> span > [data-model-id] .dshml-trigger > .dshml-mark) {
   --dsh-composer-model-icon-display: none;
 }
-[data-model-compact] button[aria-haspopup="menu"] > span:has(> [data-model-id] > .dshml-trigger > .dshml-mark) {
+[data-model-compact] button[aria-haspopup="menu"] > span:has(> [data-model-id] .dshml-trigger > .dshml-mark) {
   --dsh-composer-model-text-display: block;
 }
 [data-model-compact] .dshml-trigger:has(> .dshml-mark) > :is(.dshml-text, .dshml-badge) {

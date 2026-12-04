@@ -4615,9 +4615,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       }
     }
 
-    // Mount the real label contribution in the shipped ModelSelect trigger
-    // structure. The probe toggles the compact attribute that InputBar sets
-    // after measuring its control groups, and stays outside the Settings view.
+    // Mount the real label contribution in the shipped ModelSelect trigger,
+    // inside the slot renderer's layout-neutral outlet. The offscreen probe
+    // toggles the compact attribute that InputBar sets after measuring its controls.
     if (labelRegistration && window.React && window.ReactDOM) {
       const probeStyle = document.createElement('style');
       probeStyle.id = 'dshml-composer-probe-style';
@@ -4643,7 +4643,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       probe.innerHTML = `
         <button type="button" class="dshml-composer-trigger" aria-haspopup="menu" aria-expanded="false">
           <svg class="dshml-composer-stock-icon" width="16" height="16" aria-hidden="true"></svg>
-          <span class="dshml-composer-label"><span data-provider-id="" data-model-id=""></span></span>
+          <span class="dshml-composer-label">
+            <span data-provider-id="" data-model-id=""><span data-slot="conversation.input.model.label" style="display: contents"></span></span>
+          </span>
           <span class="dshml-composer-effort">High</span>
           <svg class="dshml-composer-chevron" width="12" height="12" aria-hidden="true"></svg>
         </button>
@@ -4652,10 +4654,11 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       const stockIcon = q<SVGElement>('.dshml-composer-stock-icon', probe);
       const label = q('.dshml-composer-label', probe);
       const labelSlot = q('[data-provider-id][data-model-id]', label);
+      const labelOutlet = q('[data-slot="conversation.input.model.label"]', labelSlot);
       const effort = q('.dshml-composer-effort', probe);
       const chevron = q<SVGElement>('.dshml-composer-chevron', probe);
       const model = config.accountModels[0];
-      if (trigger === null || label === null || labelSlot === null || model === undefined) {
+      if (trigger === null || label === null || labelSlot === null || labelOutlet === null || model === undefined) {
         throw new Error('incomplete composer probe');
       }
       const provider = { id: config.accountProvider.id, name: config.accountProvider.displayName };
@@ -4665,7 +4668,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       labelSlot.dataset.modelId = model.id;
       document.head.appendChild(probeStyle);
       document.body.appendChild(probe);
-      const probeRoot = window.ReactDOM.createRoot(labelSlot);
+      const probeRoot = window.ReactDOM.createRoot(labelOutlet);
       try {
         form.mutate([{ op: 'set', path: overridePath, value: 'qwen' }]);
         probeRoot.render(
