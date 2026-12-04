@@ -325,7 +325,7 @@ private primitives internals.
   `clip-path: inset(0 round 25%)` on the image element: the tile therefore keeps the
   same 6/24 corner radius as the brand plates, scaling to 5 / 5.5 / 9 px at the three
   shipped mark sizes instead of hard-coding one pixel radius. The editor is reached from
-  the picker's `自定义` group: `+` opens create, the pencil on a cell opens rename,
+  the picker's `自定义` tab. `+` opens create, the pencil on a cell opens rename,
   and the rename editor carries the confirm-then-delete action. Delete clears the
   icon and every override that referenced it in the same `configForms.mutate` call,
   so a half-applied delete can never leave a row pointing at nothing.
@@ -437,12 +437,12 @@ private primitives internals.
   that use their publisher’s logo, such as IBM Granite and Liquid AI LFM, have
   a searchable model entry backed by the same SVG as the vendor entry. DeepSeek,
   MiniMax and Mistral each use one model key for their namesake official channel.
-  The Vendors and Models tabs sit below the search field. The saved brand determines
-  the initial tab when present, otherwise the edited provider or model sets it. Search
-  filters both tab counts and the shared custom icons. If the current tab has no
-  brand matches, the picker reveals the tab with matches. Selecting a tab explicitly
-  keeps the query and scrolls the list to the top. Each tab uses the checked-in
-  multi-source prominence order.
+  The Vendors, Models and Custom tabs sit below the search field. The saved icon
+  determines the initial tab when available. The default is Vendors for providers
+  and Models for models. Search filters each tab and updates its count. If the
+  current tab has no matches, the picker reveals the first tab with matches.
+  Selecting a tab explicitly keeps the query and scrolls the list to the top.
+  The built-in tabs use the checked-in multi-source prominence order.
 - **Brand names are localized, but only officially.** In the zh locale every
   vendor/model option shows the brand owner's own Chinese name where one exists
   (阿里巴巴, 月之暗面, 千问, 豆包, 蚂蚁百灵, …). A brand with no vendor-published

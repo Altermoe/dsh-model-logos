@@ -1285,12 +1285,22 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     return title ? text(title) : '';
   }
 
-  function pickerTab(picker: Element, group: 'vendor' | 'model'): HTMLButtonElement | null {
+  function pickerTab(picker: Element, group: 'vendor' | 'model' | 'custom'): HTMLButtonElement | null {
     return q<HTMLButtonElement>('[role="tab"][id$="-tab-' + group + '"]', picker);
   }
 
   function pickerPanel(tab: HTMLButtonElement | null): HTMLElement | null {
     return document.getElementById(tab?.getAttribute('aria-controls') ?? '');
+  }
+
+  async function openPickerCustomTab(picker: HTMLElement): Promise<HTMLElement | null> {
+    const tab = pickerTab(picker, 'custom');
+    if (tab === null) return null;
+    if (tab.getAttribute('aria-selected') !== 'true') tab.click();
+    return await waitFor(() => {
+      const panel = pickerPanel(tab);
+      return panel?.hidden === false ? panel : null;
+    }, 2000);
   }
 
   /** Option buttons inside one group grid. */
@@ -1446,8 +1456,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       if (face) face.click();
       await waitFor(findComboMenu, 3000);
     } else if (OPEN === 'picker') {
-      // Seed one created icon so the preview shows the group's real shape: a
-      // custom cell with its rename and delete actions next to the create cell.
+      // Show a saved icon with its rename and delete actions next to New on the Custom tab.
       const canvas = document.createElement('canvas');
       canvas.width = 128;
       canvas.height = 128;
@@ -1478,14 +1487,16 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       ]);
       const button = findModelRowButton(0);
       if (button) button.click();
-      await waitFor(findPicker, 5000);
+      const picker = await waitFor(findPicker, 5000);
+      if (picker !== null) await openPickerCustomTab(picker);
     } else if (OPEN === 'custom') {
       // The custom-icon editor, with a cropped image already in place so the
       // screenshot shows the tabs, the real cropper and the zoom slider.
       const button = findModelRowButton(0);
       if (button) button.click();
       const customPicker = await waitFor(findPicker, 5000);
-      const createCell = customPicker !== null ? q<HTMLButtonElement>('.dshml-picker-create', customPicker) : null;
+      const customPanel = customPicker !== null ? await openPickerCustomTab(customPicker) : null;
+      const createCell = customPanel !== null ? q<HTMLButtonElement>('.dshml-picker-create', customPanel) : null;
       if (createCell) createCell.click();
       const editor = customPicker !== null ? await waitFor(() => q('.dshml-custom-editor', customPicker), 3000) : null;
       const nameInput = editor !== null ? q<HTMLInputElement>('.dshml-custom-input', editor) : null;
@@ -1549,7 +1560,8 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       const button = findModelRowButton(0);
       if (button) button.click();
       const motionPicker = await waitFor(findPicker, 5000);
-      const createCell = motionPicker !== null ? q<HTMLButtonElement>('.dshml-picker-create', motionPicker) : null;
+      const customPanel = motionPicker !== null ? await openPickerCustomTab(motionPicker) : null;
+      const createCell = customPanel !== null ? q<HTMLButtonElement>('.dshml-picker-create', customPanel) : null;
       if (createCell) createCell.click();
       const editor = motionPicker !== null ? await waitFor(() => q('.dshml-custom-editor', motionPicker), 4000) : null;
       const nameInput = editor !== null ? q<HTMLInputElement>('.dshml-custom-input', editor) : null;
@@ -2259,6 +2271,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     );
     if (providerPicker !== null) {
       const pickerNode = providerPicker;
+      const vendorTab = pickerTab(pickerNode, 'vendor');
       const subtitleNode = q('.dshml-picker-subtitle', pickerNode);
       const subtitle = text(subtitleNode);
       add(
@@ -2275,10 +2288,20 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       add(
         'provider picker opens on the vendor tab',
         true,
-        pickerTab(pickerNode, 'vendor')?.getAttribute('aria-selected') === 'true' &&
-          pickerPanel(pickerTab(pickerNode, 'model'))?.hidden === true,
+        vendorTab?.getAttribute('aria-selected') === 'true' &&
+          pickerPanel(pickerTab(pickerNode, 'model'))?.hidden === true &&
+          pickerPanel(pickerTab(pickerNode, 'custom'))?.hidden === true,
         pickerTitle(pickerNode),
       );
+      const customPanel = await openPickerCustomTab(pickerNode);
+      add(
+        'the provider picker offers New in its Custom tab',
+        true,
+        customPanel !== null && visible(q('.dshml-picker-create', customPanel)),
+        'panel=' + describeNode(customPanel),
+      );
+      vendorTab?.click();
+      await waitFor(() => vendorTab?.getAttribute('aria-selected') === 'true', 2000);
       const providerBrandOption = findPickerOption(pickerNode, 'OpenAI');
       add(
         'provider picker offers brand options to pick from',
@@ -2977,43 +3000,32 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       const pickerNode = picker;
       const vendorTab = pickerTab(pickerNode, 'vendor');
       const modelTab = pickerTab(pickerNode, 'model');
+      const customTab = pickerTab(pickerNode, 'custom');
       const vendorPanel = pickerPanel(vendorTab);
       const modelPanel = pickerPanel(modelTab);
+      const customPanel = pickerPanel(customTab);
       const tabList = q('[role="tablist"]', pickerNode);
-      const customGrid = q('.dshml-picker-custom-grid', pickerNode);
+      const tabs = tabList !== null ? qa('[role="tab"]', tabList) : [];
       add(
-        'model picker opens on Models with only its marks rendered',
+        'model picker opens on Models with tabs ordered Vendors, Models, Custom',
         true,
-        !!tabList &&
-          qa('[role="tab"]', tabList).length === 2 &&
+        tabs.length === 3 &&
+          tabs[0] === vendorTab &&
+          tabs[1] === modelTab &&
+          tabs[2] === customTab &&
           modelTab?.getAttribute('aria-selected') === 'true' &&
           modelTab.tabIndex === 0 &&
           vendorTab?.getAttribute('aria-selected') === 'false' &&
           vendorTab.tabIndex === -1 &&
+          customTab?.getAttribute('aria-selected') === 'false' &&
+          customTab.tabIndex === -1 &&
           modelPanel?.hidden === false &&
           modelPanel.getAttribute('aria-labelledby') === modelTab.id &&
           vendorPanel?.hidden === true &&
-          pickerOptionsInGrid(vendorPanel).length === 0,
-        'active=' +
-          text(q('[aria-selected="true"]', tabList)) +
-          ' vendor options=' +
-          pickerOptionsInGrid(vendorPanel).length,
-      );
-      add(
-        'picker keeps the custom group above the tab panels',
-        true,
-        !!customGrid &&
-          !!modelPanel &&
-          (customGrid.compareDocumentPosition(modelPanel) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
-          customGrid.getAttribute('aria-label') === brandLabel('自定义图标', 'Custom icons'),
-        'custom=' + describeNode(customGrid) + ' panel=' + describeNode(modelPanel),
-      );
-      const createCell = q<HTMLButtonElement>('.dshml-picker-create', customGrid);
-      add(
-        'custom group offers the create-icon cell',
-        true,
-        createCell !== null && createCell.tagName === 'BUTTON' && text(createCell).trim() !== '',
-        createCell ? describeNode(createCell) + ' text="' + text(createCell) + '"' : 'no .dshml-picker-create cell',
+          pickerOptionsInGrid(vendorPanel).length === 0 &&
+          customPanel?.hidden === true &&
+          q('.dshml-picker-create', pickerNode) === null,
+        'tabs=' + tabs.map((tab) => text(tab)).join(',') + ' active=' + text(q('[aria-selected="true"]', tabList)),
       );
       const modelLabels = pickerOptionsInGrid(modelPanel).map(pickerOptionLabel);
       add(
@@ -3038,6 +3050,8 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           modelTab?.tabIndex === -1 &&
           body?.scrollTop === 0 &&
           modelPanel?.hidden === true &&
+          customPanel?.hidden === true &&
+          q('.dshml-picker-create', pickerNode) === null &&
           vendorPanel?.hidden === false &&
           vendorPanel.getAttribute('aria-labelledby') === vendorTab.id,
         'focus=' + describeNode(document.activeElement) + ' scrollTop=' + body?.scrollTop,
@@ -3062,6 +3076,39 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             !modelLabels.includes('通义千问')),
         'vendor=' + vendorLabels.join(',') + ' model=' + modelLabels.join(','),
       );
+
+      const vendorTabBarTop = tabList?.getBoundingClientRect().top;
+      vendorTab?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+      await waitFor(() => customTab?.getAttribute('aria-selected') === 'true', 2000);
+      const customTabBarTop = tabList?.getBoundingClientRect().top;
+      add(
+        'switching from a full Vendors list to empty Custom keeps the tab bar in place',
+        true,
+        vendorTabBarTop !== undefined &&
+          customTabBarTop !== undefined &&
+          Math.abs(vendorTabBarTop - customTabBarTop) <= 1,
+        'vendor top=' + vendorTabBarTop + ' custom top=' + customTabBarTop,
+      );
+      const createCell = customPanel !== null ? q<HTMLButtonElement>('.dshml-picker-create', customPanel) : null;
+      add(
+        'arrow key wraps to Custom where an empty library offers New',
+        true,
+        customTab !== null &&
+          document.activeElement === customTab &&
+          customTab.tabIndex === 0 &&
+          text(customTab).replace(/\s+/g, '') === brandLabel('自定义', 'Custom') + '0' &&
+          customPanel?.hidden === false &&
+          customPanel.getAttribute('aria-labelledby') === customTab.id &&
+          vendorPanel?.hidden === true &&
+          modelPanel?.hidden === true &&
+          pickerOptionsInGrid(customPanel).length === 0 &&
+          createCell?.tagName === 'BUTTON' &&
+          visible(createCell) &&
+          text(createCell) === brandLabel('新建', 'New'),
+        'active=' + text(customTab) + ' focus=' + describeNode(document.activeElement) + ' new=' + text(createCell),
+      );
+      customTab?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+      await waitFor(() => vendorTab?.getAttribute('aria-selected') === 'true', 2000);
 
       const search = q<HTMLInputElement>('.dshml-picker-search', pickerNode);
       if (search) {
@@ -3163,7 +3210,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     }
 
     /* ------------- custom icons: create, apply, rename, delete ----------- */
-    // The picker's `自定义` group is the only way to create an icon. This drives
+    // The picker's `自定义` tab is the only way to create an icon. This drives
     // the whole user flow through the rendered UI: pick a file, wait for the
     // real cropper to compute its square area, save, end up with a custom mark
     // on the row, rename it, then delete it and see the row fall back to auto.
@@ -3224,7 +3271,8 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           findPickerOption(customPicker, 'OpenAI')?.getAttribute('aria-pressed') === 'true',
         'selected=' + text(q('.dshml-picker-option[aria-pressed="true"]', customPicker)),
       );
-      const createCell = q<HTMLButtonElement>('.dshml-picker-create', customPicker);
+      const customPanel = await openPickerCustomTab(customPicker);
+      const createCell = customPanel !== null ? q<HTMLButtonElement>('.dshml-picker-create', customPanel) : null;
       if (createCell) clickable(createCell).click();
       const editor = customPicker.isConnected
         ? await waitFor(() => q('.dshml-custom-editor', customPicker), 4000)
@@ -3396,23 +3444,68 @@ async function browserDriver(config: DriverConfig): Promise<void> {
 
     let renamePicker: HTMLElement | null = null;
     if (customId !== '') {
+      const searchPicker = await openModelPicker();
+      const customTab = searchPicker !== null ? pickerTab(searchPicker, 'custom') : null;
+      const customPanel = pickerPanel(customTab);
+      const cells = customPanel !== null ? qa('.dshml-picker-custom-cell', customPanel) : [];
+      add(
+        'reopening a model with a custom icon shows its selected option on Custom',
+        true,
+        customTab?.getAttribute('aria-selected') === 'true' &&
+          customPanel?.hidden === false &&
+          text(q('.dshml-picker-tab-count', customTab)) === '1' &&
+          cells.length === 1 &&
+          text(q('.dshml-picker-option-label', cells[0])) === '本地测试图标' &&
+          q('.dshml-picker-option', cells[0])?.getAttribute('aria-pressed') === 'true',
+        'tab=' + text(customTab) + ' cells=' + JSON.stringify(cells.map((cell) => text(cell))),
+      );
+      if (searchPicker !== null) {
+        const vendorTab = pickerTab(searchPicker, 'vendor');
+        const vendorPanel = pickerPanel(vendorTab);
+        vendorTab?.click();
+        await waitFor(() => vendorPanel?.hidden === false, 2000);
+        add(
+          'Vendors hides an existing custom icon and its controls',
+          true,
+          vendorPanel?.hidden === false &&
+            customPanel?.hidden === true &&
+            q('.dshml-picker-custom-cell, .dshml-picker-create', searchPicker) === null,
+          'active=' + text(q('[aria-selected="true"]', searchPicker)),
+        );
+        const search = q<HTMLInputElement>('.dshml-picker-search', searchPicker);
+        if (search) {
+          setInputValue(search, '本地测试');
+          await waitFor(() => customTab?.getAttribute('aria-selected') === 'true', 2000);
+        }
+        add(
+          'searching for a custom icon selects Custom and shows the match without New',
+          true,
+          search !== null &&
+            customPanel?.hidden === false &&
+            pickerGroupHas(customPanel, '本地测试图标') &&
+            q('.dshml-picker-create', searchPicker) === null,
+          'active=' + text(q('[aria-selected="true"]', searchPicker)),
+        );
+        if (search) {
+          setInputValue(search, 'unmatched icon query');
+          await waitFor(() => text(q('.dshml-picker-tab-count', customTab)) === '0', 2000);
+          customTab?.click();
+          await waitFor(() => customPanel?.hidden === false && q('.dshml-picker-empty', customPanel), 2000);
+        }
+        add(
+          'Custom shows an empty result and a zero count for an unmatched query',
+          true,
+          search?.value === 'unmatched icon query' &&
+            customPanel?.hidden === false &&
+            text(q('.dshml-picker-tab-count', customTab)) === '0' &&
+            text(q('.dshml-picker-empty', customPanel)) === brandLabel('没有匹配的图标', 'No matching icons'),
+          'tab=' + text(customTab) + ' empty=' + text(q('.dshml-picker-empty', customPanel)),
+        );
+        q<HTMLButtonElement>('.dshml-picker-close', searchPicker)?.click();
+        await waitFor(() => !searchPicker.isConnected, 4000);
+      }
       renamePicker = await openModelPicker();
-      const cells = renamePicker !== null ? qa('.dshml-picker-custom-cell', renamePicker) : [];
-      add(
-        'the custom group lists the created icon with its name',
-        true,
-        cells.length === 1 && text(q('.dshml-picker-option-label', cells[0])) === '本地测试图标',
-        'cells=' + JSON.stringify(cells.map((cell) => text(cell))),
-      );
-      add(
-        'the applied custom icon is marked as the current option',
-        true,
-        cells.length === 1 && q('.dshml-picker-option', cells[0])?.getAttribute('aria-pressed') === 'true',
-        cells.length === 1
-          ? 'aria-pressed=' + String(q('.dshml-picker-option', cells[0])?.getAttribute('aria-pressed'))
-          : 'no cell',
-      );
-      const editButton = cells.length === 1 ? q<HTMLButtonElement>('.dshml-picker-custom-edit', cells[0]) : null;
+      const editButton = renamePicker !== null ? q<HTMLButtonElement>('.dshml-picker-custom-edit', renamePicker) : null;
       add(
         'a custom cell exposes the rename control',
         true,
@@ -3472,11 +3565,10 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         form.mutate([{ op: 'set', path: ['providerIcons', config.customProvider.id], value: 'custom:' + customId }]);
         const deleteStart = H.mutateCalls.length;
         const askDelete = q<HTMLButtonElement>('.dshml-picker-custom-delete', renamePicker);
-        const builtInActions = qa('.dshml-picker-brand-grid .dshml-picker-custom-delete', renamePicker);
         add(
-          'the picker exposes a named delete action only for the custom icon',
+          'the custom icon has a named delete action',
           true,
-          askDelete?.getAttribute('aria-label')?.includes('重命名后的图标') === true && builtInActions.length === 0,
+          askDelete?.getAttribute('aria-label')?.includes('重命名后的图标') === true,
           askDelete !== null ? 'label=' + askDelete.getAttribute('aria-label') : 'no custom delete button',
         );
         askDelete?.click();
@@ -3539,13 +3631,15 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         );
         const pickerAfterDelete = await waitFor(() => q('.dshml-picker-search', renamePicker));
         add(
-          'the deleted icon leaves the stored document and the custom group',
+          'deleting the last icon keeps Custom open with New and no saved icons',
           true,
           isRecord(settingsValue.customIcons) &&
             !Object.prototype.hasOwnProperty.call(settingsValue.customIcons, customId) &&
             Object.keys(settingsValue.customIcons).length === 0 &&
             pickerAfterDelete !== null &&
+            pickerTab(renamePicker, 'custom')?.getAttribute('aria-selected') === 'true' &&
             qa('.dshml-picker-custom-cell', renamePicker).length === 0 &&
+            visible(q('.dshml-picker-create', renamePicker)) &&
             q('.dshml-picker-specials .dshml-picker-option', renamePicker)?.getAttribute('aria-pressed') === 'true',
           'customIcons=' + previewValue(settingsValue.customIcons, 120),
         );
@@ -3561,7 +3655,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         );
       }
     } else {
-      add('the custom group lists the created icon with its name', true, false, 'create flow did not produce an id');
+      add('reopening a model with a custom icon shows its selected option on Custom', true, false, 'no created id');
     }
 
     /* ------------- motion custom icon: sample, save, hover-play ----------- */
@@ -3581,7 +3675,8 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     const motionFlowStart = H.mutateCalls.length;
     const motionPicker = await openModelPicker();
     if (motionPicker !== null) {
-      const createCell = q<HTMLButtonElement>('.dshml-picker-create', motionPicker);
+      const customPanel = await openPickerCustomTab(motionPicker);
+      const createCell = customPanel !== null ? q<HTMLButtonElement>('.dshml-picker-create', customPanel) : null;
       if (createCell) clickable(createCell).click();
       const motionEditor = motionPicker.isConnected
         ? await waitFor(() => q('.dshml-custom-editor', motionPicker), 4000)
@@ -3970,7 +4065,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         const cell = await waitFor(() => q('.dshml-picker-custom-cell', hoverPicker), 5000);
         const badge = cell !== null ? q('.dshml-picker-motion-badge', cell) : null;
         add(
-          'the motion icon carries its badge in the picker group',
+          'the motion icon carries its badge on the Custom tab',
           true,
           badge !== null && text(badge) === '动',
           badge !== null ? 'badge="' + text(badge) + '"' : 'no .dshml-picker-motion-badge',

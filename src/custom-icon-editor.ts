@@ -3,7 +3,7 @@
  *
  * Rendered **inside** the icon picker modal (the picker owns the layer, the
  * focus trap and the close button); this component only owns the form body and
- * its footer. The dialog is reached from the picker's `自定义` group: the
+ * its footer. The dialog is reached from the picker's `自定义` tab: the
  * `+` cell opens it in `create` mode, a custom cell's pencil opens `rename`.
  *
  * The image path is real cropping, not a hand-rolled drag handle: the chosen

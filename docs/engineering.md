@@ -217,7 +217,7 @@ src/picker.ts       dshmlOpenIconPicker (model scope and provider scope) + the s
                     dshmlUiLogo, dshmlUiLetterTile, dshmlUiProviderLetterTile,
                     dshmlUiResolve, dshmlUiResolveProvider, dshmlUiUseIconState,
                     dshmlUiCustomIcons, dshmlUiCustomIcon, dshmlUiCustomMark); owns
-                    the `自定义` group and the create/rename/delete editor shell
+                    the `自定义` tab and the create/rename/delete editor shell
 src/custom-icon-editor.ts
                     DshmlCustomIconEditor — name, two type tabs (static / motion),
                     image upload + react-easy-crop viewport + zoom + canvas encode,
@@ -469,8 +469,8 @@ that recorded them, not from the current build.
   `... --screenshot docs/preview-motion-studio-demo.png --open motion --motion-gif
   docs/preview-motion-sample.gif --motion-pause` and
   `... --screenshot docs/preview-playback-settings.png --open playback` render the
-  decorated Settings page, the icon picker, the custom-icon editor, the motion
-  sampling studio and the per-surface playback group from the real generated
+  decorated Settings page, the icon picker's Custom tab, the custom-icon editor,
+  the motion sampling studio and the per-surface playback group from the real generated
   bundle; `pnpm exec tsx
   scripts/preview-logos.ts --only-set composer --scale 2 --out docs/preview-composer.png`
   renders the composer trigger and model-menu mock at the shipped 20px mark size;

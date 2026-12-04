@@ -35,17 +35,22 @@ export const DSHML_UI_CSS: string = `
 }
 
 .dshml-picker-dialog {
+  --dshml-picker-dialog-height: min(640px, 100%);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: min(560px, 100%);
-  max-height: min(640px, 100%);
+  max-height: var(--dshml-picker-dialog-height);
   overflow: hidden;
   color: var(--dsw-alias-label-primary, #1c1f26);
   background: var(--dsw-alias-bg-layer-1, #ffffff);
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
   border-radius: var(--dsw-radius-xl, 12px);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.24);
+}
+
+.dshml-picker-dialog-browse {
+  height: var(--dshml-picker-dialog-height);
 }
 
 .dshml-picker-dialog:focus {
@@ -217,15 +222,6 @@ export const DSHML_UI_CSS: string = `
   gap: 6px;
 }
 
-.dshml-picker-group-title {
-  margin: 14px 0 6px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  color: var(--dsw-alias-label-tertiary, #8b93a3);
-}
-
 .dshml-picker-tabs {
   flex: none;
   margin: 0 18px 4px;
@@ -237,7 +233,8 @@ export const DSHML_UI_CSS: string = `
   color: var(--dsw-alias-label-secondary, #5c6472);
 }
 
-.dshml-picker-brand-grid {
+.dshml-picker-brand-grid,
+.dshml-picker-custom-grid {
   margin-top: 14px;
   padding-top: 10px;
   border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));

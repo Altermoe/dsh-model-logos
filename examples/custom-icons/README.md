@@ -37,7 +37,7 @@ model or provider override references one as `custom:<id>`.
    The Host validates the new `customIcons` payload before the picker can select
    it.
 4. Open the icon picker for a model and choose one of the two icons in the
-   **Custom icons** group.
+   **Custom** tab.
 
 ## Override example
 

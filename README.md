@@ -122,9 +122,9 @@ page, opens the same picker in provider mode: pick a vendor mark, a letter tile,
 no icon, and reset back to auto. A hand-declared provider (a relay, a local server)
 can pick a shipped mark there too; for artwork of your own, use a custom icon below.
 
-**Custom icons.** The picker's first group is **Custom icons**; its `+ New` cell
-opens an editor where you name the icon, pick a local image, and pan/zoom it inside
-a square viewport before saving a 128×128 square. The cropped PNG (WebP when it
+**Custom icons.** Open the **Custom** tab. Its `+ New` cell opens an editor where
+you name the icon, pick a local image, and pan/zoom it inside a square viewport
+before saving a 128×128 square. The cropped PNG (WebP when it
 would exceed the payload budget) is stored in the DSH settings document's
 `customIcons` field, and an override references it as `custom:<id>` — the same
 document as `modelIcons` / `providerIcons`, so the icons travel with the rest of the
@@ -155,19 +155,17 @@ user-created icons in `customIcons`, so none of them collide; a provider overrid
 wins over the official channel table, and an unknown channel still falls back to its
 deterministic letter tile.
 
-Switch between **Vendors** and **Models** beneath the search field. The picker opens
-on the tab for the saved brand, or on the tab for the provider or model you are
-editing. Search covers both tabs and your custom icons. The counts show how many
-brands match in each tab. Some companies and their models share one graphic (DeepSeek, Mistral,
-MiniMax); those marks appear in the model group and the vendor channel rows reuse
-the same artwork. Where the two really differ — Anthropic vs Claude, Google vs
-Gemini, Alibaba vs Qwen, ByteDance vs Doubao — the picker offers both marks instead
-of passing one off as the other.
+Switch between **Vendors**, **Models** and **Custom** beneath the search field. The
+picker opens on the tab for the saved icon when available. The default tab is
+**Vendors** for providers and **Models** for models. Search filters all three tabs,
+and each tab shows its match count. Some companies and their models share one graphic
+(DeepSeek, Mistral, MiniMax). These marks appear in the model group and the vendor
+channel rows reuse the same artwork. Anthropic and Claude, Google and Gemini,
+Alibaba and Qwen, and ByteDance and Doubao each have distinct marks in the picker.
 
-Within each group, marks are ordered by measured online prominence rather than
-alphabetically: a small, reproducible snapshot combines GitHub, npm, Wikipedia,
-Hugging Face and Bilibili signals, so the marks people actually look for come
-first. The method and raw numbers are in
+Vendor and model marks are ordered by measured online prominence. A reproducible
+snapshot combines GitHub, npm, Wikipedia, Hugging Face and Bilibili signals.
+The method and raw numbers are in
 [`docs/rankings.md`](docs/rankings.md).
 
 Model overrides are pinned to a `provider + model` pair, so two providers serving a
