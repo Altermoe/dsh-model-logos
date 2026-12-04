@@ -4187,21 +4187,53 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           'provider rows=' + JSON.stringify(providerRowIds),
         );
 
-        const catalogScroll = q<HTMLElement>('.dshml-section-scroll', host);
+        const catalog = q<HTMLElement>('.dshml-section-catalog', host);
+        const catalogScroll = q<HTMLElement>('.dshml-section-scroll', catalog);
         const rowList = q<HTMLElement>('.dshml-section-rows', catalogScroll);
-        if (!catalogScroll || !rowList) throw new Error('Missing Model icons catalog');
-        const catalogStyle = getComputedStyle(catalogScroll);
+        const sectionSearch = q<HTMLInputElement>('.dshml-section-search', host);
+        if (!catalog || !catalogScroll || !rowList || !sectionSearch) throw new Error('Missing Model icons catalog');
+        const frameStyle = getComputedStyle(catalog);
+        const scrollStyle = getComputedStyle(catalogScroll);
+        const frameBounds = catalog.getBoundingClientRect();
+        const searchBounds = sectionSearch.getBoundingClientRect();
         add(
-          'the catalog has one keyboard-focusable frame around its lists',
+          'one catalog frame contains the search above the keyboard-scrollable results',
           true,
-          catalogScroll.tabIndex === 0 &&
-            catalogStyle.overflowY === 'auto' &&
-            parseFloat(catalogStyle.borderTopWidth) > 0 &&
+          catalog.contains(sectionSearch) &&
+            searchBounds.top > frameBounds.top &&
+            searchBounds.bottom <= catalogScroll.getBoundingClientRect().top &&
+            catalogScroll.tabIndex === 0 &&
+            scrollStyle.overflowY === 'auto' &&
+            parseFloat(frameStyle.borderTopWidth) > 0 &&
             getComputedStyle(rowList).borderTopWidth === '0px',
           {
-            frame: catalogStyle.borderTopWidth,
+            frame: frameStyle.borderTopWidth,
             list: getComputedStyle(rowList).borderTopWidth,
           },
+        );
+        const topInset = searchBounds.top - frameBounds.top;
+        const leftInset = searchBounds.left - frameBounds.left;
+        const rightInset = frameBounds.right - searchBounds.right;
+        add(
+          'the search has equal top, left and right insets within the catalog frame',
+          true,
+          topInset > 0 && Math.abs(topInset - leftInset) <= 1 && Math.abs(topInset - rightInset) <= 1,
+          { top: topInset, left: leftInset, right: rightInset },
+        );
+        const searchIcon = q<SVGSVGElement>('.dshml-section-search-icon', catalog);
+        const iconBounds = searchIcon?.getBoundingClientRect();
+        const searchPadding = parseFloat(getComputedStyle(sectionSearch).paddingLeft);
+        add(
+          'the decorative magnifier is centered inside the search input before its text',
+          true,
+          iconBounds !== undefined &&
+            iconBounds.width > 0 &&
+            iconBounds.left > searchBounds.left &&
+            iconBounds.right < searchBounds.left + searchPadding &&
+            Math.abs((iconBounds.top + iconBounds.bottom - searchBounds.top - searchBounds.bottom) / 2) <= 1 &&
+            searchIcon?.getAttribute('aria-hidden') === 'true' &&
+            getComputedStyle(searchIcon).pointerEvents === 'none',
+          { input: searchBounds.toJSON(), icon: iconBounds?.toJSON(), searchPadding },
         );
 
         const manual = q<HTMLFormElement>('.dshml-section-manual', host);
@@ -4216,8 +4248,6 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           manualControls.map((box) => ({ height: box.height, bottom: box.bottom })),
         );
 
-        const sectionSearch = q<HTMLInputElement>('.dshml-section-search', host);
-        if (!sectionSearch) throw new Error('Missing Model icons search');
         const manualModelId = 'manual-model-with-a-long-id-outside-of-the-provider-catalog';
         form.mutate([{ op: 'set', path: ['modelIcons', 'external-provider', manualModelId], value: 'none' }]);
         setInputValue(sectionSearch, manualModelId);

@@ -405,19 +405,37 @@ export const DSHML_UI_CSS: string = `
   background: rgba(217, 45, 32, 0.08);
 }
 
+.dshml-section-catalog {
+  --dshml-mark-surface: var(--dsw-alias-settings-card-fill, Canvas);
+  border: 1px solid var(--dsw-alias-settings-card-stroke, rgba(0, 0, 0, 0.1));
+  border-radius: var(--dsw-radius-lg, 10px);
+  background: var(--dsw-alias-settings-card-fill, #ffffff);
+}
+
 .dshml-section-toolbar {
-  display: flex;
+  display: grid;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  padding: 12px 12px 4px;
+}
+
+.dshml-section-search,
+.dshml-section-search-icon {
+  grid-area: 1 / 1;
+}
+
+.dshml-section-search-icon {
+  margin-inline-start: 10px;
+  color: var(--dsw-alias-label-secondary, #5c6472);
+  pointer-events: none;
 }
 
 .dshml-section-search {
   box-sizing: border-box;
-  flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
   height: 32px;
   padding: 0 10px;
+  padding-inline-start: 32px;
   border: 0.5px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.14));
   border-radius: var(--dsw-radius-md, 8px);
   background: var(--dsw-alias-bg-layer-2, #f5f6f8);
@@ -451,19 +469,17 @@ export const DSHML_UI_CSS: string = `
 }
 
 .dshml-section-scroll {
-  --dshml-mark-surface: var(--dsw-alias-settings-card-fill, Canvas);
   display: flex;
   flex-direction: column;
   max-height: 46vh;
   overflow-y: auto;
-  border: 1px solid var(--dsw-alias-settings-card-stroke, rgba(0, 0, 0, 0.1));
-  border-radius: var(--dsw-radius-lg, 10px);
-  background: var(--dsw-alias-settings-card-fill, #ffffff);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 
 .dshml-section-scroll:focus-visible {
   outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #5686fe));
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .dshml-section-scroll > .dshml-section-group {

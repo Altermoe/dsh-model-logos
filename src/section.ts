@@ -939,6 +939,24 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
         setQuery(event.target.value);
       },
     }),
+    h(
+      'svg',
+      {
+        key: 'icon',
+        className: 'dshml-section-search-icon',
+        viewBox: '0 0 24 24',
+        width: 16,
+        height: 16,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinecap: 'round',
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+      h('circle', { cx: 11, cy: 11, r: 6 }),
+      h('path', { d: 'm16 16 4 4' }),
+    ),
   ]);
 
   const providerRows = filteredProviders.map(function toProviderRow(group) {
@@ -1122,25 +1140,27 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
   );
   if (hasContent === true) {
     children.push(
-      toolbar,
-      h(
-        'div',
-        {
-          key: 'scroll',
-          className: 'dshml-section-scroll',
-          ref: scrollArea,
-          role: 'region',
-          'aria-label': dshmlT('section.catalog'),
-          tabIndex: hasFiltered ? 0 : undefined,
-        },
-        hasFiltered
-          ? groupElements
-          : h(
-              'p',
-              { className: 'dshml-section-empty', role: 'status' },
-              dshmlSectionCopy('section.emptySearch', 'No matching results.'),
-            ),
-      ),
+      h('div', { key: 'catalog', className: 'dshml-section-catalog' }, [
+        toolbar,
+        h(
+          'div',
+          {
+            key: 'scroll',
+            className: 'dshml-section-scroll',
+            ref: scrollArea,
+            role: 'region',
+            'aria-label': dshmlT('section.catalog'),
+            tabIndex: hasFiltered ? 0 : undefined,
+          },
+          hasFiltered
+            ? groupElements
+            : h(
+                'p',
+                { className: 'dshml-section-empty', role: 'status' },
+                dshmlSectionCopy('section.emptySearch', 'No matching results.'),
+              ),
+        ),
+      ]),
     );
   }
   if (hasContent === false && iconUnavailable === false && loading === false) {
