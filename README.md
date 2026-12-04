@@ -68,20 +68,18 @@ The verification harness renders these examples from the shipped page markup.
   the dialog's first paint — the decorator runs from the DOM observer's callback,
   ahead of layout, not from a timer — so reopening Settings never shows an un-seated
   row that then jumps sideways.
-- **A Model icons page** — the plugin's own Settings entry lists your providers with
-  their current vendor mark and a way to choose or reset it, then lists the models
-  from those providers with their current mark and a way to change it. The list also
-  merges the Host's live model catalog, so models that are routable but absent from
-  the settings document get their own row too — most importantly the signed-in
-  DeepSeek Account route, whose models come from the account listing. Each of those
-  account models can therefore carry its own icon. Use **Manual pair** to assign an
-  icon to a model outside the catalog. To remove that assignment, select **Delete**
-  on its row under **Manual overrides** and confirm.
-- **A picker you can always reach** — clicking a model's icon in Settings → Models
-  opens it, clicking a provider's mark seat opens it in provider mode, and the Model
-  icons page offers both per row, so fixing a wrong guess costs one click and no
-  configuration-file editing. The same modal is where custom icons are created,
-  renamed and deleted.
+- **A Model icons page** — provider and model rows show the current icon on the
+  left and an equal-width **Default / Custom** control on the right. Select
+  **Default** to restore automatic detection. The list also includes models from
+  the Host's live catalog, such as models from a signed-in DeepSeek Account.
+  Use **Manual pair** to assign an icon to a model outside the catalog. To remove
+  that assignment, select **Default** on its row under **Manual overrides** and
+  confirm.
+- **A picker you can always reach** — click a model's icon or a provider's mark seat
+  in Settings → Models, or select **Custom** on the Model icons page. **Custom**
+  opens the picker even when already selected. Choose an icon to apply it, or click
+  outside the dialog or use its close button to keep the current icon. The same
+  dialog lets you create, rename and delete custom icons.
 - **Animated custom icons** — any custom icon can loop. The editor samples a GIF,
   WebP, APNG, AVIF or short video into a sprite atlas and plays it on the surfaces
   you choose, with a poster fallback. See [Animated icons](#animated-icons).
@@ -116,11 +114,11 @@ model can be overridden:
   OpenRouter, LM Studio, Strata, vLLM, Xinference, …);
 - **Model icons** — the model family (Claude, Gemma, Qwen, LongCat, OLMo, LFM, …).
 
-**The provider's icon is configurable too.** Clicking the mark seat beside a provider
-name in Settings → Models, or the choose button on a provider row of the Model icons
-page, opens the same picker in provider mode: pick a vendor mark, a letter tile, or
-no icon, and reset back to auto. A hand-declared provider (a relay, a local server)
-can pick a shipped mark there too; for artwork of your own, use a custom icon below.
+**The provider's icon is configurable too.** Click the mark seat beside a provider
+name in Settings → Models or select **Custom** on a provider row of the Model icons
+page to open the picker in provider mode. Pick a vendor mark, a letter tile or the
+**No icon** option, or restore automatic detection. Hand-declared providers such
+as relays and local servers can use the same bundled or custom icons.
 
 **Custom icons.** Open the **Custom** tab. Its `+ New` cell opens an editor where
 you name the icon, pick a local image, and pan/zoom it inside a square viewport

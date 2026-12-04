@@ -545,7 +545,7 @@ export const DSHML_UI_CSS: string = `
 
 .dshml-section-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
@@ -607,31 +607,6 @@ export const DSHML_UI_CSS: string = `
   color: var(--dsw-alias-label-tertiary, #8b93a3);
 }
 
-.dshml-section-chip {
-  justify-self: end;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
-  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
-  color: var(--dsw-alias-label-secondary, #5c6472);
-}
-
-.dshml-section-chip-custom {
-  --dshml-chip-accent: var(--dsw-alias-state-business-primary, #4176e6);
-  background: color-mix(in srgb, var(--dshml-chip-accent) 14%, transparent);
-  color: color-mix(in srgb, var(--dshml-chip-accent) 66%, var(--dsw-alias-label-primary, #1c1f26));
-}
-
-.dshml-section-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-}
-
 .dshml-section-row-confirm {
   grid-column: 2 / -1;
   display: flex;
@@ -653,23 +628,11 @@ export const DSHML_UI_CSS: string = `
 }
 
 @container dshml-settings (max-width: 460px) {
-  .dshml-section-row:has(.dshml-section-actions > :nth-child(2)) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  .dshml-section-row-manual {
     row-gap: 3px;
   }
 
-  .dshml-section-row:has(.dshml-section-actions > :nth-child(2)) .dshml-section-actions {
-    grid-column: 2 / -1;
-  }
-}
-
-@container dshml-settings (max-width: 320px) {
-  .dshml-section-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    row-gap: 3px;
-  }
-
-  .dshml-section-actions {
+  .dshml-section-row-manual .dshml-section-actions {
     grid-column: 2 / -1;
   }
 }
@@ -704,11 +667,6 @@ export const DSHML_UI_CSS: string = `
 .dshml-section-btn:disabled {
   opacity: 0.4;
   cursor: default;
-}
-
-.dshml-section-btn-ghost {
-  border-color: transparent;
-  color: var(--dsw-alias-label-secondary, #5c6472);
 }
 
 .dshml-section-btn-danger {
@@ -2235,6 +2193,14 @@ export const DSHML_UI_CSS: string = `
   padding: 2px;
   border-radius: 8px;
   background: var(--dsw-alias-bg-layer-2, #f5f6f8);
+}
+
+.dshml-section-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 62px);
+  justify-self: end;
+  white-space: nowrap;
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
 }
 
 .dshml-section-mode {

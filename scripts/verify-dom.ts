@@ -4189,23 +4189,18 @@ async function browserDriver(config: DriverConfig): Promise<void> {
 
         const catalogScroll = q<HTMLElement>('.dshml-section-scroll', host);
         const rowList = q<HTMLElement>('.dshml-section-rows', catalogScroll);
-        const autoChip = q<HTMLElement>('.dshml-section-chip', rowList);
-        if (!catalogScroll || !rowList || !autoChip) throw new Error('Missing Model icons catalog');
+        if (!catalogScroll || !rowList) throw new Error('Missing Model icons catalog');
         const catalogStyle = getComputedStyle(catalogScroll);
-        const chipStyle = getComputedStyle(autoChip);
         add(
-          'the catalog has one keyboard-focusable frame and borderless filled status chips',
+          'the catalog has one keyboard-focusable frame around its lists',
           true,
           catalogScroll.tabIndex === 0 &&
             catalogStyle.overflowY === 'auto' &&
             parseFloat(catalogStyle.borderTopWidth) > 0 &&
-            getComputedStyle(rowList).borderTopWidth === '0px' &&
-            chipStyle.borderTopWidth === '0px' &&
-            chipStyle.backgroundColor !== 'rgba(0, 0, 0, 0)',
+            getComputedStyle(rowList).borderTopWidth === '0px',
           {
             frame: catalogStyle.borderTopWidth,
             list: getComputedStyle(rowList).borderTopWidth,
-            chip: chipStyle.backgroundColor,
           },
         );
 
@@ -4244,7 +4239,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             catalogScroll.scrollWidth <= catalogScroll.clientWidth,
           { name: manualName?.width, nameBottom: manualName?.bottom, actionsTop: manualActions?.top },
         );
-        const openDelete = q<HTMLButtonElement>('button[aria-expanded="false"]', manualRow);
+        const openDelete = q<HTMLButtonElement>('.dshml-section-default[aria-expanded="false"]', manualRow);
         const writesBeforeDelete = H.mutateCalls.length;
         openDelete?.click();
         const confirmRow = await waitFor(() => q<HTMLElement>('.dshml-section-row-confirm', manualRow));
@@ -4260,7 +4255,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           () => !q('.dshml-section-row-confirm', manualRow) && document.activeElement === openDelete,
         );
         add(
-          'manual overrides require confirmation and Cancel restores focus without writing',
+          'switching a manual override to Default requires confirmation and Cancel restores focus without writing',
           true,
           promptedWithoutWriting && Boolean(canceled) && H.mutateCalls.length === writesBeforeDelete,
           text(confirmRow),
@@ -4830,10 +4825,19 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             : 'no row for ' + (accountModel.id === '' ? '<no account model>' : accountModel.id),
         );
 
-        // The per-model write the request is about: choose an icon on that account
-        // row and prove it lands under `modelIcons[deepseek-account][<model id>]`.
+        const iconMode = (row: Element | null, mode: 'default' | 'custom'): HTMLButtonElement | null =>
+          row === null ? null : q<HTMLButtonElement>('.dshml-section-' + mode, row);
+        const iconModePressed = (row: Element | null, mode: 'default' | 'custom'): boolean =>
+          iconMode(row, mode)?.getAttribute('aria-pressed') === 'true' &&
+          iconMode(row, mode === 'default' ? 'custom' : 'default')?.getAttribute('aria-pressed') === 'false';
+
+        // Open Custom while the model still uses its default icon. A close is
+        // canceled, so only an actual picker choice may write the override.
         let accountPicker: HTMLElement | null = null;
-        const accountChoose = accountModelRow ? q<HTMLButtonElement>('.dshml-section-btn', accountModelRow) : null;
+        const accountChoose = iconMode(accountModelRow, 'custom');
+        const accountDefault = iconMode(accountModelRow, 'default');
+        const accountWritesBeforeOpen = H.mutateCalls.length;
+        const accountMarkBeforeOpen = accountModelRow?.querySelector('.dshml-section-mark')?.innerHTML;
         if (accountChoose !== null) {
           clickable(accountChoose).click();
           accountPicker = await waitFor(() => findPicker(), 5000);
@@ -4844,11 +4848,33 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           accountPicker !== null,
           accountPicker !== null
             ? 'title "' + pickerTitle(accountPicker) + '"'
-            : 'choose button=' + describeNode(accountChoose) + ', picker=' + describeNode(findPicker()),
+            : 'Custom button=' + describeNode(accountChoose) + ', picker=' + describeNode(findPicker()),
         );
+        const accountClose = await waitFor(() =>
+          accountPicker === null ? null : q<HTMLButtonElement>('.dshml-picker-close', accountPicker),
+        );
+        const accountStillDefault = iconModePressed(accountModelRow, 'default');
+        accountClose?.click();
+        add(
+          'closing a model picker keeps Default selected and writes nothing',
+          true,
+          accountClose !== null &&
+            accountStillDefault &&
+            iconModePressed(accountModelRow, 'default') &&
+            findPicker() === null &&
+            document.activeElement === accountChoose &&
+            accountModelRow?.querySelector('.dshml-section-mark')?.innerHTML === accountMarkBeforeOpen &&
+            H.mutateCalls.length === accountWritesBeforeOpen,
+          {
+            defaultPressed: accountDefault?.getAttribute('aria-pressed'),
+            writes: H.mutateCalls.length - accountWritesBeforeOpen,
+          },
+        );
+        accountChoose?.click();
+        accountPicker = await waitFor(() => findPicker(), 5000);
         if (accountPicker !== null && accountModel.id !== '') {
           const accountWriteStart = H.mutateCalls.length;
-          const accountBrand = findPickerOption(accountPicker, 'GPT');
+          const accountBrand = await waitFor(() => findPickerOption(accountPicker, 'GPT'));
           if (accountBrand !== null) clickable(accountBrand).click();
           const accountWrite = await waitFor(
             () => dshmlModelOp(config.accountProvider.id, accountModel.id, 'set', accountWriteStart),
@@ -4856,8 +4882,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           );
           const accountPath =
             accountWrite !== null && Array.isArray(accountWrite.path) ? (accountWrite.path as unknown[]) : null;
+          const accountSavedCustom = await waitFor(() => iconModePressed(accountModelRow, 'custom'));
           add(
-            'Model icons page writes modelIcons[deepseek-account][model] for the account model',
+            'choosing a model icon writes modelIcons[deepseek-account][model] and selects Custom',
             true,
             accountBrand !== null &&
               accountPath !== null &&
@@ -4865,24 +4892,35 @@ async function browserDriver(config: DriverConfig): Promise<void> {
               accountPath[0] === 'modelIcons' &&
               accountPath[1] === config.accountProvider.id &&
               accountPath[2] === accountModel.id &&
-              accountWrite?.value === 'gpt',
+              accountWrite?.value === 'gpt' &&
+              accountSavedCustom === true,
             accountWrite !== null
               ? 'op=' + JSON.stringify(accountWrite)
               : 'mutate calls=' + JSON.stringify(H.mutateCalls.slice(accountWriteStart)),
           );
           await waitFor(() => !accountPicker.isConnected || !visible(accountPicker), 4000);
-          // The summary assertion below pins the override counts, so leave the
-          // document exactly as this probe found it.
-          form.mutate([{ op: 'unset', path: ['modelIcons', config.accountProvider.id, accountModel.id] }]);
+          const accountResetStart = H.mutateCalls.length;
+          await waitFor(() => accountDefault !== null && !accountDefault.disabled);
+          accountDefault?.click();
+          const accountReset = await waitFor(
+            () => dshmlModelOp(config.accountProvider.id, accountModel.id, 'unset', accountResetStart),
+            5000,
+          );
+          const accountRestored = await waitFor(() => iconModePressed(accountModelRow, 'default'));
+          add(
+            'clicking Default unsets that model override and restores the default mark',
+            true,
+            accountReset !== null &&
+              accountRestored === true &&
+              accountModelRow?.querySelector('.dshml-section-mark')?.innerHTML === accountMarkBeforeOpen,
+            { op: accountReset, defaultPressed: accountRestored },
+          );
         }
 
-        // Choose → the same provider-scope picker the Settings seat opens, and the
+        // Custom opens the same provider-scope picker the Settings seat opens, and the
         // write lands under `providerIcons[<route id>]`, not under a model pair.
         const sectionWriteStart = H.mutateCalls.length;
-        const chooseButton = q<HTMLButtonElement>(
-          '[data-dshml-provider-choose="' + config.customProvider.id + '"]',
-          host,
-        );
+        const chooseButton = iconMode(sectionDeclaredRow, 'custom');
         let sectionPicker: HTMLElement | null = null;
         if (chooseButton) {
           chooseButton.click();
@@ -4894,7 +4932,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           }, 5000);
         }
         add(
-          'Model icons page choose button opens the provider-scope picker',
+          'Custom opens the provider-scope picker for a declared provider',
           true,
           sectionPicker !== null,
           sectionPicker !== null
@@ -4916,21 +4954,84 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             5000,
           );
           const pagePath = pageWrite !== null && Array.isArray(pageWrite.path) ? (pageWrite.path as unknown[]) : null;
+          const providerSavedCustom = await waitFor(() => iconModePressed(sectionDeclaredRow, 'custom'));
           add(
-            'Model icons page writes providerIcons[declared] from the picker',
+            'choosing a vendor icon writes providerIcons[declared] and selects Custom',
             true,
             brandOption !== null &&
               pagePath !== null &&
               pagePath.length === 2 &&
               pagePath[0] === 'providerIcons' &&
               pagePath[1] === config.customProvider.id &&
-              pageWrite?.value === 'openai',
+              pageWrite?.value === 'openai' &&
+              providerSavedCustom === true,
             pageWrite !== null
               ? 'op=' + JSON.stringify(pageWrite)
               : 'mutate calls=' + JSON.stringify(H.mutateCalls.slice(sectionWriteStart)),
           );
           await waitFor(() => !sectionPicker.isConnected || !visible(sectionPicker), 4000);
         }
+
+        const switchers = qa<HTMLElement>('.dshml-section-actions[role="group"]', catalogScroll);
+        const switcherSizes = switchers.map((switcher) => {
+          const [defaultButton, customButton] = qa('button[aria-pressed]', switcher);
+          return {
+            labels: [text(defaultButton), text(customButton)],
+            width: switcher.getBoundingClientRect().width,
+            right: switcher.getBoundingClientRect().right,
+            segments: [defaultButton?.getBoundingClientRect().width, customButton?.getBoundingClientRect().width],
+            buttons: qa('button', switcher).length,
+          };
+        });
+        const labels = config.lang === 'zh' ? ['默认', '自定义'] : ['Default', 'Custom'];
+        add(
+          'all provider and model rows show the same right-aligned two-segment switcher',
+          true,
+          iconModePressed(accountModelRow, 'default') &&
+            iconModePressed(sectionDeclaredRow, 'custom') &&
+            switcherSizes.length >= 3 &&
+            switcherSizes.length === qa('.dshml-section-row', catalogScroll).length &&
+            switcherSizes.every(
+              ({ labels: actualLabels, width, right, segments, buttons }) =>
+                width > 0 &&
+                width === switcherSizes[0]?.width &&
+                right === switcherSizes[0]?.right &&
+                segments[0] !== undefined &&
+                Math.abs(segments[0] - (segments[1] ?? 0)) < 1 &&
+                buttons === 2 &&
+                actualLabels[0] === labels[0] &&
+                actualLabels[1] === labels[1],
+            ),
+          switcherSizes,
+        );
+
+        // Custom is also the edit entry for a persisted icon. A click on the
+        // backdrop dismisses that picker without changing the persisted mark.
+        const providerWritesBeforeReopen = H.mutateCalls.length;
+        const providerMarkBeforeReopen = sectionDeclaredRow?.querySelector('.dshml-section-mark')?.innerHTML;
+        await waitFor(() => chooseButton !== null && !chooseButton.disabled);
+        chooseButton?.click();
+        const reopenedProviderPicker = await waitFor(() => {
+          const layer = findPicker();
+          return layer !== null && q('.dshml-picker-close', layer) !== null ? layer : null;
+        });
+        const providerStillCustom = iconModePressed(sectionDeclaredRow, 'custom');
+        reopenedProviderPicker?.click();
+        add(
+          'clicking the backdrop of a reopened vendor picker keeps the custom mark and writes nothing',
+          true,
+          reopenedProviderPicker !== null &&
+            providerStillCustom &&
+            iconModePressed(sectionDeclaredRow, 'custom') &&
+            findPicker() === null &&
+            document.activeElement === chooseButton &&
+            sectionDeclaredRow?.querySelector('.dshml-section-mark')?.innerHTML === providerMarkBeforeReopen &&
+            H.mutateCalls.length === providerWritesBeforeReopen,
+          {
+            customPressed: chooseButton?.getAttribute('aria-pressed'),
+            writes: H.mutateCalls.length - providerWritesBeforeReopen,
+          },
+        );
 
         // A configured declared channel now draws its mark, and the summary line
         // exposes both override counts as data hooks.
@@ -5009,38 +5110,23 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             ? 'custom image preview present'
             : 'no row mark with an <image> element for ' + config.firstModel.modelId,
         );
-        // Reset is offered exactly while a persisted override exists, and clears it
-        // with an `unset` on the same flat path.
-        const resetButton = q<HTMLButtonElement>(
-          '[data-dshml-provider-reset="' + config.customProvider.id + '"]',
-          host,
-        );
-        add(
-          'Model icons page offers a provider reset while an override is persisted',
-          true,
-          resetButton !== null && resetButton.tagName === 'BUTTON' && resetButton.disabled === false,
-          resetButton !== null ? describeNode(resetButton) : 'no [data-dshml-provider-reset] for the declared provider',
-        );
+        const resetButton = iconMode(sectionDeclaredRow, 'default');
         const resetWriteStart = H.mutateCalls.length;
         if (resetButton) resetButton.click();
         const resetOp = await waitFor(() => dshmlProviderOp(config.customProvider.id, 'unset', resetWriteStart), 5000);
+        const providerRestored = await waitFor(() => iconModePressed(sectionDeclaredRow, 'default'));
         add(
-          'clicking the provider reset unsets providerIcons[declared]',
+          'clicking Default unsets providerIcons[declared] and retains the switcher',
           true,
-          resetOp !== null && Array.isArray(resetOp.path) && (resetOp.path as unknown[]).length === 2,
+          resetOp !== null &&
+            Array.isArray(resetOp.path) &&
+            (resetOp.path as unknown[]).length === 2 &&
+            providerRestored === true &&
+            resetButton === iconMode(sectionDeclaredRow, 'default') &&
+            chooseButton === iconMode(sectionDeclaredRow, 'custom'),
           resetOp !== null
             ? 'op=' + JSON.stringify(resetOp)
             : 'mutate calls=' + JSON.stringify(H.mutateCalls.slice(resetWriteStart)),
-        );
-        const resetGone = await waitFor(
-          () => q('[data-dshml-provider-reset="' + config.customProvider.id + '"]', host) === null,
-          4000,
-        );
-        add(
-          'provider reset disappears once the override is cleared',
-          true,
-          !!resetGone,
-          resetGone ? 'reset button removed' : 'reset button still present after the unset',
         );
         // Leave the settings document as the later disposal probes expect it.
         form.mutate([

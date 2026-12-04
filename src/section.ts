@@ -17,7 +17,7 @@
  * use; missing services or loading states render a notice/short state instead
  * of throwing; the component never writes outside its own React subtree.
  */
-import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent, ReactElement, Ref } from 'react';
 import { h, React } from './runtime';
 import type { CatalogState, DshmlPlaybackMode, DshmlPlaybackSurface, VendorMark } from './types';
 import {
@@ -233,6 +233,57 @@ function dshmlSectionOverrideSummary(count: number): string {
   return template.split('{n}').join(String(count));
 }
 
+interface DshmlSectionIconActionsProps {
+  label: string;
+  custom: boolean;
+  busy: boolean;
+  confirming?: boolean;
+  defaultRef?: Ref<HTMLButtonElement>;
+  onDefault: () => void;
+  onCustom: (anchor: HTMLButtonElement) => void;
+}
+
+/** Both segments reflect the saved override while the picker is open. */
+function DshmlSectionIconActions(props: DshmlSectionIconActionsProps): ReactElement {
+  return h(
+    'div',
+    { className: 'dshml-section-modes dshml-section-actions', role: 'group', 'aria-label': props.label },
+    [
+      h(
+        'button',
+        {
+          key: 'default',
+          type: 'button',
+          className: 'dshml-section-mode dshml-section-default' + (props.custom ? '' : ' dshml-section-mode-active'),
+          disabled: props.busy,
+          ref: props.defaultRef,
+          'aria-pressed': !props.custom,
+          'aria-expanded': props.confirming,
+          onClick() {
+            if (props.custom) props.onDefault();
+          },
+        },
+        dshmlSectionCopy('section.default', 'Default'),
+      ),
+      h(
+        'button',
+        {
+          key: 'custom',
+          type: 'button',
+          className: 'dshml-section-mode dshml-section-custom' + (props.custom ? ' dshml-section-mode-active' : ''),
+          disabled: props.busy,
+          'aria-pressed': props.custom,
+          'aria-haspopup': 'dialog',
+          onClick(event: MouseEvent<HTMLButtonElement>) {
+            props.onCustom(event.currentTarget);
+          },
+        },
+        dshmlSectionCopy('section.custom', 'Custom'),
+      ),
+    ],
+  );
+}
+
 /** The props one catalog/manual row accepts. */
 interface DshmlSectionRowProps {
   providerId: string;
@@ -248,11 +299,11 @@ interface DshmlSectionRowProps {
   onReset: (providerId: string, modelId: string) => void;
 }
 
-/** One catalog / manual row: preview, names, current state chip and actions. */
+/** One catalog or manual row with the current mark and icon mode. */
 function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
   const [confirming, setConfirming] = React.useState(false);
   const confirmId = React.useId();
-  const removeButton = React.useRef<HTMLButtonElement>(null);
+  const defaultButton = React.useRef<HTMLButtonElement>(null);
   const providerId = props.providerId;
   const modelId = props.modelId;
   if (providerId === '' || modelId === '') return null;
@@ -283,24 +334,6 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
     emptyMark = true;
   }
 
-  let chipLabel: string;
-  let chipClass = 'dshml-section-chip';
-  if (raw === 'none') {
-    chipLabel = dshmlSectionCopy('section.none', 'None');
-  } else if (letter === true) {
-    chipLabel = dshmlSectionCopy('picker.letter', 'Letter icon');
-    chipClass += ' dshml-section-chip-custom';
-  } else if (raw !== null) {
-    chipLabel = dshmlSectionCopy('section.custom', 'Custom');
-    chipClass += ' dshml-section-chip-custom';
-  } else {
-    chipLabel = dshmlSectionCopy('section.auto', 'Auto');
-  }
-
-  const chooseLabel =
-    raw !== null
-      ? dshmlSectionCopy('section.change', 'Change icon')
-      : dshmlSectionCopy('section.choose', 'Choose icon');
   const displayName = modelName !== '' ? modelName : modelId;
   const pairName = providerName + ' / ' + displayName;
   const busy = props.busy === true;
@@ -324,57 +357,30 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
     textChildren.push(h('span', { key: 'id', className: 'dshml-section-row-id', title: secondary }, secondary));
   }
 
-  const actionChildren: ReactElement[] = [
-    h(
-      'button',
-      {
-        key: 'choose',
-        type: 'button',
-        className: 'dshml-section-btn',
-        disabled: busy,
-        'aria-label': pairName + ' \u2014 ' + chooseLabel,
-        onClick: function onChoose(event: MouseEvent<HTMLButtonElement>) {
-          props.onChoose(providerId, modelId, modelName, event.currentTarget);
-        },
-      },
-      chooseLabel,
-    ),
-  ];
-  if (raw !== null) {
-    const actionLabel = props.manual
-      ? dshmlT('section.deleteManual')
-      : dshmlSectionCopy('section.reset', 'Reset to auto');
-    actionChildren.push(
-      h(
-        'button',
-        {
-          key: 'reset',
-          type: 'button',
-          className: 'dshml-section-btn dshml-section-btn-ghost' + (props.manual ? ' dshml-section-btn-danger' : ''),
-          disabled: busy,
-          ref: removeButton,
-          'aria-label': pairName + ' \u2014 ' + actionLabel,
-          'aria-expanded': props.manual ? confirming : undefined,
-          onClick: function onReset() {
-            if (props.manual) setConfirming(!confirming);
-            else props.onReset(providerId, modelId);
-          },
-        },
-        actionLabel,
-      ),
-    );
-  }
-
   function cancelRemove(): void {
     setConfirming(false);
-    removeButton.current?.focus();
+    defaultButton.current?.focus();
   }
 
-  return h('div', { className: 'dshml-section-row', role: 'listitem' }, [
+  const rowClass = 'dshml-section-row' + (props.manual ? ' dshml-section-row-manual' : '');
+  return h('div', { className: rowClass, role: 'listitem' }, [
     mark,
     h('div', { key: 'text', className: 'dshml-section-row-text' }, textChildren),
-    h('span', { key: 'chip', className: chipClass }, chipLabel),
-    h('div', { key: 'actions', className: 'dshml-section-actions' }, actionChildren),
+    h(DshmlSectionIconActions, {
+      key: 'actions',
+      label: pairName,
+      custom: raw !== null,
+      busy,
+      confirming: props.manual ? confirming : undefined,
+      defaultRef: defaultButton,
+      onDefault() {
+        if (props.manual) setConfirming(!confirming);
+        else props.onReset(providerId, modelId);
+      },
+      onCustom(anchor) {
+        props.onChoose(providerId, modelId, modelName, anchor);
+      },
+    }),
     confirming && props.manual && raw !== null
       ? h(
           'div',
@@ -454,8 +460,7 @@ interface DshmlSectionProviderRowProps {
 }
 
 /**
- * One provider row: the current vendor mark, the route identity, a state chip
- * and the choose/reset actions.
+ * One provider row with the current vendor mark, route identity and icon mode.
  *
  * The mark follows the same rule as the Settings decorator: the persisted
  * override wins; otherwise an official channel resolves its artwork; a
@@ -471,7 +476,6 @@ function DshmlSectionProviderRow(props: DshmlSectionProviderRowProps): ReactElem
   // hand-declared is a custom route, not an official one.
   const fallback = props.official === true && props.declared !== true;
   const mark = dshmlSectionVendorMark(providerId, providerName, fallback);
-  const resolution = mark !== null ? mark.resolved : null;
 
   let svg = '';
   let animatedSvg = '';
@@ -485,26 +489,6 @@ function DshmlSectionProviderRow(props: DshmlSectionProviderRowProps): ReactElem
   // seat the model rows use (an empty mark, never an invented brand).
   const emptyMark = svg === '';
   const markTitle = mark !== null && typeof mark.title === 'string' ? mark.title : '';
-
-  let chipLabel: string;
-  let chipClass = 'dshml-section-chip';
-  if (raw === 'none') {
-    chipLabel = dshmlSectionCopy('section.none', 'None');
-  } else if (raw === DSHML_LETTER_ICON || (resolution !== null && resolution.letter === true)) {
-    chipLabel = dshmlSectionCopy('picker.letter', 'Letter icon');
-    chipClass += ' dshml-section-chip-custom';
-  } else if (raw !== null || (resolution !== null && resolution.source === 'override')) {
-    chipLabel = dshmlSectionCopy('section.custom', 'Custom');
-    chipClass += ' dshml-section-chip-custom';
-  } else {
-    chipLabel = dshmlSectionCopy('section.auto', 'Auto');
-  }
-
-  const chooseLabel =
-    raw !== null
-      ? dshmlSectionCopy('section.changeProvider', 'Change vendor icon')
-      : dshmlSectionCopy('section.chooseProvider', 'Choose vendor icon');
-  const busy = props.busy === true;
 
   const markClass = emptyMark === true ? 'dshml-section-mark dshml-section-mark-empty' : 'dshml-section-mark';
   // A hand-declared provider without an override gets a genuinely empty seat —
@@ -536,43 +520,6 @@ function DshmlSectionProviderRow(props: DshmlSectionProviderRowProps): ReactElem
     h('span', { key: 'id', className: 'dshml-section-row-id', title: providerId }, providerId),
   ];
 
-  const actionChildren: ReactElement[] = [
-    h(
-      'button',
-      {
-        key: 'choose',
-        type: 'button',
-        className: 'dshml-section-btn',
-        disabled: busy,
-        'data-dshml-provider-choose': providerId,
-        'aria-label': providerName + ' \u2014 ' + chooseLabel,
-        onClick: function onChoose(event: MouseEvent<HTMLButtonElement>) {
-          props.onChoose(providerId, providerName, fallback, event.currentTarget);
-        },
-      },
-      chooseLabel,
-    ),
-  ];
-  if (raw !== null) {
-    actionChildren.push(
-      h(
-        'button',
-        {
-          key: 'reset',
-          type: 'button',
-          className: 'dshml-section-btn dshml-section-btn-ghost',
-          disabled: busy,
-          'data-dshml-provider-reset': providerId,
-          'aria-label': providerName + ' \u2014 ' + dshmlSectionCopy('section.resetProvider', 'Reset vendor to auto'),
-          onClick: function onReset() {
-            props.onReset(providerId);
-          },
-        },
-        dshmlSectionCopy('section.resetProvider', 'Reset vendor to auto'),
-      ),
-    );
-  }
-
   return h(
     'div',
     {
@@ -583,8 +530,18 @@ function DshmlSectionProviderRow(props: DshmlSectionProviderRowProps): ReactElem
     [
       markNode,
       h('div', { key: 'text', className: 'dshml-section-row-text' }, textChildren),
-      h('span', { key: 'chip', className: chipClass }, chipLabel),
-      h('div', { key: 'actions', className: 'dshml-section-actions' }, actionChildren),
+      h(DshmlSectionIconActions, {
+        key: 'actions',
+        label: providerName,
+        custom: raw !== null,
+        busy: props.busy,
+        onDefault() {
+          props.onReset(providerId);
+        },
+        onCustom(anchor) {
+          props.onChoose(providerId, providerName, fallback, anchor);
+        },
+      }),
     ],
   );
 }

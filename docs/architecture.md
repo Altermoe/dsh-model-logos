@@ -429,6 +429,13 @@ private primitives internals.
   synchronously on plugin mount, never from a timer. A mark that resolves late only
   fills an already-reserved width, so neither the catalogue latency nor the
   decoration timing moves a row's text.
+- On the Model icons page, each provider and model row pairs its current icon
+  with a fixed-width **Default / Custom** control. The selected segment reflects
+  the saved override. Any explicit override, including a letter tile or no icon,
+  selects **Custom**. **Custom** opens the existing picker in the row's scope.
+  A picker selection applies the change. Clicking the backdrop or the close
+  button leaves the current override in place. **Default** clears the override,
+  with confirmation for manual rows that disappear from the list when cleared.
 - The picker offers: auto (heuristic), none, a "letter tile" option generated from
   the model name, and the shipped marks split into **vendor icons** (the company or
   channel) and **model icons** (the model product). Company and model marks are
@@ -591,9 +598,8 @@ Uses `dshmlIconState()`, `dshmlSetModelIcon`, `dshmlClearModelIcon`,
 ### 6.7 `src/section.ts` (module — ui)
 
 ```js
-// settings.section component: "Model icons" page. Lists catalog entries with a
-// preview + "choose icon"/"reset" actions, offers a manual provider+model pair
-// form, and opens dshmlOpenIconPicker.
+// settings.section component for the Model icons page. Renders icon previews,
+// Default / Custom row controls and the manual provider + model form.
 function DshmlModelIconsSection(props) → React element
 ```
 
