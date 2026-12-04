@@ -133,21 +133,24 @@ const mark = (key: string, size: number): string => {
   return `<span class="mark" style="width:${size}px;height:${size}px">${entry.svg}</span>`;
 };
 
+const composerTriggers = (compact: boolean): string =>
+  SAMPLES.slice(0, 6)
+    .map(
+      ([key, name]) => `
+      <span class="trigger" title="${escape(name)}">
+        ${mark(key, compact ? 16 : 20)}
+        ${compact ? '' : `<span class="trigger-label">${escape(name)}</span>`}
+        <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>`,
+    )
+    .join('');
+
 const composerMock = (theme: 'light' | 'dark'): string => `
 <section class="mock mock-${theme}">
   <h3>${theme === 'light' ? 'Light surface' : 'Dark surface'} — composer trigger (13px text, 20px mark)</h3>
-  <div class="trigger-row">
-    ${SAMPLES.slice(0, 6)
-      .map(
-        ([key, name]) => `
-      <span class="trigger">
-        ${mark(key, 20)}
-        <span class="trigger-label">${escape(name)}</span>
-        <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>`,
-      )
-      .join('')}
-  </div>
+  <div class="trigger-row">${composerTriggers(false)}</div>
+  <h3>Compact composer trigger (16px mark)</h3>
+  <div class="trigger-row">${composerTriggers(true)}</div>
   <h3>Model menu rows (13px text, 20px mark)</h3>
   <div class="menu">
     ${SAMPLES.slice(2, 12)
@@ -324,7 +327,7 @@ const sheetHtml = `<!doctype html>
   .missing { color: #d64545; font-weight: 700; }
 </style></head>
 <body>${body}
-<p style="font-size:11px;color:#8b93a1;margin-top:24px">Static preview of src/logos/*.ts — shipped sizes are 20px (composer), 22px (Settings → Models and Model icons page) and 36px (icon picker preview).</p>
+<p style="font-size:11px;color:#8b93a1;margin-top:24px">Static preview of src/logos/*.ts — shipped sizes are 16px (compact composer), 20px (composer label), 22px (Settings → Models and Model icons page) and 36px (icon picker preview).</p>
 </body></html>`;
 
 function renderShowcase(): string {
@@ -341,7 +344,7 @@ const sheet = only
   : onlySet === 'showcase'
     ? { name: 'showcase', width: 1200, height: 750, html: renderShowcase() }
     : onlySet === 'composer'
-      ? { name: 'composer', width: 1000, height: 1300, html: sheetHtml }
+      ? { name: 'composer', width: 1000, height: 1500, html: sheetHtml }
       : {
           name: onlySet ? `logos-${onlySet}` : 'logos',
           width: 1280,

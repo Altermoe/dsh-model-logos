@@ -21,10 +21,10 @@ this?" with a string of words. A mark answers it in one glance, the same reason 
 phone's home screen is not a list of app names. Model names that differ by a suffix
 are also easy to mix up, and the mark catches the mistake before you send.
 
-The button and the menu it opens, mocked at the shipped sizes — a 20px mark beside
-each 13px label, on light and dark surfaces:
+The preview shows the button and its menu on light and dark surfaces. The mark is
+20px beside the 13px label and 16px in the compact button.
 
-![The composer model button and the model menu, at shipped sizes on light and dark](docs/preview-composer.png)
+![Expanded and compact composer model buttons and the model menu, at shipped sizes on light and dark](docs/preview-composer.png)
 
 Settings → Models makes the point even more plainly. Provider rows show a route id
 such as `anthropic` or a display name, the add-provider dropdown lists more of the
@@ -56,10 +56,11 @@ harness — channels are chosen by logo, not by route id.
 
 - **The composer and the model picker** — the current model's mark in the composer
   button, on the current model at the top of the picker, and on every option row.
+  When the composer runs out of room for text, the compact button uses the same
+  model's mark at 16px and falls back to the built-in symbol if no mark is set.
   Clicks, search, check marks and reasoning-effort labels stay with the built-in
-  selector. The label itself is redrawn rather than wrapped — the slot holds only one
-  label per place — so its component reproduces the model name and the release badge
-  the built-in label shows. That is the plugin's one replacement.
+  selector. The label contribution reproduces the model name and the built-in
+  release badge.
 - **Settings → Models** — every provider row and provider editor title keeps a
   reserved 22px mark seat: the vendor logo on official channels, empty width on
   hand-declared ones. That seat is a button: clicking it opens the icon picker in
@@ -219,8 +220,8 @@ images) or 64 MB (videos); one atlas may not exceed 128 KiB.
 - **A model with no confident match is not left blank.** The Settings row keeps a
   22px icon seat in place and shows a dashed placeholder in it, always one click
   away from the picker — the name never jumps when the real mark arrives.
-- **Names never disappear.** Every button and menu row still carries its name, so the
-  interface stays usable even if you do not recognise a mark.
+- **The model is still identifiable by name.** The compact button keeps the name
+  in its tooltip and accessible label, and the picker shows it next to the mark.
 
 ## Install
 

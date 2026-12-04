@@ -4615,47 +4615,71 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       }
     }
 
-    // Composer trigger geometry. The composer model seat is not part of the Settings
-    // fixture, so this probe rebuilds its shipped shell: the declarations below are
-    // copied from `@deepseek-ai/dsh-client-ui-model-selection` (0.2.1-rc.5,
-    // `lib/client.js`) — a 28px `display:flex; align-items:center` trigger with
-    // 13px/20px type, and a block label (`overflow:hidden`) that keeps the host's
-    // clipping box — then mounts the real label contribution inside it. The 20px
-    // mark box fits the label's 20px line box, so flex centring must put its centre
-    // on the vertical centre of the 28px hit area without any paint offset. The
-    // probe sits off screen, so the Settings fixture and its screenshot are
-    // untouched.
+    // Mount the real label contribution in the shipped ModelSelect trigger
+    // structure. The probe toggles the compact attribute that InputBar sets
+    // after measuring its control groups, and stays outside the Settings view.
     if (labelRegistration && window.React && window.ReactDOM) {
       const probeStyle = document.createElement('style');
       probeStyle.id = 'dshml-composer-probe-style';
-      probeStyle.textContent =
-        '#dshml-composer-probe{position:fixed;left:-10000px;top:0;width:420px;font-family:var(--dsw-font-family);}\n' +
-        '#dshml-composer-probe .dshml-composer-trigger{box-sizing:border-box;display:flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 8px;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:20px;text-align:left;cursor:pointer;}\n' +
-        '#dshml-composer-probe .dshml-composer-label{display:block;min-width:0;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}\n';
-      document.head.appendChild(probeStyle);
+      probeStyle.textContent = `
+        #dshml-composer-probe { position: fixed; left: -10000px; top: 0; width: 420px; font-family: var(--dsw-font-family); }
+        #dshml-composer-probe[data-model-compact] {
+          --dsh-composer-model-text-display: none;
+          --dsh-composer-model-icon-display: block;
+        }
+        .dshml-composer-trigger {
+          box-sizing: border-box; display: flex; align-items: center; gap: 4px; max-width: 360px;
+          height: 28px; padding: 0 4px 0 8px; border: 0; font-size: 13px; line-height: 20px;
+        }
+        .dshml-composer-label, .dshml-composer-effort {
+          display: var(--dsh-composer-model-text-display, block);
+          min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .dshml-composer-stock-icon { display: var(--dsh-composer-model-icon-display, none); }
+        .dshml-composer-stock-icon, .dshml-composer-chevron { flex: 0 0 auto; }
+      `;
       const probe = document.createElement('div');
       probe.id = 'dshml-composer-probe';
-      const trigger = document.createElement('button');
-      trigger.type = 'button';
-      trigger.className = 'dshml-composer-trigger';
-      const labelSlot = document.createElement('span');
-      labelSlot.className = 'dshml-composer-label';
-      trigger.appendChild(labelSlot);
-      probe.appendChild(trigger);
+      probe.innerHTML = `
+        <button type="button" class="dshml-composer-trigger" aria-haspopup="menu" aria-expanded="false">
+          <svg class="dshml-composer-stock-icon" width="16" height="16" aria-hidden="true"></svg>
+          <span class="dshml-composer-label"><span data-provider-id="" data-model-id=""></span></span>
+          <span class="dshml-composer-effort">High</span>
+          <svg class="dshml-composer-chevron" width="12" height="12" aria-hidden="true"></svg>
+        </button>
+      `;
+      const trigger = q('button', probe);
+      const stockIcon = q<SVGElement>('.dshml-composer-stock-icon', probe);
+      const label = q('.dshml-composer-label', probe);
+      const labelSlot = q('[data-provider-id][data-model-id]', label);
+      const effort = q('.dshml-composer-effort', probe);
+      const chevron = q<SVGElement>('.dshml-composer-chevron', probe);
+      const model = config.accountModels[0];
+      if (trigger === null || label === null || labelSlot === null || model === undefined) {
+        throw new Error('incomplete composer probe');
+      }
+      const provider = { id: config.accountProvider.id, name: config.accountProvider.displayName };
+      const overridePath = ['modelIcons', provider.id, model.id];
+      trigger.setAttribute('aria-label', model.name + ' · High');
+      labelSlot.dataset.providerId = provider.id;
+      labelSlot.dataset.modelId = model.id;
+      document.head.appendChild(probeStyle);
       document.body.appendChild(probe);
       const probeRoot = window.ReactDOM.createRoot(labelSlot);
       try {
+        form.mutate([{ op: 'set', path: overridePath, value: 'qwen' }]);
         probeRoot.render(
           window.React.createElement(labelRegistration.component, {
-            provider: { id: config.firstModel.providerId, name: config.officialProvider.displayName },
-            model: { id: config.firstModel.modelId, name: config.firstModel.displayName },
+            provider,
+            model,
             placement: 'trigger',
             selected: true,
           }),
         );
-        const mark = await waitFor(() => q('.dshml-mark', labelSlot), 4000);
+        const qwenTitle = brandLabel('千问', 'Qwen');
+        const mark = await waitFor(() => q('.dshml-mark[title="' + qwenTitle + '"]', labelSlot), 4000);
         const triggerBox = trigger.getBoundingClientRect();
-        const labelBox = labelSlot.getBoundingClientRect();
+        const labelBox = label.getBoundingClientRect();
         const markBox = mark === null ? null : mark.getBoundingClientRect();
         const markCentre = markBox === null ? Number.NaN : markBox.top + markBox.height / 2;
         const triggerCentre = triggerBox.top + triggerBox.height / 2;
@@ -4687,6 +4711,75 @@ async function browserDriver(config: DriverConfig): Promise<void> {
                 '..' +
                 labelBox.bottom.toFixed(2),
         );
+        const modelText = q('.dshml-text', labelSlot);
+        const badge = q('.dshml-badge', labelSlot);
+        add(
+          'expanded composer trigger shows its configured mark, model name, badge and effort',
+          true,
+          visible(mark) &&
+            visible(modelText) &&
+            visible(badge) &&
+            visible(effort) &&
+            visible(chevron) &&
+            !visible(stockIcon),
+          trigger.innerHTML.slice(0, 200),
+        );
+
+        const wideSvg = mark?.querySelector('svg');
+        probe.setAttribute('data-model-compact', '');
+        const compactBox = mark?.getBoundingClientRect();
+        const compactTriggerBox = trigger.getBoundingClientRect();
+        add(
+          'compact composer trigger shows the same configured mark and chevron in place of the stock glyph',
+          true,
+          Boolean(wideSvg && visible(wideSvg) && !visible(stockIcon) && visible(chevron)) &&
+            compactBox?.width === 16 &&
+            compactBox.height === 16 &&
+            compactTriggerBox.height === 28 &&
+            compactTriggerBox.width < triggerBox.width &&
+            Math.abs(compactBox.top + compactBox.height / 2 - compactTriggerBox.top - compactTriggerBox.height / 2) <=
+              1.5,
+          'compact mark=' + compactBox?.width + '×' + compactBox?.height + ', trigger width=' + compactTriggerBox.width,
+        );
+        add(
+          'compact composer trigger hides its visible text and keeps the model accessible through its button label',
+          true,
+          !visible(modelText) &&
+            !visible(badge) &&
+            !visible(effort) &&
+            trigger.getAttribute('aria-label') === model.name + ' · High',
+          'trigger label: ' + trigger.getAttribute('aria-label'),
+        );
+
+        form.mutate([{ op: 'set', path: overridePath, value: 'letter' }]);
+        const updated = await waitFor(() => {
+          const svg = q<SVGElement>('.dshml-mark svg', labelSlot);
+          return svg !== wideSvg && visible(svg) ? svg : null;
+        }, 4000);
+        add(
+          'compact composer trigger updates its mark when the icon setting changes',
+          true,
+          wideSvg !== undefined && wideSvg !== null && updated !== null && !visible(stockIcon) && !visible(modelText),
+          'updated SVG: ' + (updated?.outerHTML.slice(0, 140) ?? 'missing'),
+        );
+
+        probe.removeAttribute('data-model-compact');
+        add(
+          'expanding the composer trigger restores its model name, badge, effort and 20px mark',
+          true,
+          updated?.getBoundingClientRect().width === 20 && visible(modelText) && visible(badge) && visible(effort),
+          'expanded mark width: ' + updated?.getBoundingClientRect().width,
+        );
+
+        probe.setAttribute('data-model-compact', '');
+        form.mutate([{ op: 'set', path: overridePath, value: 'none' }]);
+        const fallback = await waitFor(() => q('.dshml-mark', labelSlot) === null && visible(stockIcon), 4000);
+        add(
+          'compact composer trigger keeps the stock glyph when the model icon is disabled',
+          true,
+          fallback === true && !visible(modelText) && !visible(badge) && !visible(effort) && visible(chevron),
+          'stock glyph visible: ' + visible(stockIcon),
+        );
       } catch (error) {
         add('composer mark is centred in the 28px trigger hit area', true, false, 'threw: ' + errorText(error));
       } finally {
@@ -4695,6 +4788,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         } catch {
           /* the probe may never have rendered */
         }
+        form.mutate([{ op: 'unset', path: overridePath }]);
         probe.remove();
         probeStyle.remove();
       }

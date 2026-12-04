@@ -49,6 +49,23 @@ const LABEL_CSS = `
 .dshml-option { gap: 6px; }
 .dshml-badge { flex: none; margin-left: 1px; padding: 0 5px; border-radius: 5px; font-size: 10px; font-weight: 600; line-height: 16px; letter-spacing: .01em; background: rgba(86, 134, 254, .16); color: var(--dsw-alias-state-business-primary, #5686FE); }
 
+/* DSH measures the expanded controls and sets the compact state on the row.
+   When the label has a mark, keep its slot visible and hide the host glyph.
+   The effort sibling still inherits the row's hidden text state. */
+[data-model-compact] button[aria-haspopup="menu"]:has(> span > [data-model-id] > .dshml-trigger > .dshml-mark) {
+  --dsh-composer-model-icon-display: none;
+}
+[data-model-compact] button[aria-haspopup="menu"] > span:has(> [data-model-id] > .dshml-trigger > .dshml-mark) {
+  --dsh-composer-model-text-display: block;
+}
+[data-model-compact] .dshml-trigger:has(> .dshml-mark) > :is(.dshml-text, .dshml-badge) {
+  display: none;
+}
+[data-model-compact] .dshml-trigger > .dshml-mark {
+  width: 16px;
+  height: 16px;
+}
+
 /* Settings → Models: inserted vendor / model marks. */
 .dshml-insert { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; }
 .dshml-vendor { width: 22px; height: 22px; }
