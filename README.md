@@ -5,7 +5,7 @@
 Brand marks for the models you actually use — shipped artwork, your own images,
 and animated icons — a small plugin for the DeepSeek Harness (DSH) Web GUI.
 
-![The icon picker with searchable Vendors and Models tabs, automatic choices and custom icons](docs/preview-picker.png)
+![DeepSeek, OpenAI and Google in original colors and adaptive grayscale, with a tile or a transparent background, on light and dark surfaces](docs/preview-appearance.png)
 
 ## Why icons?
 
@@ -21,10 +21,8 @@ this?" with a string of words. A mark answers it in one glance, the same reason 
 phone's home screen is not a list of app names. Model names that differ by a suffix
 are also easy to mix up, and the mark catches the mistake before you send.
 
-The preview shows the button and its menu on light and dark surfaces. The mark is
-20px beside the 13px label and 16px in the compact button.
-
-![Expanded and compact composer model buttons and the model menu, at shipped sizes on light and dark](docs/preview-composer.png)
+At the default size, the mark is 20px beside the 13px label and 16px in the
+compact button. [Composer buttons and model menu on light and dark surfaces](docs/preview-composer.png)
 
 Settings → Models makes the point even more plainly. Provider rows show a route id
 such as `anthropic` or a display name, the add-provider dropdown lists more of the
@@ -40,33 +38,31 @@ plugin is careful never to pass one off as the other.
 
 ## What it looks like
 
-Settings → Models, with the plugin loaded: every official provider row and editor
-title reserves a 22px mark seat (filled with the vendor mark; left as empty width
-for hand-declared providers) that is **clickable to choose the provider's icon**,
-every model row begins with a reserved 22px icon seat (its mark, or a one-click
-dashed placeholder), the add-provider `<select>` is replaced by a logo-bearing
-combobox, and the plugin's own entry sits in the Settings nav.
+Each provider row and editor title in Settings → Models reserves a mark seat,
+22px wide at the default size. Official channels display their vendor mark.
+Hand-declared providers start with an empty seat. **Click the seat to choose the
+provider's icon.** Each model row has its own seat for the mark or a clickable
+dashed placeholder. The add-provider combobox shows logos, and the plugin has
+its own entry in the Settings navigation.
 
-![Settings → Models with vendor marks, the 22px model-row icon seats and the add-provider dropdown](docs/preview-settings.png)
-
-The decorated page, rendered from the shipped page markup by the verification
-harness — channels are chosen by logo, not by route id.
+The verification harness renders these examples from the shipped page markup.
+[Settings → Models](docs/preview-settings.png) · [Icon picker](docs/preview-picker.png)
 
 ## What you get
 
 - **The composer and the model picker** — the current model's mark in the composer
   button, on the current model at the top of the picker, and on every option row.
   When the composer runs out of room for text, the compact button uses the same
-  model's mark at 16px and falls back to the built-in symbol if no mark is set.
+  model's mark and falls back to the built-in symbol if no mark is set.
   Clicks, search, check marks and reasoning-effort labels stay with the built-in
   selector. The label contribution reproduces the model name and the built-in
   release badge.
 - **Settings → Models** — every provider row and provider editor title keeps a
-  reserved 22px mark seat: the vendor logo on official channels, empty width on
+  reserved mark seat: the vendor logo on official channels, empty width on
   hand-declared ones. That seat is a button: clicking it opens the icon picker in
   provider mode, so the vendor icon is configurable exactly like a model's. Every
-  model row begins with a model icon in its reserved 22px
-  seat (the seat shows a dashed placeholder until an icon is resolved), and a
+  model row begins with a model icon in its reserved seat (the seat shows a
+  dashed placeholder until an icon is resolved), and a
   logo-bearing combobox replaces the native add-provider `<select>` (the native
   select stays underneath as the source of truth). Both seats are in the DOM before
   the dialog's first paint — the decorator runs from the DOM observer's callback,
@@ -93,6 +89,13 @@ removes the decoration and puts the page back as it was.
 
 ## Choosing an icon
 
+In **Settings → Model icons → Icon appearance**, choose a background (tile or
+transparent), color (brand colors or adaptive grayscale), and size (small, default,
+or large). The defaults are a tile, brand colors and default size. Select a built-in
+mark in **Edit scope** to override its background or color everywhere it appears.
+Each setting can independently return to **Use global setting**. Size applies
+globally. The compact composer button keeps the same click target at all three sizes.
+
 Models are matched automatically first — a best-guess "initial" icon from the model
 id and name, then from the provider. That is a useful default, not a rule, and every
 model can be overridden:
@@ -118,7 +121,7 @@ would exceed the payload budget) is stored in the DSH settings document's
 `customIcons` field, and an override references it as `custom:<id>` — the same
 document as `modelIcons` / `providerIcons`, so the icons travel with the rest of the
 user settings instead of a browser-local store, and no network request is made. The
-tile keeps the same rounded-square silhouette as the brand marks — a 6/24 corner
+custom icon has a rounded-square silhouette with a 6/24 corner
 radius that scales with the box, so it rounds by 5px at 20px, 5.5px at 22px and 9px
 at 36px — and a custom icon works for any model or provider exactly like a brand
 mark; the pencil on its cell renames it, and the editor's delete action asks for
@@ -137,7 +140,7 @@ atlas — live in [`examples/custom-icons/`](examples/custom-icons/), together w
 the exact `customIcons` block and step-by-step import notes. They are copied from a
 profile, not redrawn for the docs.
 
-![Create a custom icon: type tabs, name, square crop and zoom](docs/preview-custom-icon-demo.png)
+[Custom icon editor with square crop and zoom](docs/preview-custom-icon-demo.png)
 
 Provider overrides live in `providerIcons`, model overrides in `modelIcons`, and
 user-created icons in `customIcons`, so none of them collide; a provider override
@@ -163,7 +166,7 @@ Model overrides are pinned to a `provider + model` pair, so two providers servin
 same-named model can show different marks; provider overrides are keyed by the route
 id alone. All of it lives in the DSH user settings document (the profile's
 `cordis.patch.yml`) — `modelIcons`, `providerIcons`, `customIcons` (with each
-icon's optional sampled `motion`) and the `playback` policy — next to your other
+icon's optional sampled `motion`), icon appearance and the `playback` policy — next to your other
 preferences, not in localStorage, and with no network request involved.
 
 ## Animated icons
@@ -175,7 +178,7 @@ stores one horizontal sprite atlas next to the first-frame poster. Nothing is
 uploaded and nothing is fetched at runtime; like every other mark, the animation
 travels inside the settings document.
 
-The example below is a two-second crop of a longer dance GIF (20 frames at
+The example is a two-second crop of a longer dance GIF (20 frames at
 10 fps). One canvas is the whole workspace: it
 plays the sampled result, and **Source** swaps the same square for the crop surface
 over the playhead frame — the wheel (or a trackpad pinch) zooms the crop, and the
@@ -184,25 +187,21 @@ timeline or the playhead pauses playback for the gesture and resumes it when you
 go, and the sample and size meter settle once, after the drag — scrubbing never
 re-encodes while the pointer is down. The timeline carries the clip's total length
 and its own zoom, the strip under the frame slider jumps between sampled frames, and
-the four shipped mark sizes (20 / 22 / 36 / 64 px) render at true size. The size
+the four studio previews (20 / 22 / 36 / 64 px) render at true size. The size
 meter sits in a dock that stays in view next to Save: dragging the crop box only
 re-crops confirmed frames, so the payload updates without re-decoding the clip. When
 the sample is over budget, **Shrink automatically** walks a fixed quality →
 frame-count → frame-edge ladder, reports what it changed and offers one-click undo —
 the screenshot shows the result of that pass.
 
-![The example source: a two-second dance GIF crop looping inside a square tile](docs/preview-motion-sample.gif)
-
-![The motion sampling studio with that GIF loaded: the stage, the zoomable timeline, the sampled strip, true-size previews and the sticky size dock](docs/preview-motion-studio-demo.png)
+[Animated sample](docs/preview-motion-sample.gif) · [Motion studio with the sample loaded](docs/preview-motion-studio-demo.png)
 
 Playback is a per-surface decision, set at the bottom of the Model icons page: the
 composer label defaults to **always**, while Settings → Models, the Model icons
 page and the icon picker default to **on interaction**; each can also be switched
 off. Every surface honours the system's reduced-motion setting, and a motion icon
 in the picker carries a small "动" badge so it stays recognisable while it is not
-playing. Per-surface playback settings:
-
-![Per-surface motion playback settings in the Model icons page](docs/preview-playback-settings.png)
+playing. [Per-surface playback settings](docs/preview-playback-settings.png)
 
 The poster is always the fallback. An older client, a corrupted atlas or a
 reduced-motion system draws the first frame instead of losing the icon, so a
@@ -218,7 +217,7 @@ images) or 64 MB (videos); one atlas may not exceed 128 KiB.
   tile for the obscure ones. That empty seat is clickable: the plugin will not
   invent a brand for you, but it will let you pick one.
 - **A model with no confident match is not left blank.** The Settings row keeps a
-  22px icon seat in place and shows a dashed placeholder in it, always one click
+  reserved icon seat in place and shows a dashed placeholder in it, always one click
   away from the picker — the name never jumps when the real mark arrives.
 - **The model is still identifiable by name.** The compact button keeps the name
   in its tooltip and accessible label, and the picker shows it next to the mark.
@@ -265,11 +264,10 @@ Then refresh the Web GUI page. The plugin appears in Plugins as **Model Logos** 
 
 ## About the artwork
 
-Every mark is a self-contained 24×24 SVG tile — a brand-coloured rounded square with
-a glyph that stays legible at the sizes it ships beside UI text: 20px in the composer
-label, 22px in Settings → Models and the Model icons page (36px in the icon picker
-preview). Nothing is fetched at runtime, so the artwork needs no
-network and no external asset.
+Each built-in mark is a self-contained 24×24 SVG with a separate rounded tile
+and brand glyph. At the default size it appears at 20px in the composer label,
+22px on Settings rows and 36px in the icon picker preview. All artwork ships
+with the plugin.
 
 The shapes are not redrawn by eye. They come from a pinned official vector set —
 [`@lobehub/icons-static-svg`](https://github.com/lobehub/lobe-icons) 1.102.0 (MIT),
@@ -293,8 +291,6 @@ the old gear, left-facing silhouette and chat bubble. MiniMax's 2025 waveform an
 Mistral's pixel-block M keep their corrected shapes. Brand logos are trademarks of
 their owners and appear here only to identify the provider or model in use.
 
-![All the included marks at real sizes, on light and dark surfaces](docs/preview.png)
-
 ## Development
 
 The toolchain requires Node.js ≥ 24.22.2 and pnpm (the exact version is pinned by
@@ -306,7 +302,7 @@ pnpm install          # dependencies; the prepare script also builds both artifa
 pnpm run build        # regenerate client.js + index.js after editing src/**
 pnpm run verify       # full gate: types, lint, format, tests, artwork/rank checks, build, artifact check
 pnpm run verify:dom   # drive the real bundle against the Settings fixture in headless Edge
-pnpm run preview      # render the artwork design sheet into .preview/
+pnpm run preview      # generate the full design sheet in .preview/ and refresh the compact README image
 pnpm run logo:check   # prove the checked-in marks match the pinned official vectors
 pnpm run rank:check   # prove the picker order matches the committed ranking snapshot
 ```

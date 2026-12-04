@@ -9,12 +9,13 @@
  * Settings → Models provider rows, where vendor marks actually appear).
  *
  * Usage:
- *   pnpm exec tsx scripts/preview-logos.ts                          # full sheet -> .preview/logos.png
+ *   pnpm run preview                                                # full sheet and compact README sample
  *   pnpm exec tsx scripts/preview-logos.ts --out docs/preview.png   # also copy the png to docs/
  *   pnpm exec tsx scripts/preview-logos.ts --only openai            # one logo, large -> .preview/openai.png
  *   pnpm exec tsx scripts/preview-logos.ts --only-set vendors       # vendor marks -> .preview/logos-vendors.png
  *   pnpm exec tsx scripts/preview-logos.ts --only-set composer      # composer + model menu -> .preview/composer.png
  *   pnpm run preview --only-set showcase                            # market gallery cover -> .preview/showcase.png
+ *   pnpm run preview --only-set appearance                          # transparent/tile × brand/grayscale on both themes
  *   pnpm exec tsx scripts/preview-logos.ts --no-shot                # only write the html
  */
 import { execFileSync } from 'node:child_process';
@@ -22,7 +23,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, statS
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DSHML_APPEARANCE_DEFAULTS, dshmlStyledBrandSvg } from '../src/appearance';
 import { letterTile } from '../src/artwork';
+import { DSHML_BRAND_ARTWORK_CSS } from '../src/brand-artwork';
 import { LOGOS, groupLogoEntries } from '../src/logos';
 import { LOGO_RANKS } from '../src/logos/ranking';
 import { LOGO_KEYS } from '../src/match';
@@ -57,13 +60,13 @@ const GROUP_KEYS: Readonly<Record<'vendor' | 'model', readonly string[]>> = {
   vendor: GROUPS.vendor.map((entry) => entry.key),
   model: GROUPS.model.map((entry) => entry.key),
 };
-type OnlySet = 'vendor' | 'model' | 'composer' | 'showcase';
+type OnlySet = 'vendor' | 'model' | 'composer' | 'showcase' | 'appearance';
 const isOnlySet = (value: string): value is OnlySet =>
-  value === 'vendor' || value === 'model' || value === 'composer' || value === 'showcase';
+  value === 'vendor' || value === 'model' || value === 'composer' || value === 'showcase' || value === 'appearance';
 // Keep the historical `vendors` spelling used by the docs.
 const normalizedOnlySet = rawOnlySet === 'vendors' ? 'vendor' : rawOnlySet;
 if (normalizedOnlySet !== null && !isOnlySet(normalizedOnlySet)) {
-  console.error(`error: unknown --only-set "${rawOnlySet}" (expected: vendor, model, composer, showcase)`);
+  console.error(`error: unknown --only-set "${rawOnlySet}" (expected: vendor, model, composer, showcase, appearance)`);
   process.exit(1);
 }
 const onlySet: OnlySet | null = normalizedOnlySet !== null && isOnlySet(normalizedOnlySet) ? normalizedOnlySet : null;
@@ -327,7 +330,7 @@ const sheetHtml = `<!doctype html>
   .missing { color: #d64545; font-weight: 700; }
 </style></head>
 <body>${body}
-<p style="font-size:11px;color:#8b93a1;margin-top:24px">Static preview of src/logos/*.ts — shipped sizes are 16px (compact composer), 20px (composer label), 22px (Settings → Models and Model icons page) and 36px (icon picker preview).</p>
+<p style="font-size:11px;color:#8b93a1;margin-top:24px">Default sizes are 16px in the compact composer, 20px in the expanded composer, 22px in Settings and 36px in the icon picker.</p>
 </body></html>`;
 
 function renderShowcase(): string {
@@ -339,23 +342,75 @@ function renderShowcase(): string {
   });
 }
 
+function renderAppearance(): string {
+  const examples = ['deepseek', 'openai', 'google'].map((key) => {
+    const logo = LOGOS[key];
+    if (!logo) throw new Error(`Unknown README sample: ${key}`);
+    return { key, logo };
+  });
+  const modes = [
+    { plate: 'tile', color: 'brand', label: 'Tile · Original' },
+    { plate: 'none', color: 'brand', label: 'Transparent · Original' },
+    { plate: 'tile', color: 'mono', label: 'Tile · Grayscale' },
+    { plate: 'none', color: 'mono', label: 'Transparent · Grayscale' },
+  ] as const;
+  const headings = examples.map(({ logo }) => `<span>${escape(logo.title)}</span>`).join('');
+  const rows = modes
+    .map(({ plate, color }) => {
+      const appearance = { ...DSHML_APPEARANCE_DEFAULTS, plate, color, icons: {} };
+      const icons = examples.map(({ key, logo }) => dshmlStyledBrandSvg(appearance, key, logo.svg));
+      return `<div class="row">${icons.join('')}</div>`;
+    })
+    .join('');
+  const panel = (theme: 'Light' | 'Dark'): string => `
+    <section class="${theme.toLowerCase()}">
+      <h2>${theme}</h2>
+      <header>${headings}</header>
+      ${rows}
+    </section>`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Built-in icon appearance</title>
+<style>
+  ${DSHML_BRAND_ARTWORK_CSS}
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.3 "Segoe UI", system-ui, sans-serif; }
+  main { display: grid; grid-template-columns: 170px 1fr 1fr; height: 100vh; }
+  section { display: grid; grid-template-rows: 30px 26px repeat(4, 1fr); padding: 14px 16px 12px; }
+  .labels { background: #f3f4f6; color: #323843; }
+  .light { color-scheme: light; --dsw-alias-bg-layer-1: #fff; --dsw-alias-label-primary: #20242c; }
+  .dark { color-scheme: dark; --dsw-alias-bg-layer-1: #1b1e25; --dsw-alias-label-primary: #e9ebef; }
+  .light, .dark { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); text-align: center; }
+  h2 { font-size: 17px; font-weight: 600; margin: 0; }
+  header, .row { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; }
+  header { font-size: 12px; }
+  .labels div { align-self: center; font-size: 13px; }
+  .row > svg { display: block; width: 30px; height: 30px; }
+</style></head>
+<body><main><section class="labels"><h2>Appearance</h2><div></div>
+  ${modes.map(({ label }) => `<div>${label}</div>`).join('')}</section>${panel('Light')}${panel('Dark')}</main></body></html>`;
+}
+
+const appearanceSheet = { name: 'appearance', width: 680, height: 240, html: renderAppearance() };
 const sheet = only
   ? { name: only, width: 720, height: 900, html: sheetHtml }
-  : onlySet === 'showcase'
-    ? { name: 'showcase', width: 1200, height: 750, html: renderShowcase() }
-    : onlySet === 'composer'
-      ? { name: 'composer', width: 1000, height: 1500, html: sheetHtml }
-      : {
-          name: onlySet ? `logos-${onlySet}` : 'logos',
-          width: 1280,
-          height: 500 + Math.max(1, Math.ceil(keys.length / 4)) * 340,
-          html: sheetHtml,
-        };
-const htmlPath = join(PREVIEW, `${sheet.name}.html`);
-writeFileSync(htmlPath, sheet.html);
-console.log('wrote ' + htmlPath);
+  : onlySet === 'appearance'
+    ? appearanceSheet
+    : onlySet === 'showcase'
+      ? { name: 'showcase', width: 1200, height: 750, html: renderShowcase() }
+      : onlySet === 'composer'
+        ? { name: 'composer', width: 1000, height: 1500, html: sheetHtml }
+        : {
+            name: onlySet ? `logos-${onlySet}` : 'logos',
+            width: 1280,
+            height: 500 + Math.max(1, Math.ceil(keys.length / 4)) * 340,
+            html: sheetHtml,
+          };
+async function writePreview(preview: typeof sheet, destination: string | null): Promise<void> {
+  const htmlPath = join(PREVIEW, `${preview.name}.html`);
+  writeFileSync(htmlPath, preview.html);
+  console.log('wrote ' + htmlPath);
 
-if (!noShot) {
+  if (noShot) return;
   const edgeCandidates = [
     process.env.EDGE,
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -366,10 +421,10 @@ if (!noShot) {
     console.error('error: Edge not found; set EDGE=<msedge.exe path>');
     process.exit(1);
   }
-  const width = forcedWidth ?? sheet.width;
-  const height = forcedHeight ?? sheet.height;
-  const pngPath = join(PREVIEW, `${sheet.name}.png`);
-  const profileDir = join(PREVIEW, `edge-profile-${process.pid}`);
+  const width = forcedWidth ?? preview.width;
+  const height = forcedHeight ?? preview.height;
+  const pngPath = join(PREVIEW, `${preview.name}.png`);
+  const profileDir = join(PREVIEW, `edge-profile-${preview.name}-${process.pid}`);
   mkdirSync(profileDir, { recursive: true });
   const fileUrl = 'file:///' + htmlPath.replace(/\\/g, '/');
   try {
@@ -411,10 +466,13 @@ if (!noShot) {
     process.exit(1);
   }
   console.log(`wrote ${pngPath} (${statSync(pngPath).size} bytes)`);
-  if (outFile) {
-    const target = resolve(ROOT, outFile);
+  if (destination) {
+    const target = resolve(ROOT, destination);
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(pngPath, target);
     console.log(`copied to ${target} (${statSync(target).size} bytes)`);
   }
 }
+
+await writePreview(sheet, outFile);
+if (args.length === 0) await writePreview(appearanceSheet, 'docs/preview-appearance.png');
