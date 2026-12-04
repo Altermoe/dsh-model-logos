@@ -804,3 +804,20 @@ that recorded them, not from the current build.
   `v0.9.0`, the npm tarball (`prepublishOnly` re-ran `verify`) and the release asset
   packed with `pnpm pack` all name the release commit, which changes only
   `package.json`, this record and `docs/awesome-plugin.md` §8.
+
+- **The 0.10.0 release run.** `pnpm run verify` on the release tree: typecheck, lint
+  (0 errors; the 106 warnings are the pre-existing `verify-dom.ts` style notes),
+  fmt:check, **218/218 unit/bundle tests** across 15 files, `logo:check` (81 upstream
+  files + 19 aliases → 100 generated marks, 10 manual marks, 110 keys), `derive-marks
+  --check` (3 pinned sources → 4 marks), `rank:check` (110 keys over 5 sources),
+  build (`client.js` 652,188 bytes, `index.js` 2,388 bytes) and artifact freshness.
+  `pnpm run verify:dom` **218/218 assertions** in headless Edge; `pnpm run
+  verify:live` against the running Web GUI served `rev=87a8d30c5166` (the 652,260-byte
+  served bundle, 110 artwork entries). `pnpm run preview` reproduced the appearance
+  sheet byte-identically; the artwork sheet, the composer mock, the Settings
+  screenshot, the showcase cover and the two editor demos were regenerated for the
+  tile/glyph split and the compact composer trigger (commit `90599c3`). `package.json`
+  `0.10.0`, the annotated tag `v0.10.0`, the npm tarball (`prepublishOnly` re-ran
+  `verify`) and the release asset packed with `pnpm pack` all name the release
+  commit, which changes only `package.json`, this record and
+  `docs/awesome-plugin.md` §8.

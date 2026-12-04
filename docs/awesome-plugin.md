@@ -313,3 +313,22 @@ per `provider + model` override picker persisted in the DSH settings document.
   verify:dom` (163/163 assertions), `pnpm run verify:live` (the running GUI served
   `rev=f21815f409b8`) and the `CI` workflow on the pushed `main` commit. No listing re-push: the
   merged entry carries no version and the catalog follows npm on its daily refresh.
+- **v0.10.0** (2026-12-05) — icon appearance and the picker redesign. `package.json`
+  `0.10.0`, the annotated tag `v0.10.0`, the npm tarball and the release asset all name the
+  tagged commit. npm: <https://www.npmjs.com/package/dsh-model-logos/v/0.10.0>; GitHub:
+  <https://github.com/Altermoe/dsh-model-logos/releases/tag/v0.10.0>. This line adds
+  per-icon appearance controls (tile or transparent background, brand or adaptive
+  grayscale colour, three display sizes, and per-mark overrides chosen from a searchable
+  scope menu), optical sizing for the built-in glyphs, a dedicated **Custom** tab in the
+  icon picker, a **Default / Custom** switch and manual model pairs on the Model icons
+  page, and a compact composer trigger that keeps the current model's mark when the
+  label is folded; the generated preview sheets were refreshed to match. The release
+  carries the version-free `dsh-model-logos.tgz`, packed with `pnpm pack` from the tagged
+  commit (same asset name as v0.5.0–v0.9.0, so
+  `releases/latest/download/dsh-model-logos.tgz` cannot rot), and the notes record its
+  SHA-256 next to the npm integrity. Gates on that commit: `pnpm run verify` (218/218
+  tests, lint 0 errors, 110 artwork keys, build + artifact freshness), `pnpm run
+  verify:dom` (218/218 assertions), `pnpm run verify:live` (the running GUI served
+  `rev=87a8d30c5166`) and the `CI` workflow on the pushed `main` commit. No listing
+  re-push: the merged entry carries no version and the catalog follows npm on its daily
+  refresh.
