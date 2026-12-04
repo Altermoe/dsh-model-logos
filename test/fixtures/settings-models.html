@@ -5,7 +5,7 @@
 <title>dsh-model-logos — Settings → Models DOM fixture</title>
 <!--
   Faithful static reproduction of the DSH "Settings → Models" page, used only by
-  scripts/verify-dom.mjs (never shipped).
+  scripts/verify-dom.ts.
 
   Provenance:
   - Page markup + `.jrmgQW_*` CSS: compiled `@deepseek-ai/dsh-client-ui-settings-models`
@@ -29,8 +29,8 @@
   - The dialog stays wide, so the shipped `@container model-row (max-width: 440px)`
     single-line model layout is out of scope here.
   - The shell nav lists a representative set of sections plus this plugin's own
-    `model-logos` row (rendered with the shell's gear fallback, since the shell only
-    knows glyphs for its built-in section ids); the dialog is always open.
+    `model-logos` row. Each icon outlet starts with the shell's fallback, which
+    the driver replaces with the matching slot contribution. The dialog starts open.
 
   The three saved provider rows are (account-first, as the shipped store sorts them):
     0. DeepSeek 账号 (provider `deepseek-account`; localized `deepSeekAccount` copy,
@@ -425,7 +425,8 @@ body, body * {
 }
 
 .AnXs9G_navIcon {
-  flex:none
+  flex:none;
+  display:flex
 }
 
 .AnXs9G_navLabel {
@@ -1394,29 +1395,24 @@ body {
       <nav class="AnXs9G_nav">
         <div class="AnXs9G_navTitle" id="settings-title" tabindex="-1">设置</div>
         <div class="AnXs9G_navList">
-          <button type="button" class="AnXs9G_navCell">
-            <svg class="AnXs9G_navIcon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>
+          <button type="button" class="AnXs9G_navCell" data-fixture-section-id="general">
+            <span class="AnXs9G_navIcon" aria-hidden="true"><span data-slot="settings.section.icon" style="display:contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></span></span>
             <span class="AnXs9G_navLabel">常规</span>
           </button>
-          <button type="button" class="AnXs9G_navCell AnXs9G_active" aria-current="true">
-            <svg class="AnXs9G_navIcon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M5.5 8h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <button type="button" class="AnXs9G_navCell AnXs9G_active" aria-current="true" data-fixture-section-id="models">
+            <span class="AnXs9G_navIcon" aria-hidden="true"><span data-slot="settings.section.icon" style="display:contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M5.5 8h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></span>
             <span class="AnXs9G_navLabel">模型</span>
           </button>
-          <button type="button" class="AnXs9G_navCell">
-            <svg class="AnXs9G_navIcon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 5v3.5l2.2 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <button type="button" class="AnXs9G_navCell" data-fixture-section-id="agent-loop">
+            <span class="AnXs9G_navIcon" aria-hidden="true"><span data-slot="settings.section.icon" style="display:contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 5v3.5l2.2 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></span>
             <span class="AnXs9G_navLabel">智能体循环</span>
           </button>
-          <button type="button" class="AnXs9G_navCell">
-            <svg class="AnXs9G_navIcon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2.5l5 2.5v3c0 3-2.1 5.2-5 5.9-2.9-.7-5-2.9-5-5.9v-3z" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          <button type="button" class="AnXs9G_navCell" data-fixture-section-id="web-search">
+            <span class="AnXs9G_navIcon" aria-hidden="true"><span data-slot="settings.section.icon" style="display:contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2.5l5 2.5v3c0 3-2.1 5.2-5 5.9-2.9-.7-5-2.9-5-5.9v-3z" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span></span>
             <span class="AnXs9G_navLabel">网络搜索</span>
           </button>
-          <!--
-            The plugin's own section (`id: model-logos`, order 35). The shell's
-            `navIcon(id)` switch has no branch for it, so it renders the gear
-            fallback — which is what the decorator replaces with the plugin glyph.
-          -->
-          <button type="button" class="AnXs9G_navCell">
-            <svg class="AnXs9G_navIcon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 1.8v2.1M8 12.1v2.1M1.8 8h2.1M12.1 8h2.1M3.6 3.6l1.5 1.5M10.9 10.9l1.5 1.5M12.4 3.6l-1.5 1.5M5.1 10.9l-1.5 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>
+          <button type="button" class="AnXs9G_navCell" data-fixture-section-id="model-logos">
+            <span class="AnXs9G_navIcon" aria-hidden="true"><span data-slot="settings.section.icon" style="display:contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 1.8v2.1M8 12.1v2.1M1.8 8h2.1M12.1 8h2.1M3.6 3.6l1.5 1.5M10.9 10.9l1.5 1.5M12.4 3.6l-1.5 1.5M5.1 10.9l-1.5 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></span></span>
             <span class="AnXs9G_navLabel">模型图标</span>
           </button>
         </div>

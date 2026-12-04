@@ -22,7 +22,7 @@
  *   - the custom-icon editor creates, applies, renames and deletes a local icon
  *     (type tabs, real cropper, settings write, row mark, fallback after delete)
  *   - the Settings navigation row of this plugin's section draws the plugin glyph
- *   - dispose removes every inserted node, the nav marker and restores the native select
+ *   - dispose removes the nav slot contribution and restores the native select
  *
  * Usage:
  *   pnpm exec tsx scripts/verify-dom.ts                          # assertions (exit 1 on failure)
@@ -817,7 +817,11 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     inject(name: string, callback: () => unknown): () => void {
       H.slotRequests.push(name);
       // Only slots the fixture declares would resolve in the real app.
-      if (name === 'conversation.input.model.label' || name === 'settings.section') {
+      if (
+        name === 'conversation.input.model.label' ||
+        name === 'settings.section' ||
+        name === 'settings.section.icon'
+      ) {
         try {
           callback();
         } catch (error) {
@@ -828,8 +832,14 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     },
     register(options: unknown, component: unknown): { dispose(): void } {
       const record = isRecord(options) ? options : undefined;
-      H.registrations.push({ options: record, component, slot: record === undefined ? undefined : record.name });
-      return { dispose(): void {} };
+      const registration = { options: record, component, slot: record?.name };
+      H.registrations.push(registration);
+      const dispose = (): void => {
+        const index = H.registrations.indexOf(registration);
+        if (index >= 0) H.registrations.splice(index, 1);
+      };
+      H.cleanups.push(dispose);
+      return { dispose };
     },
   };
 
@@ -989,6 +999,39 @@ async function browserDriver(config: DriverConfig): Promise<void> {
   }
 
   const root = q('[data-shortcut-modal="settings"]');
+  const navIconSlot = 'settings.section.icon';
+  const navRows = qa<HTMLButtonElement>('nav button[data-fixture-section-id]', root).flatMap((button) => {
+    const outlet = q<HTMLElement>('[data-slot="settings.section.icon"]', button);
+    const fallback = outlet === null ? null : q<SVGSVGElement>(':scope > svg', outlet);
+    return outlet === null || fallback === null
+      ? []
+      : [{ button, outlet, fallback, mounted: null as ReactRootLike | null }];
+  });
+  // Emulate the shell's `only: row.id` projection and the renderer's inline slot
+  // item. The fixture retains each fallback SVG until its row has a contribution.
+  function renderNavIcons(): void {
+    for (const row of navRows) {
+      const contribution = H.registrations.find(
+        (entry) => entry.slot === navIconSlot && entry.options?.id === row.button.dataset.fixtureSectionId,
+      );
+      if (contribution !== undefined && window.React && window.ReactDOM) {
+        row.mounted ??= window.ReactDOM.createRoot(row.outlet);
+        const icon = window.React.createElement(contribution.component, {
+          size: 16,
+          active: row.button.getAttribute('aria-current') === 'true',
+        });
+        row.mounted.render(
+          window.React.createElement('span', { 'data-slot-item': '', style: { display: 'contents' }, children: icon }),
+        );
+      } else if (row.mounted !== null) {
+        row.mounted.unmount();
+        row.mounted = null;
+        row.outlet.replaceChildren(row.fallback);
+      }
+    }
+  }
+  renderNavIcons();
+
   const rowCards = root ? qa('li.jrmgQW_rowCard', root) : [];
   const modelEntries = root ? qa('.jrmgQW_modelEntry', root) : [];
   const modelRows = modelEntries
@@ -1916,73 +1959,57 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         : 'the removed icon seat did not come back',
     );
 
-    // Settings navigation: the shell picks a glyph from a hard-coded section-id
-    // switch and falls back to the gear for every id it does not know, so this
-    // plugin's row (`model-logos`) shows the gear until the decorator marks it.
-    // The row button carries no section id — the label text is the only signal.
-    const navRows = qa<HTMLButtonElement>('[data-shortcut-modal="settings"] > nav button');
-    const ourNavRow = navRows.find((row) => text(q('span', row)) === '模型图标') ?? null;
-    const ourNavRowSvg = ourNavRow ? q<SVGElement>(':scope > svg', ourNavRow) : null;
+    const pluginNavRow = navRows.find((row) => row.button.dataset.fixtureSectionId === 'model-logos');
+    const pluginNavIcon =
+      pluginNavRow === undefined
+        ? null
+        : await waitFor(() => q<SVGSVGElement>('[data-slot-item] svg', pluginNavRow.outlet), 4000);
     add(
-      'fixture: the plugin section has a nav row with the shell gear fallback',
+      'the Model icons nav outlet renders one contributed glyph in place of the gear',
       true,
-      !!ourNavRow && !!ourNavRowSvg && text(ourNavRow.querySelector('span')) === '模型图标',
-      ourNavRow ? describeNode(ourNavRow) + ' rows=' + navRows.length : 'no 模型图标 row among ' + navRows.length,
+      H.slotRequests.includes(navIconSlot) &&
+        pluginNavRow !== undefined &&
+        pluginNavIcon !== null &&
+        pluginNavIcon.querySelectorAll('rect').length === 4 &&
+        pluginNavRow.button.querySelectorAll('svg').length === 1 &&
+        !pluginNavRow.fallback.isConnected,
+      pluginNavRow?.outlet.innerHTML ?? 'no Model icons nav outlet',
     );
-    const markedNavRow = await waitFor(
-      () => navRows.find((row) => row.getAttribute('data-dshml-nav') === 'model-logos') ?? null,
-      4000,
+    const otherNavRows = navRows.filter((row) => row !== pluginNavRow);
+    add(
+      'the other Settings nav outlets keep their shell glyphs',
+      true,
+      otherNavRows.length > 0 &&
+        otherNavRows.every((row) => row.outlet.firstElementChild === row.fallback && visible(row.fallback)),
+      'visible fallbacks=' + otherNavRows.filter((row) => visible(row.fallback)).length + '/' + otherNavRows.length,
+    );
+    const navIconBox = pluginNavIcon?.getBoundingClientRect();
+    const navButton = pluginNavRow?.button;
+    navButton?.style.setProperty('color', 'rgb(29, 74, 119)');
+    const outlinedTile = pluginNavIcon?.querySelector('rect[stroke="currentColor"]');
+    const filledTile = pluginNavIcon?.querySelector('rect[fill="currentColor"]');
+    const tileStroke =
+      outlinedTile === undefined || outlinedTile === null ? null : getComputedStyle(outlinedTile).stroke;
+    const tileFill = filledTile === undefined || filledTile === null ? null : getComputedStyle(filledTile).fill;
+    navButton?.style.removeProperty('color');
+    add(
+      'the Settings nav glyph occupies 16×16px and inherits the button colour',
+      true,
+      visible(pluginNavIcon) &&
+        navIconBox?.width === 16 &&
+        navIconBox.height === 16 &&
+        tileStroke === 'rgb(29, 74, 119)' &&
+        tileFill === tileStroke,
+      JSON.stringify({ width: navIconBox?.width, height: navIconBox?.height, tileStroke, tileFill }),
     );
     add(
-      'settings nav row is marked for the plugin glyph (label-matched, data-* survives re-render)',
+      'the Settings nav button preserves the localized accessible name',
       true,
-      markedNavRow !== null && markedNavRow === ourNavRow,
-      markedNavRow
-        ? 'marker on ' + describeNode(markedNavRow) + ', marked rows=' + qa('[data-dshml-nav]').length
-        : 'no [data-dshml-nav="model-logos"]; markers=' + JSON.stringify(qa('[data-dshml-nav]').map(describeNode)),
+      text(navButton) === '模型图标' &&
+        pluginNavRow?.outlet.parentElement?.getAttribute('aria-hidden') === 'true' &&
+        pluginNavIcon?.getAttribute('aria-hidden') === 'true',
+      'label="' + text(navButton) + '"',
     );
-    add(
-      'no other settings nav row is marked',
-      true,
-      qa('[data-dshml-nav]').length === 1 &&
-        navRows.every((row) => row === ourNavRow || !row.hasAttribute('data-dshml-nav')),
-      'marked=' + qa('[data-dshml-nav]').length + ' of ' + navRows.length + ' rows',
-    );
-    if (ourNavRow !== null && ourNavRowSvg !== null) {
-      const before = getComputedStyle(ourNavRow, '::before');
-      const maskImage =
-        before.maskImage !== ''
-          ? before.maskImage
-          : ((before as unknown as Record<string, string>)['webkitMaskImage'] ?? '');
-      add(
-        'settings nav row draws the plugin glyph and hides the shipped one',
-        true,
-        getComputedStyle(ourNavRowSvg).display === 'none' &&
-          before.display !== 'none' &&
-          before.width === '16px' &&
-          before.height === '16px' &&
-          maskImage.indexOf('data:image/svg+xml') >= 0 &&
-          before.backgroundColor === getComputedStyle(ourNavRow).color,
-        'svg display=' +
-          getComputedStyle(ourNavRowSvg).display +
-          ', ::before ' +
-          before.width +
-          '×' +
-          before.height +
-          ' display=' +
-          before.display +
-          ', mask=' +
-          maskImage.slice(0, 24) +
-          '…, colour=' +
-          before.backgroundColor,
-      );
-      add(
-        'settings nav row keeps its label text and accessible name',
-        true,
-        text(ourNavRow) === '模型图标' && ourNavRowSvg.getAttribute('aria-hidden') === 'true',
-        'label="' + text(ourNavRow) + '"',
-      );
-    }
 
     // The DeepSeek account row: the page renders the localized `deepSeekAccount`
     // copy ("DeepSeek 账号"), not the directory display name ("DeepSeek Account"),
@@ -5189,6 +5216,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         H.errors.push('dispose: ' + errorText(error));
       }
     }
+    renderNavIcons();
     await sleep(300);
 
     const markerCount = qa('[data-dshml-vendor]', root || document).length;
@@ -5230,17 +5258,13 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     );
 
     add(
-      'dispose clears the settings nav marker and restores the shipped glyph',
+      'disposing the nav contribution restores the shell gear',
       true,
-      qa('[data-dshml-nav]').length === 0 &&
-        ourNavRow !== null &&
-        !ourNavRow.hasAttribute('data-dshml-nav') &&
-        ourNavRowSvg !== null &&
-        getComputedStyle(ourNavRowSvg).display !== 'none',
-      'markers=' +
-        qa('[data-dshml-nav]').length +
-        ', svg display=' +
-        (ourNavRowSvg ? getComputedStyle(ourNavRowSvg).display : 'missing'),
+      pluginNavRow !== undefined &&
+        pluginNavRow.outlet.firstElementChild === pluginNavRow.fallback &&
+        pluginNavRow.button.querySelectorAll('svg').length === 1 &&
+        visible(pluginNavRow.fallback),
+      pluginNavRow?.outlet.innerHTML ?? 'no Model icons nav outlet',
     );
 
     const selectAfter = q<HTMLSelectElement>('.jrmgQW_addPanel select', root || document);

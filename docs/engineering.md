@@ -255,11 +255,8 @@ src/playable-mark.ts
                     motion, focus-within)
 src/decorate.ts     dshmlMountSettingsDecorator, dshmlDecorateNow,
                     dshmlRequestDecorate
-src/nav-icon.ts     DSHML_NAV_MARKER, DSHML_NAV_ICON_SVG, DSHML_NAV_ICON_URL,
-                    DSHML_NAV_ICON_CSS, dshmlNavIconLabels, dshmlDecorateNavIcon,
-                    dshmlClearNavIcon — this plugin's Settings navigation glyph
-                    (the shell has no per-section icon seat, so the rendered row is
-                    marked and the glyph painted by the stylesheet)
+src/nav-icon.ts     The Settings navigation SVG artwork shared by the preview
+                    and the settings.section.icon contribution in src/client.ts
 src/section.ts      DshmlModelIconsSection
 src/client.ts       `inject` + `apply` — the bundle entry; owns the composer
                     label and the stylesheet
@@ -371,8 +368,8 @@ that recorded them, not from the current build.
   base, the 36px picker preview, and the flex-centred label with no paint offset),
   the settings-section registration, and
   that `apply()` disposers remove the stylesheet, listeners and observer.
-- `scripts/verify-dom.ts` drives the faithful Settings fixture in headless Edge:
-  **158 assertions pass** — vendor logos on official rows/editor titles (including
+- `scripts/verify-dom.ts` drives the faithful Settings fixture in headless Edge. It checks
+  vendor logos on official rows/editor titles (including
   the localized DeepSeek account row), none on the declared custom provider but its
   empty 22px name seat, the reserved **22px mark base** for provider-name seats and
   the model-row icon seat (dropping either seat re-inserts it on the same task, so
@@ -388,9 +385,9 @@ that recorded them, not from the current build.
   symbol, 16 px glyph centred in the 28 px hit area, `currentColor`), the composer
   label override/`none` rendering, the
   composer mark's geometry in a rebuilt shipped trigger (the 20px box centred on the
-  28px hit area, paint box inside the label line box), the plugin's own settings-nav row
-  (marked by label, shipped gear hidden, 16 px `currentColor` mask glyph painted, no
-  other row marked), full disposal reversibility and observer disconnection.
+  28px hit area, paint box inside the label line box), the navigation slot projection
+  (16 px `currentColor` glyph on the plugin's row, native glyphs on other rows, gear
+  fallback on disposal), full disposal reversibility and observer disconnection.
 - **Settings decoration lands before the first paint.** The decorator used to defer
   every pass to a 40 ms `setTimeout`, so the dialog painted one to three frames
   without its seats and then shifted each provider name / model row sideways when
@@ -494,11 +491,9 @@ that recorded them, not from the current build.
   `--motion-pause` parks the transport on the in point, and the screenshot driver
   freezes every SVG SMIL loop (`pauseAnimations` + `setCurrentTime(0)`) before the
   capture, so the same command documents the same frame of the sampled tile loop.
-- The navigation glyph is validated twice: `test/nav-icon.test.ts` pins its 16 px
-  `currentColor` geometry, the percent-encoded mask URL and the row matcher
-  (including the element-name case a real browser reports for SVG children), and
-  `scripts/build.ts` refuses a glyph or a stylesheet rule that breaks those
-  invariants.
+- `test/nav-icon.test.ts` and `scripts/build.ts` pin the self-contained 16 px
+  `currentColor` artwork. The bundle tests also check that the icon registers with
+  the id of the Model icons section and uses the size provided by the shell.
 - **Four artwork corrections: two wrong glyphs, one wrong palette, one missing
   brand.** `zhipu` shipped the Lobe swirl (white dots that read as noise at 22px)
   and `glm` the Lobe `glmv.svg` animal; both now render the official Zhipu mark —

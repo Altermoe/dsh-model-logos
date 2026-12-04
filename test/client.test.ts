@@ -5,7 +5,7 @@
  *  - the composer model label (still priority -1) draws the mark + catalog name,
  *    honours persisted per-model overrides (`brand`, `letter`, `none`) and keeps
  *    the shipped 1017 release badge;
- *  - the "Model icons" settings section is registered under id `model-logos`;
+ *  - the "Model icons" settings section and its navigation icon share id `model-logos`;
  *  - the apply() disposers remove the injected stylesheet, restore the document
  *    listeners and disconnect the decoration observer.
  */
@@ -658,7 +658,7 @@ const findMark = (tree: unknown): FakeElement | undefined =>
   );
 const findText = (tree: unknown): FakeElement | undefined => findClass(tree, 'dshml-text');
 
-/** Narrow a render result to the element the label contributes. */
+/** Narrow a render result to a contributed element. */
 function expectElement(result: RenderResult, message: string): FakeElement {
   if (result === null || typeof result === 'string') throw new Error(message);
   return result;
@@ -692,6 +692,28 @@ describe('generated client bundle', () => {
     if (sectionLabel === undefined) throw new Error('the section needs a nav label');
     expect(typeof sectionLabel()).toBe('string');
     expect(sectionLabel().trim() !== '', 'the section nav label must not be empty').toBeTruthy();
+  });
+
+  it('contributes a decorative SVG to the Model icons settings navigation slot', () => {
+    const { registrations, injectedSlots } = loadClient();
+    expect(injectedSlots).toContain('settings.section.icon');
+    const section = expectPresent(
+      registrations.find((entry) => entry.options.name === 'settings.section'),
+      'the Model icons section must be registered',
+    );
+    const icons = registrations.filter((entry) => entry.options.name === 'settings.section.icon');
+    expect(icons).toHaveLength(1);
+    const icon = expectPresent(icons[0], 'the Model icons navigation glyph must be registered');
+    expect(icon.options.id).toBe(section.options.id);
+
+    const glyph = expectElement(icon.component({ size: 20, active: true }), 'the icon slot must render an SVG');
+    expect(glyph.type).toBe('svg');
+    expect(glyph.props).toMatchObject({ width: 20, height: 20, viewBox: '0 0 16 16' });
+    expect(String(glyph.props['aria-hidden'])).toBe('true');
+    const artwork = glyph.props.dangerouslySetInnerHTML?.__html ?? '';
+    expect(artwork.match(/<rect\b/g)).toHaveLength(4);
+    expect(artwork.match(/stroke="currentColor"/g)).toHaveLength(3);
+    expect(artwork.match(/fill="currentColor"/g)).toHaveLength(1);
   });
 
   it('marks the Model icons page as plugin-owned so the Settings decorator leaves it alone', () => {

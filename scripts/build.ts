@@ -28,7 +28,7 @@ import { SHARED_VENDOR_MARKS } from '../src/logos/groups';
 import { LOGO_RANKS } from '../src/logos/ranking';
 import { LOGO_KEYS, MODEL_RULES, PICKER_ONLY_KEYS, PROVIDER_RULES, VENDOR_CHANNELS, VENDOR_RULES } from '../src/match';
 import { letterTile } from '../src/artwork';
-import { DSHML_NAV_ICON_CSS, DSHML_NAV_ICON_SVG, DSHML_NAV_MARKER } from '../src/nav-icon';
+import { DSHML_NAV_ICON_SVG } from '../src/nav-icon';
 import { DSHML_BRAND_NAMES } from '../src/i18n';
 import { DSHML_CUSTOM_PREFIX, dshmlCustomMarkSvg } from '../src/custom-icons';
 import { dshmlAtlasSvg } from '../src/motion';
@@ -256,7 +256,7 @@ function validateLetterTile(): void {
   if (first.svg !== second.svg) problems.push('src/artwork.ts: letterTile must be deterministic');
 }
 
-/** Validate the Settings-navigation glyph and the one stylesheet rule that paints it. */
+/** Validate the shared Settings-navigation glyph artwork. */
 function validateNavIcon(): void {
   const svg = DSHML_NAV_ICON_SVG;
   if (!svg.trim().startsWith('<svg')) problems.push('src/nav-icon.ts: nav glyph must start with <svg');
@@ -265,17 +265,6 @@ function validateNavIcon(): void {
   if (/\sid\s*=/.test(svg)) problems.push('src/nav-icon.ts: nav glyph must not use id attributes');
   if (/<script|\son[a-z]+\s*=|https?:/i.test(svg.replace(/\sxmlns[^=]*="[^"]*"/gi, ''))) {
     problems.push('src/nav-icon.ts: nav glyph must stay self-contained');
-  }
-  // A mask URL that is not fully percent-encoded can terminate the declaration.
-  const rowSelector = '[data-dshml-nav="' + DSHML_NAV_MARKER + '"]';
-  if (!DSHML_NAV_ICON_CSS.includes(rowSelector + ' > svg')) {
-    problems.push('src/nav-icon.ts: nav stylesheet must hide the shipped glyph on the marked row');
-  }
-  if (!DSHML_NAV_ICON_CSS.includes(rowSelector + '::before')) {
-    problems.push('src/nav-icon.ts: nav stylesheet must paint the glyph on the marked row');
-  }
-  if (!DSHML_NAV_ICON_CSS.includes('-webkit-mask:') || !DSHML_NAV_ICON_CSS.includes('mask:')) {
-    problems.push('src/nav-icon.ts: nav stylesheet must paint the glyph as a CSS mask');
   }
 }
 
@@ -351,7 +340,7 @@ function validateClientBundle(text: string): void {
     ['conversation.input.model.label', 'label slot registration'],
     ['priority: -1', 'shadowing priority'],
     ['dshml-root', 'label stylesheet class'],
-    ['data-dshml-nav', 'settings nav glyph marker'],
+    ['settings.section.icon', 'settings navigation icon slot registration'],
     ['dshml-picker-create', 'custom-icon create cell'],
     ['reactEasyCrop_Container', 'image cropper integration'],
   ];

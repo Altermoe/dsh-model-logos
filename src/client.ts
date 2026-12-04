@@ -6,10 +6,9 @@
  *    override / letter tile) before the catalog name in every placement the
  *    composer uses it for.
  *  - `settings.section` adds the "Model icons" settings page.
+ *  - `settings.section.icon` draws the plugin's glyph in the Settings navigation.
  *  - A settings-page decorator adds vendor marks to the Models provider rows and
- *    the add-provider dropdown, model-icon buttons to the model rows, and this
- *    plugin's own glyph to its Settings navigation row (the shell only knows
- *    glyphs for its built-in sections).
+ *    the add-provider dropdown, and model-icon buttons to the model rows.
  *
  * `scripts/build.ts` bundles this entry into `client.js`, wrapping it in the
  * `window.__ModuleLoader__` factory that supplies `React`, `createRoot` and the
@@ -32,11 +31,12 @@ import {
   dshmlUseIconState,
 } from './overrides';
 import { dshmlDecorateNow, dshmlMountSettingsDecorator, dshmlRequestDecorate } from './decorate';
-import { DSHML_NAV_ICON_CSS } from './nav-icon';
+import { DSHML_NAV_ICON_TILES, DSHML_NAV_ICON_VIEW_BOX } from './nav-icon';
 import { DshmlPlayableMark } from './playable-mark';
 import { DshmlModelIconsSection } from './section';
 
 const LABEL_STYLE_ID = 'dsh-model-logos/label.css';
+const SETTINGS_SECTION_ID = 'model-logos';
 
 const LABEL_CSS = `
 /* Each surface has its own default optical size and available space. */
@@ -138,7 +138,7 @@ function mountLabelStyles(): () => void {
   const tag = document.createElement('style');
   tag.dataset.plugin = 'dsh-model-logos';
   tag.dataset.pluginCss = LABEL_STYLE_ID;
-  tag.textContent = LABEL_CSS + DSHML_NAV_ICON_CSS + DSHML_BRAND_ARTWORK_CSS + DSHML_UI_CSS;
+  tag.textContent = LABEL_CSS + DSHML_BRAND_ARTWORK_CSS + DSHML_UI_CSS;
   document.head.appendChild(tag);
   const root = document.documentElement;
   const updateSize = (): void => {
@@ -217,6 +217,18 @@ function ModelLogoLabel(props: ModelLabelInput): ReactNode {
   return h('span', { className: 'dshml-root dshml-' + placement }, children);
 }
 
+/** Render the Settings navigation mark at the size supplied by the shell. */
+function ModelIconsNavIcon({ size }: { size: number }): ReactNode {
+  return h('svg', {
+    viewBox: DSHML_NAV_ICON_VIEW_BOX,
+    width: size,
+    height: size,
+    fill: 'none',
+    'aria-hidden': true,
+    dangerouslySetInnerHTML: { __html: DSHML_NAV_ICON_TILES },
+  });
+}
+
 /** Cordis service declaration of this browser bundle. */
 export const inject = ['slots'];
 
@@ -250,12 +262,16 @@ export function apply(ctx: DshContext): void {
     return ctx.slots.register(
       {
         name: 'settings.section',
-        id: 'model-logos',
+        id: SETTINGS_SECTION_ID,
         order: 35,
         label: () => dshmlT('section.title'),
       },
       DshmlModelIconsSection,
     );
+  });
+
+  ctx.slots.inject?.('settings.section.icon', function injectSettingsSectionIcon() {
+    return ctx.slots.register({ name: 'settings.section.icon', id: SETTINGS_SECTION_ID }, ModelIconsNavIcon);
   });
 
   ctx.effect?.(function mountSettingsDecorator() {
