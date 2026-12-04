@@ -133,6 +133,16 @@ export const DSHML_UI_CSS: string = `
   box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #5686fe));
 }
 
+.dshml-picker-specials {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 6px;
+  margin: 0 18px 10px;
+  padding-bottom: 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
+}
+
 .dshml-picker-search-row {
   padding: 0 18px 8px;
 }
@@ -216,12 +226,6 @@ export const DSHML_UI_CSS: string = `
   background: var(--dsw-alias-scrollbar-hover-l2, rgba(0, 0, 0, 0.28));
 }
 
-.dshml-picker-specials {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-  gap: 6px;
-}
-
 .dshml-picker-tabs {
   flex: none;
   margin: 0 18px 4px;
@@ -231,13 +235,6 @@ export const DSHML_UI_CSS: string = `
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--dsw-alias-label-secondary, #5c6472);
-}
-
-.dshml-picker-brand-grid,
-.dshml-picker-custom-grid {
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
 }
 
 .dshml-picker-grid {

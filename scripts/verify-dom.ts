@@ -3037,7 +3037,34 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         'model=' + modelLabels.join(','),
       );
       const body = q<HTMLElement>('.dshml-picker-body', pickerNode);
+      const specials = q<HTMLElement>('.dshml-picker-specials', pickerNode);
+      const specialsBounds = specials?.getBoundingClientRect();
+      const searchBounds = q('.dshml-picker-search', pickerNode)?.getBoundingClientRect();
+      const tabsBounds = tabList?.getBoundingClientRect();
       if (body) body.scrollTop = body.scrollHeight;
+      add(
+        'picker keeps the quick choices and divider above search, tabs and scrolling results',
+        true,
+        !!specials &&
+          !!specialsBounds &&
+          !!searchBounds &&
+          !!tabsBounds &&
+          !!body &&
+          specialsBounds.bottom < searchBounds.top &&
+          searchBounds.bottom < tabsBounds.top &&
+          tabsBounds.bottom < body.getBoundingClientRect().top &&
+          getComputedStyle(specials).borderBottomStyle === 'solid' &&
+          body.scrollTop > 0 &&
+          specials.getBoundingClientRect().top === specialsBounds.top,
+        'quick choices bottom=' +
+          specialsBounds?.bottom +
+          ' search top=' +
+          searchBounds?.top +
+          ' tabs top=' +
+          tabsBounds?.top +
+          ' results scrollTop=' +
+          body?.scrollTop,
+      );
       modelTab?.focus();
       modelTab?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
       await waitFor(() => vendorTab?.getAttribute('aria-selected') === 'true', 2000);

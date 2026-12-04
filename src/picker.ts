@@ -1112,26 +1112,23 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
     panelCells.length > 0
       ? h(
           'div',
-          { className: 'dshml-picker-grid ' + (customActive ? 'dshml-picker-custom-grid' : 'dshml-picker-brand-grid') },
+          { className: customActive ? 'dshml-picker-grid dshml-picker-custom-grid' : 'dshml-picker-grid' },
           panelCells,
         )
       : h('p', { className: 'dshml-picker-empty', role: 'status' }, dshmlUiCopy('picker.noMatch', 'No matching icons'));
-  const bodyChildren: Array<ReactElement | null> = [
-    h('div', { key: 'specials', className: 'dshml-picker-specials' }, specialOptions),
-    ...DSHML_PICKER_GROUPS.map((group) =>
-      h(
-        'div',
-        {
-          key: group,
-          id: titleId + '-panel-' + group,
-          role: 'tabpanel',
-          'aria-labelledby': titleId + '-tab-' + group,
-          hidden: activeGroup !== group,
-        },
-        activeGroup === group ? panelContent : null,
-      ),
+  const tabPanels = DSHML_PICKER_GROUPS.map((group) =>
+    h(
+      'div',
+      {
+        key: group,
+        id: titleId + '-panel-' + group,
+        role: 'tabpanel',
+        'aria-labelledby': titleId + '-tab-' + group,
+        hidden: activeGroup !== group,
+      },
+      activeGroup === group ? panelContent : null,
     ),
-  ];
+  );
 
   return h(
     'div',
@@ -1172,6 +1169,7 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
             }),
           )
         : null,
+      browsing ? h('div', { key: 'specials', className: 'dshml-picker-specials' }, specialOptions) : null,
       browsing
         ? h('div', { key: 'search', className: 'dshml-picker-search-row' }, [
             h('input', {
@@ -1201,7 +1199,7 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
             tabs,
           )
         : null,
-      browsing ? h('div', { key: 'body', ref: bodyRef, className: 'dshml-picker-body' }, bodyChildren) : null,
+      browsing ? h('div', { key: 'body', ref: bodyRef, className: 'dshml-picker-body' }, tabPanels) : null,
     ],
   );
 }
