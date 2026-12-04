@@ -4604,6 +4604,45 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         // default policy the plan documents (composer always, lists hover).
         const playbackGroup = q('[data-dshml-playback-settings="1"]', host);
         const playbackRows = playbackGroup !== null ? qa('[data-dshml-playback-surface]', playbackGroup) : [];
+        const manualForm = q('.dshml-section-manual', host);
+        const playbackBorder = playbackGroup !== null ? getComputedStyle(playbackGroup).borderTopWidth : null;
+        const sectionGap =
+          playbackGroup !== null && manualForm !== null
+            ? playbackGroup.getBoundingClientRect().top - manualForm.getBoundingClientRect().bottom
+            : 0;
+        add(
+          'whitespace separates Manual pair from Motion playback',
+          true,
+          playbackBorder === '0px' && sectionGap >= 16,
+          { border: playbackBorder, gap: sectionGap },
+        );
+
+        const iconSwitcher = q('.dshml-section-actions', catalogScroll);
+        const iconSwitcherStyle = iconSwitcher !== null ? getComputedStyle(iconSwitcher) : null;
+        const playbackSwitchers = playbackGroup !== null ? qa('.dshml-section-modes', playbackGroup) : [];
+        const playbackSwitcherWidths = playbackSwitchers.map((switcher) =>
+          qa('button', switcher).map((button) => button.getBoundingClientRect().width),
+        );
+        add(
+          'playback uses the icon switcher track style with three equal-width segments',
+          true,
+          iconSwitcherStyle !== null &&
+            playbackSwitchers.length === 4 &&
+            playbackSwitchers.every((switcher, index) => {
+              const style = getComputedStyle(switcher);
+              const widths = playbackSwitcherWidths[index];
+              return (
+                style.backgroundColor === iconSwitcherStyle.backgroundColor &&
+                style.borderRadius === iconSwitcherStyle.borderRadius &&
+                style.padding === iconSwitcherStyle.padding &&
+                style.columnGap === iconSwitcherStyle.columnGap &&
+                widths?.length === 3 &&
+                Math.min(...widths) > 0 &&
+                Math.max(...widths) - Math.min(...widths) < 1
+              );
+            }),
+          playbackSwitcherWidths,
+        );
         const playbackPressed = (surface: string, mode: string): boolean => {
           const row = playbackRows.find(
             (candidate) => candidate.getAttribute('data-dshml-playback-surface') === surface,

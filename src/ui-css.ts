@@ -2164,9 +2164,7 @@ export const DSHML_UI_CSS: string = `
 /* ── per-surface motion playback ───────────────────────────────────── */
 
 .dshml-section-playback {
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.08));
+  margin-top: 16px;
 }
 
 .dshml-section-playback-rows {
@@ -2181,9 +2179,9 @@ export const DSHML_UI_CSS: string = `
 
 .dshml-section-playback-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   min-height: 36px;
   padding: 6px 12px;
 }
@@ -2202,21 +2200,27 @@ export const DSHML_UI_CSS: string = `
   color: var(--dsw-alias-label-primary, #1c1f26);
 }
 
+.dshml-section-playback-row .dshml-section-modes {
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
 .dshml-section-modes {
+  box-sizing: border-box;
   flex: none;
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
   padding: 2px;
   border-radius: 8px;
-  background: var(--dsw-alias-bg-layer-2, #f5f6f8);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
 }
 
 .dshml-section-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 62px);
+  grid-auto-columns: 62px;
   justify-self: end;
   white-space: nowrap;
-  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
 }
 
 .dshml-section-mode {
