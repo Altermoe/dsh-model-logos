@@ -59,6 +59,48 @@ function dshmlEditorCopy(key: string, fallback: string, vars?: Readonly<Record<s
   return fallback;
 }
 
+export function DshmlCustomDeleteConfirmation(props: {
+  name: string;
+  pending: boolean;
+  descriptionId?: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}): ReactElement {
+  const description = dshmlEditorCopy(
+    'picker.deleteConfirm',
+    `Delete “${props.name}”? Providers and models using this icon will return to automatic icon selection.`,
+    { name: props.name },
+  );
+  return h('div', { className: 'dshml-custom-danger-actions' }, [
+    h('p', { key: 'text', id: props.descriptionId, className: 'dshml-custom-danger-text' }, description),
+    h(
+      'button',
+      {
+        key: 'keep',
+        type: 'button',
+        className: 'dshml-custom-btn',
+        disabled: props.pending,
+        'aria-describedby': props.descriptionId,
+        autoFocus: true,
+        onClick: props.onCancel,
+      },
+      dshmlEditorCopy('picker.cancel', 'Cancel'),
+    ),
+    h(
+      'button',
+      {
+        key: 'remove',
+        type: 'button',
+        className: 'dshml-custom-btn dshml-custom-btn-danger',
+        disabled: props.pending,
+        'aria-describedby': props.descriptionId,
+        onClick: props.onConfirm,
+      },
+      dshmlEditorCopy('picker.confirmDelete', 'Delete icon'),
+    ),
+  ]);
+}
+
 /** Which editor the picker asked for. */
 export type DshmlCustomIconEditorMode = 'create' | 'rename';
 
@@ -656,39 +698,13 @@ export function DshmlCustomIconEditor(props: DshmlCustomIconEditorProps): ReactE
             dshmlEditorCopy('picker.deleteConfirmTitle', 'Delete custom icon'),
           ),
           confirmDelete
-            ? h('div', { key: 'confirm', className: 'dshml-custom-danger-actions' }, [
-                h(
-                  'p',
-                  { key: 'text', className: 'dshml-custom-danger-text' },
-                  dshmlEditorCopy('picker.deleteConfirm', 'Delete "{name}"? Models using it fall back to auto.', {
-                    name: renameTarget.name,
-                  }),
-                ),
-                h(
-                  'button',
-                  {
-                    key: 'remove',
-                    type: 'button',
-                    className: 'dshml-custom-btn dshml-custom-btn-danger',
-                    disabled: saving,
-                    onClick: remove,
-                  },
-                  dshmlEditorCopy('picker.delete', 'Delete'),
-                ),
-                h(
-                  'button',
-                  {
-                    key: 'keep',
-                    type: 'button',
-                    className: 'dshml-custom-btn',
-                    disabled: saving,
-                    onClick: function cancelDelete() {
-                      setConfirmDelete(false);
-                    },
-                  },
-                  dshmlEditorCopy('picker.cancel', 'Cancel'),
-                ),
-              ])
+            ? h(DshmlCustomDeleteConfirmation, {
+                key: 'confirm',
+                name: renameTarget.name,
+                pending: saving,
+                onCancel: () => setConfirmDelete(false),
+                onConfirm: remove,
+              })
             : h(
                 'button',
                 {

@@ -29,12 +29,13 @@ import {
   dshmlCustomMarkSvg,
 } from './custom-icons';
 import { DSHML_PLAYBACK_DEFAULTS, dshmlAtlasSvg } from './motion';
-import { DshmlCustomIconEditor } from './custom-icon-editor';
+import { DshmlCustomDeleteConfirmation, DshmlCustomIconEditor } from './custom-icon-editor';
 import { DshmlPlayableMark } from './playable-mark';
 import type { DshmlCustomIconEditorMode } from './custom-icon-editor';
 import {
   dshmlClearModelIcon,
   dshmlClearProviderIcon,
+  dshmlDeleteCustomIcon,
   dshmlIconState,
   dshmlLetterTextFor,
   dshmlProviderLetterTextFor,
@@ -513,6 +514,8 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
   const [editor, setEditor] = React.useState<{ mode: DshmlCustomIconEditorMode; id: string | null } | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<{ id: string; name: string } | null>(null);
+  const deleteReturnRef = React.useRef<{ triggerId: string; scrollTop: number } | null>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const titleIdRef = React.useRef<string | null>(null);
   if (titleIdRef.current === null) {
@@ -520,13 +523,34 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
     titleIdRef.current = 'dshml-picker-title-' + dshmlPickerSerial;
   }
   const titleId = titleIdRef.current;
+  const deleteDescriptionId = titleId + '-delete-description';
+  const cancelDelete = React.useCallback(() => {
+    setError('');
+    setDeleteTarget(null);
+  }, []);
+
+  React.useLayoutEffect(
+    function restoreBrowsePosition() {
+      const saved = deleteReturnRef.current;
+      if (deleteTarget !== null || saved === null) return;
+      deleteReturnRef.current = null;
+      if (bodyRef.current !== null) bodyRef.current.scrollTop = saved.scrollTop;
+      const trigger = document.getElementById(saved.triggerId);
+      const fallback = dialogRef.current?.querySelector<HTMLElement>('.dshml-picker-search');
+      (trigger ?? fallback)?.focus({ preventScroll: true });
+    },
+    [deleteTarget],
+  );
 
   React.useEffect(
     function trapKeys() {
       function onKeyDown(event: KeyboardEvent) {
         if (event.key === 'Escape') {
           event.preventDefault();
-          if (editor !== null) setEditor(null);
+          if (deleteTarget !== null) {
+            event.stopPropagation();
+            if (!busy) cancelDelete();
+          } else if (editor !== null) setEditor(null);
           else props.onClose();
           return;
         }
@@ -553,7 +577,7 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
         document.removeEventListener('keydown', onKeyDown, true);
       };
     },
-    [props.onClose, editor],
+    [props.onClose, editor, deleteTarget, busy, cancelDelete],
   );
 
   const overrides = dshmlUiOverrides(state);
@@ -613,6 +637,20 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
   function explainWriteFailure(): string {
     const message = dshmlUiCurrentError();
     return message !== '' ? message : dshmlUiCopy('picker.saveFailed', 'Could not save — try again');
+  }
+
+  async function deleteIcon(): Promise<void> {
+    if (busy || deleteTarget === null) return;
+    setError('');
+    setBusy(true);
+    try {
+      if (await dshmlDeleteCustomIcon(deleteTarget.id)) setDeleteTarget(null);
+      else setError(explainWriteFailure());
+    } catch {
+      setError(explainWriteFailure());
+    } finally {
+      setBusy(false);
+    }
   }
 
   function selectIcon(kind: 'auto' | 'none' | 'letter' | 'brand' | 'custom', optionKey: string | null): void {
@@ -686,13 +724,17 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
   });
 
   const editing = editor !== null;
-  const dialogTitle = editing
-    ? editor !== null && editor.mode === 'rename'
-      ? dshmlUiCopy('picker.editCustomTitle', 'Rename custom icon')
-      : dshmlUiCopy('picker.createCustom', 'Create custom icon')
-    : scope === 'provider'
-      ? dshmlUiCopy('picker.providerTitle', 'Choose vendor icon')
-      : dshmlUiCopy('picker.title', 'Choose model icon');
+  const confirmingDelete = deleteTarget !== null;
+  const browsing = !editing && !confirmingDelete;
+  const dialogTitle = confirmingDelete
+    ? dshmlUiCopy('picker.deleteConfirmTitle', 'Delete custom icon')
+    : editing
+      ? editor.mode === 'rename'
+        ? dshmlUiCopy('picker.editCustomTitle', 'Rename custom icon')
+        : dshmlUiCopy('picker.createCustom', 'Create custom icon')
+      : scope === 'provider'
+        ? dshmlUiCopy('picker.providerTitle', 'Choose vendor icon')
+        : dshmlUiCopy('picker.title', 'Choose model icon');
   const backButton = editing
     ? h(
         'button',
@@ -732,7 +774,7 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
     backButton,
     h('div', { key: 'heading', className: 'dshml-picker-heading' }, [
       h('h2', { key: 'title', className: 'dshml-picker-title', id: titleId }, dialogTitle),
-      editing ? null : h('div', { key: 'subtitle', className: 'dshml-picker-subtitle' }, subtitleChildren),
+      browsing ? h('div', { key: 'subtitle', className: 'dshml-picker-subtitle' }, subtitleChildren) : null,
     ]),
     h(
       'button',
@@ -742,7 +784,8 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
         className: 'dshml-picker-close',
         'aria-label': dshmlUiCopy('picker.close', 'Close'),
         title: dshmlUiCopy('picker.close', 'Close'),
-        onClick: props.onClose,
+        disabled: confirmingDelete && busy,
+        onClick: confirmingDelete ? cancelDelete : props.onClose,
       },
       // The close mark is drawn, never typed: a text `×` follows the user's system
       // font, so its ink size and position drift away from the 28 px hit-area
@@ -886,6 +929,7 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
         });
   const customCells = customMatches.map(function toCustomCell(icon): ReactElement {
     const optionKey = 'custom:' + icon.id;
+    const deleteTriggerId = titleId + '-delete-' + icon.id;
     return h('div', { key: 'custom-' + icon.id, className: 'dshml-picker-custom-cell' }, [
       h(DshmlPickerOption, {
         key: 'option',
@@ -912,32 +956,58 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
             dshmlUiCopy('picker.motionBadge', 'Motion'),
           )
         : null,
-      h(
-        'button',
-        {
-          key: 'edit',
-          type: 'button',
-          className: 'dshml-picker-custom-edit',
-          'aria-label': dshmlUiCopy('picker.editCustom', 'Rename') + ' ' + icon.name,
-          title: dshmlUiCopy('picker.editCustom', 'Rename'),
-          disabled: disabled,
-          onClick: function onEdit(event: { stopPropagation: () => void }) {
-            event.stopPropagation();
-            setEditor({ mode: 'rename', id: icon.id });
-          },
-        },
-        // Pencil glyph; 12px inside the 18px hit area.
+      h('div', { key: 'actions', className: 'dshml-picker-custom-actions' }, [
         h(
-          'svg',
-          { viewBox: '0 0 24 24', width: 12, height: 12, fill: 'none', 'aria-hidden': 'true' },
-          h('path', {
-            d: 'M4 20h4L19 9l-4-4L4 16v4Z',
-            stroke: 'currentColor',
-            strokeWidth: 2,
-            strokeLinejoin: 'round',
-          }),
+          'button',
+          {
+            key: 'edit',
+            type: 'button',
+            className: 'dshml-picker-custom-action dshml-picker-custom-edit',
+            'aria-label': dshmlUiCopy('picker.editCustom', 'Rename') + ' ' + icon.name,
+            title: dshmlUiCopy('picker.editCustom', 'Rename'),
+            disabled: disabled,
+            onClick: () => setEditor({ mode: 'rename', id: icon.id }),
+          },
+          h(
+            'svg',
+            { viewBox: '0 0 24 24', width: 12, height: 12, fill: 'none', 'aria-hidden': 'true' },
+            h('path', {
+              d: 'M4 20h4L19 9l-4-4L4 16v4Z',
+              stroke: 'currentColor',
+              strokeWidth: 2,
+              strokeLinejoin: 'round',
+            }),
+          ),
         ),
-      ),
+        h(
+          'button',
+          {
+            key: 'delete',
+            id: deleteTriggerId,
+            type: 'button',
+            className: 'dshml-picker-custom-action dshml-picker-custom-delete',
+            'aria-label': dshmlT('picker.deleteCustomNamed', { name: icon.name }),
+            title: dshmlUiCopy('picker.delete', 'Delete'),
+            disabled: disabled || !state.writable,
+            onClick: function askDelete() {
+              deleteReturnRef.current = { triggerId: deleteTriggerId, scrollTop: bodyRef.current?.scrollTop ?? 0 };
+              setError('');
+              setDeleteTarget({ id: icon.id, name: icon.name });
+            },
+          },
+          h(
+            'svg',
+            { viewBox: '0 0 24 24', width: 12, height: 12, fill: 'none', 'aria-hidden': 'true' },
+            h('path', {
+              d: 'M3 6h18M8 6V3h8v3M5 6l1 14h12l1-14M10 10v6M14 10v6',
+              stroke: 'currentColor',
+              strokeWidth: 2,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }),
+          ),
+        ),
+      ]),
     ]);
   });
   const createCell =
@@ -1074,10 +1144,12 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
     {
       className:
         'dshml-picker-dialog' +
-        (editing && editor !== null && editor.mode === 'create' ? ' dshml-picker-dialog-wide' : ''),
+        (editor?.mode === 'create' ? ' dshml-picker-dialog-wide' : '') +
+        (confirmingDelete ? ' dshml-picker-dialog-confirm' : ''),
       role: 'dialog',
       'aria-modal': 'true',
       'aria-labelledby': titleId,
+      'aria-describedby': confirmingDelete ? deleteDescriptionId : undefined,
       tabIndex: -1,
       ref: dialogRef,
     },
@@ -1091,9 +1163,22 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
             dshmlUiCopy('picker.unavailable', 'Icon settings unavailable (host plugin not loaded)'),
           )
         : null,
-      editing
-        ? editorBody
-        : h('div', { key: 'search', className: 'dshml-picker-search-row' }, [
+      editorBody,
+      deleteTarget !== null
+        ? h(
+            'div',
+            { key: 'delete', className: 'dshml-picker-body dshml-picker-delete-body' },
+            h(DshmlCustomDeleteConfirmation, {
+              name: deleteTarget.name,
+              pending: busy,
+              descriptionId: deleteDescriptionId,
+              onCancel: cancelDelete,
+              onConfirm: deleteIcon,
+            }),
+          )
+        : null,
+      browsing
+        ? h('div', { key: 'search', className: 'dshml-picker-search-row' }, [
             h('input', {
               key: 'input',
               type: 'search',
@@ -1107,10 +1192,10 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
                 bodyRef.current?.scrollTo(0, 0);
               },
             }),
-          ]),
-      editing
-        ? null
-        : h(
+          ])
+        : null,
+      browsing
+        ? h(
             'div',
             {
               key: 'tabs',
@@ -1119,8 +1204,9 @@ function DshmlIconPickerApp(props: DshmlIconPickerAppProps): ReactElement {
               'aria-label': dshmlUiCopy('picker.category', 'Icon category'),
             },
             tabs,
-          ),
-      editing ? null : h('div', { key: 'body', ref: bodyRef, className: 'dshml-picker-body' }, bodyChildren),
+          )
+        : null,
+      browsing ? h('div', { key: 'body', ref: bodyRef, className: 'dshml-picker-body' }, bodyChildren) : null,
     ],
   );
 }

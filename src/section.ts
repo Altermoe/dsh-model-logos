@@ -17,7 +17,7 @@
  * use; missing services or loading states render a notice/short state instead
  * of throwing; the component never writes outside its own React subtree.
  */
-import type { ChangeEvent, FormEvent, MouseEvent, ReactElement } from 'react';
+import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { h, React } from './runtime';
 import type { CatalogState, DshmlPlaybackMode, DshmlPlaybackSurface, VendorMark } from './types';
 import {
@@ -36,6 +36,7 @@ import {
   dshmlUiUseIconState,
 } from './picker';
 import type { DshmlUiLetterTile } from './picker';
+import { dshmlT } from './i18n';
 import {
   dshmlClearModelIcon,
   dshmlClearProviderIcon,
@@ -242,12 +243,16 @@ interface DshmlSectionRowProps {
   /** Preview of the row's user-created icon, when the override names one. */
   customMark: DshmlUiLetterTile | null;
   busy: boolean;
+  manual?: boolean;
   onChoose: (providerId: string, modelId: string, modelName: string, anchor: Element | null) => void;
   onReset: (providerId: string, modelId: string) => void;
 }
 
 /** One catalog / manual row: preview, names, current state chip and actions. */
 function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
+  const [confirming, setConfirming] = React.useState(false);
+  const confirmId = React.useId();
+  const removeButton = React.useRef<HTMLButtonElement>(null);
   const providerId = props.providerId;
   const modelId = props.modelId;
   if (providerId === '' || modelId === '') return null;
@@ -282,7 +287,6 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
   let chipClass = 'dshml-section-chip';
   if (raw === 'none') {
     chipLabel = dshmlSectionCopy('section.none', 'None');
-    chipClass += ' dshml-section-chip-none';
   } else if (letter === true) {
     chipLabel = dshmlSectionCopy('picker.letter', 'Letter icon');
     chipClass += ' dshml-section-chip-custom';
@@ -298,6 +302,7 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
       ? dshmlSectionCopy('section.change', 'Change icon')
       : dshmlSectionCopy('section.choose', 'Choose icon');
   const displayName = modelName !== '' ? modelName : modelId;
+  const pairName = providerName + ' / ' + displayName;
   const busy = props.busy === true;
 
   const markClass = emptyMark === true ? 'dshml-section-mark dshml-section-mark-empty' : 'dshml-section-mark';
@@ -312,15 +317,11 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
       : h('span', { key: 'mark', className: markClass, 'aria-hidden': 'true' }, '\u2013');
 
   const textChildren: ReactElement[] = [
-    h(
-      'span',
-      { key: 'name', className: 'dshml-section-row-name', title: providerName + ' / ' + displayName },
-      displayName,
-    ),
+    h('span', { key: 'name', className: 'dshml-section-row-name', title: pairName }, displayName),
   ];
   const secondary = providerName !== '' ? providerName + ' \u00b7 ' + modelId : modelId;
   if (secondary !== '') {
-    textChildren.push(h('span', { key: 'id', className: 'dshml-section-row-id' }, secondary));
+    textChildren.push(h('span', { key: 'id', className: 'dshml-section-row-id', title: secondary }, secondary));
   }
 
   const actionChildren: ReactElement[] = [
@@ -331,7 +332,7 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
         type: 'button',
         className: 'dshml-section-btn',
         disabled: busy,
-        'aria-label': providerName + ' / ' + displayName + ' \u2014 ' + chooseLabel,
+        'aria-label': pairName + ' \u2014 ' + chooseLabel,
         onClick: function onChoose(event: MouseEvent<HTMLButtonElement>) {
           props.onChoose(providerId, modelId, modelName, event.currentTarget);
         },
@@ -340,23 +341,33 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
     ),
   ];
   if (raw !== null) {
+    const actionLabel = props.manual
+      ? dshmlT('section.deleteManual')
+      : dshmlSectionCopy('section.reset', 'Reset to auto');
     actionChildren.push(
       h(
         'button',
         {
           key: 'reset',
           type: 'button',
-          className: 'dshml-section-btn dshml-section-btn-ghost',
+          className: 'dshml-section-btn dshml-section-btn-ghost' + (props.manual ? ' dshml-section-btn-danger' : ''),
           disabled: busy,
-          'aria-label':
-            providerName + ' / ' + displayName + ' \u2014 ' + dshmlSectionCopy('section.reset', 'Reset to auto'),
+          ref: removeButton,
+          'aria-label': pairName + ' \u2014 ' + actionLabel,
+          'aria-expanded': props.manual ? confirming : undefined,
           onClick: function onReset() {
-            props.onReset(providerId, modelId);
+            if (props.manual) setConfirming(!confirming);
+            else props.onReset(providerId, modelId);
           },
         },
-        dshmlSectionCopy('section.reset', 'Reset to auto'),
+        actionLabel,
       ),
     );
+  }
+
+  function cancelRemove(): void {
+    setConfirming(false);
+    removeButton.current?.focus();
   }
 
   return h('div', { className: 'dshml-section-row', role: 'listitem' }, [
@@ -364,6 +375,46 @@ function DshmlSectionRow(props: DshmlSectionRowProps): ReactElement | null {
     h('div', { key: 'text', className: 'dshml-section-row-text' }, textChildren),
     h('span', { key: 'chip', className: chipClass }, chipLabel),
     h('div', { key: 'actions', className: 'dshml-section-actions' }, actionChildren),
+    confirming && props.manual && raw !== null
+      ? h(
+          'div',
+          {
+            key: 'confirm',
+            className: 'dshml-section-row-confirm',
+            role: 'group',
+            'aria-labelledby': confirmId,
+            onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+              if (event.key !== 'Escape') return;
+              event.stopPropagation();
+              cancelRemove();
+            },
+          },
+          h('p', { id: confirmId }, dshmlT('section.deleteManualPrompt', { name: pairName })),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dshml-section-btn',
+              autoFocus: true,
+              onClick: cancelRemove,
+            },
+            dshmlT('picker.cancel'),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dshml-section-btn dshml-section-btn-danger',
+              disabled: busy,
+              onClick() {
+                setConfirming(false);
+                props.onReset(providerId, modelId);
+              },
+            },
+            dshmlT('section.deleteManualConfirm'),
+          ),
+        )
+      : null,
   ]);
 }
 
@@ -439,7 +490,6 @@ function DshmlSectionProviderRow(props: DshmlSectionProviderRowProps): ReactElem
   let chipClass = 'dshml-section-chip';
   if (raw === 'none') {
     chipLabel = dshmlSectionCopy('section.none', 'None');
-    chipClass += ' dshml-section-chip-none';
   } else if (raw === DSHML_LETTER_ICON || (resolution !== null && resolution.letter === true)) {
     chipLabel = dshmlSectionCopy('picker.letter', 'Letter icon');
     chipClass += ' dshml-section-chip-custom';
@@ -483,7 +533,7 @@ function DshmlSectionProviderRow(props: DshmlSectionProviderRowProps): ReactElem
       { key: 'name', className: 'dshml-section-row-name', title: providerName + ' \u00b7 ' + providerId },
       providerName,
     ),
-    h('span', { key: 'id', className: 'dshml-section-row-id' }, providerId),
+    h('span', { key: 'id', className: 'dshml-section-row-id', title: providerId }, providerId),
   ];
 
   const actionChildren: ReactElement[] = [
@@ -654,6 +704,9 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
   const iconState = dshmlUiUseIconState();
   const catalog = dshmlSectionUseCatalog();
   const [query, setQuery] = React.useState('');
+  const searchInput = React.useRef<HTMLInputElement>(null);
+  const scrollArea = React.useRef<HTMLDivElement>(null);
+  const manualProviderInput = React.useRef<HTMLInputElement>(null);
   const [pending, setPending] = React.useState('');
   const [error, setError] = React.useState('');
   const [manualProvider, setManualProvider] = React.useState('');
@@ -754,6 +807,12 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
         setError(explainWriteFailure());
       },
     );
+  }
+
+  function removeManualIcon(providerId: string, modelId: string): void {
+    resetIcon(providerId, modelId);
+    const nextFocus = groups.length === 0 && manualRows.length === 1 ? manualProviderInput : searchInput;
+    nextFocus.current?.focus({ preventScroll: true });
   }
 
   function openPicker(providerId: string, modelId: string, displayName: string, anchor: Element | null): void {
@@ -913,11 +972,13 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
     h('input', {
       key: 'search',
       type: 'search',
+      ref: searchInput,
       className: 'dshml-section-search',
       placeholder: dshmlSectionCopy('section.search', 'Search providers or models'),
       'aria-label': dshmlSectionCopy('section.search', 'Search providers or models'),
       value: query,
       onChange: function onSearch(event: ChangeEvent<HTMLInputElement>) {
+        if (scrollArea.current) scrollArea.current.scrollTop = 0;
         setQuery(event.target.value);
       },
     }),
@@ -940,7 +1001,7 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
   const groupElements: ReactElement[] = [];
   if (providerRows.length > 0) {
     groupElements.push(
-      h('div', { key: 'provider-group', className: 'dshml-section-group dshml-section-group-providers' }, [
+      h('div', { key: 'provider-group', className: 'dshml-section-group' }, [
         h('div', { key: 'head', className: 'dshml-section-group-head' }, [
           h(
             'span',
@@ -1020,9 +1081,10 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
               modelName: row.modelId,
               override: row.value,
               customMark: customMarkFor(row.value),
-              busy: pending === row.providerId + '\u0000' + row.modelId,
+              busy: pending !== '' || !iconState.writable,
+              manual: true,
               onChoose: openPicker,
-              onReset: resetIcon,
+              onReset: removeManualIcon,
             });
           }),
         ),
@@ -1055,6 +1117,7 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
           key: 'input',
           type: 'text',
           className: 'dshml-section-input',
+          ref: manualProviderInput,
           value: manualProvider,
           placeholder: 'deepseek-account',
           spellCheck: false,
@@ -1100,9 +1163,28 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
   children.push(
     h(DshmlAppearanceSettings, { key: 'appearance', appearance: iconState.appearance, writable: iconState.writable }),
   );
-  if (hasContent === true) children.push(toolbar);
   if (hasContent === true) {
-    children.push(h('div', { key: 'scroll', className: 'dshml-section-scroll' }, groupElements));
+    children.push(
+      toolbar,
+      h(
+        'div',
+        {
+          key: 'scroll',
+          className: 'dshml-section-scroll',
+          ref: scrollArea,
+          role: 'region',
+          'aria-label': dshmlT('section.catalog'),
+          tabIndex: hasFiltered ? 0 : undefined,
+        },
+        hasFiltered
+          ? groupElements
+          : h(
+              'p',
+              { className: 'dshml-section-empty', role: 'status' },
+              dshmlSectionCopy('section.emptySearch', 'No matching results.'),
+            ),
+      ),
+    );
   }
   if (hasContent === false && iconUnavailable === false && loading === false) {
     children.push(
@@ -1110,15 +1192,6 @@ export function DshmlModelIconsSection(_props: unknown): ReactElement {
         'p',
         { key: 'empty', className: 'dshml-section-empty' },
         dshmlSectionCopy('section.empty', 'No models available yet.'),
-      ),
-    );
-  }
-  if (hasContent === true && hasFiltered === false) {
-    children.push(
-      h(
-        'p',
-        { key: 'empty-search', className: 'dshml-section-empty' },
-        dshmlSectionCopy('section.emptySearch', 'No matching results.'),
       ),
     );
   }

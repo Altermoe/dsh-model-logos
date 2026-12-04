@@ -919,7 +919,8 @@ describe('generated client bundle', () => {
     const style = expectPresent(doc.styleTags[0], 'the plugin stylesheet must be mounted');
     for (const selector of [
       '.dshml-picker-back',
-      '.dshml-picker-custom-edit',
+      '.dshml-picker-custom-actions',
+      '.dshml-picker-custom-action',
       '.dshml-picker-create',
       '.dshml-custom-tabs',
       '.dshml-custom-tab-soon',

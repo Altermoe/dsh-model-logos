@@ -1447,7 +1447,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       await waitFor(findComboMenu, 3000);
     } else if (OPEN === 'picker') {
       // Seed one created icon so the preview shows the group's real shape: a
-      // custom cell with its rename pencil next to the create cell.
+      // custom cell with its rename and delete actions next to the create cell.
       const canvas = document.createElement('canvas');
       canvas.width = 128;
       canvas.height = 128;
@@ -1615,6 +1615,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       // registration in a full-screen panel and scroll to the group.
       const registration = H.registrations.find((entry) => entry.options?.name === 'settings.section');
       if (registration !== undefined && window.React && window.ReactDOM) {
+        form.mutate([{ op: 'set', path: ['providerIcons', 'anthropic'], value: 'anthropic' }]);
         const panel = document.createElement('div');
         panel.id = 'dshml-playback-preview';
         panel.style.cssText =
@@ -3467,34 +3468,53 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           renamedLabel !== null && text(renamedLabel) === '重命名后的图标',
           'label="' + text(renamedLabel) + '"',
         );
-        // Delete: pencil → danger action → inline confirmation.
-        const editAgain =
-          renamePicker !== null ? q<HTMLButtonElement>('.dshml-picker-custom-edit', renamePicker) : null;
-        if (editAgain) clickable(editAgain).click();
-        const deleteEditor =
-          renamePicker !== null ? await waitFor(() => q('.dshml-custom-editor', renamePicker), 4000) : null;
-        const askDelete =
-          deleteEditor !== null ? q<HTMLButtonElement>('.dshml-custom-btn-danger-ghost', deleteEditor) : null;
-        if (askDelete) clickable(askDelete).click();
-        const confirmDelete =
-          deleteEditor !== null
-            ? await waitFor(() => q<HTMLButtonElement>('.dshml-custom-btn-danger', deleteEditor), 4000)
-            : null;
-        add(
-          'deleting asks for an inline confirmation naming the icon',
-          true,
-          confirmDelete !== null && deleteEditor !== null && text(deleteEditor).indexOf('重命名后的图标') >= 0,
-          confirmDelete !== null ? describeNode(confirmDelete) : 'no confirmation button',
-        );
+        // The direct action removes the custom icon and both kinds of reference.
+        form.mutate([{ op: 'set', path: ['providerIcons', config.customProvider.id], value: 'custom:' + customId }]);
         const deleteStart = H.mutateCalls.length;
-        if (confirmDelete) clickable(confirmDelete).click();
+        const askDelete = q<HTMLButtonElement>('.dshml-picker-custom-delete', renamePicker);
+        const builtInActions = qa('.dshml-picker-brand-grid .dshml-picker-custom-delete', renamePicker);
+        add(
+          'the picker exposes a named delete action only for the custom icon',
+          true,
+          askDelete?.getAttribute('aria-label')?.includes('重命名后的图标') === true && builtInActions.length === 0,
+          askDelete !== null ? 'label=' + askDelete.getAttribute('aria-label') : 'no custom delete button',
+        );
+        askDelete?.click();
+        const deletePrompt = await waitFor(() => q('.dshml-picker-delete-body', renamePicker), 4000);
+        const cancelDelete = deletePrompt?.querySelector<HTMLButtonElement>('button:not(.dshml-custom-btn-danger)');
+        const promptCopy = text(deletePrompt?.querySelector('.dshml-custom-danger-text'));
+        add(
+          'deleting names the icon and explains both reference types before writing',
+          true,
+          promptCopy.includes('重命名后的图标') &&
+            promptCopy.includes('提供方和模型') &&
+            H.mutateCalls.length === deleteStart,
+          promptCopy,
+        );
+        const initiallyFocusedCancel = document.activeElement === cancelDelete;
+        cancelDelete?.click();
+        const restoredDelete = await waitFor(() => q<HTMLButtonElement>('.dshml-picker-custom-delete', renamePicker));
+        add(
+          'cancel is initially focused and returns to the delete action without writing',
+          true,
+          initiallyFocusedCancel &&
+            restoredDelete !== null &&
+            document.activeElement === restoredDelete &&
+            H.mutateCalls.length === deleteStart &&
+            isRecord(settingsValue.customIcons?.[customId]),
+          'focus=' + describeNode(document.activeElement) + ', writes=' + (H.mutateCalls.length - deleteStart),
+        );
+        restoredDelete?.click();
+        const confirmDelete = await waitFor(() => q<HTMLButtonElement>('.dshml-custom-btn-danger', renamePicker), 4000);
+        confirmDelete?.click();
         const deleteCall = await waitFor(() => {
           const calls = H.mutateCalls.slice(deleteStart);
           return calls.find((call) => JSON.stringify(call).indexOf('customIcons') >= 0) ?? null;
         }, 5000);
         const deleteOps = Array.isArray(deleteCall) ? deleteCall.filter(isRecord) : [];
         const unsetIcon = deleteOps.find(
-          (op) => op.op === 'unset' && Array.isArray(op.path) && op.path[0] === 'customIcons',
+          (op) =>
+            op.op === 'unset' && Array.isArray(op.path) && op.path[0] === 'customIcons' && op.path[1] === customId,
         );
         const unsetOverride = deleteOps.find(
           (op) =>
@@ -3504,21 +3524,29 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             String(op.path[1]) === config.firstModel.providerId &&
             String(op.path[2]) === config.firstModel.modelId,
         );
+        const unsetProviderOverride = deleteOps.find(
+          (op) =>
+            op.op === 'unset' &&
+            Array.isArray(op.path) &&
+            op.path[0] === 'providerIcons' &&
+            op.path[1] === config.customProvider.id,
+        );
         add(
           'deleting removes the icon and clears every override reference in one write',
           true,
-          unsetIcon !== undefined && unsetOverride !== undefined,
+          unsetIcon !== undefined && unsetOverride !== undefined && unsetProviderOverride !== undefined,
           deleteCall !== null ? JSON.stringify(deleteCall) : 'no delete write',
         );
+        const pickerAfterDelete = await waitFor(() => q('.dshml-picker-search', renamePicker));
         add(
           'the deleted icon leaves the stored document and the custom group',
           true,
           isRecord(settingsValue.customIcons) &&
             !Object.prototype.hasOwnProperty.call(settingsValue.customIcons, customId) &&
-            isRecord(settingsValue.customIcons) &&
             Object.keys(settingsValue.customIcons).length === 0 &&
-            renamePicker !== null &&
-            qa('.dshml-picker-custom-cell', renamePicker).length === 0,
+            pickerAfterDelete !== null &&
+            qa('.dshml-picker-custom-cell', renamePicker).length === 0 &&
+            q('.dshml-picker-specials .dshml-picker-option', renamePicker)?.getAttribute('aria-pressed') === 'true',
           'customIcons=' + previewValue(settingsValue.customIcons, 120),
         );
         const fallbackMark = await waitFor(() => {
@@ -4063,6 +4091,117 @@ async function browserDriver(config: DriverConfig): Promise<void> {
             providerRowIds.indexOf(config.customProvider.id) >= 0,
           'provider rows=' + JSON.stringify(providerRowIds),
         );
+
+        const catalogScroll = q<HTMLElement>('.dshml-section-scroll', host);
+        const rowList = q<HTMLElement>('.dshml-section-rows', catalogScroll);
+        const autoChip = q<HTMLElement>('.dshml-section-chip', rowList);
+        if (!catalogScroll || !rowList || !autoChip) throw new Error('Missing Model icons catalog');
+        const catalogStyle = getComputedStyle(catalogScroll);
+        const chipStyle = getComputedStyle(autoChip);
+        add(
+          'the catalog has one keyboard-focusable frame and borderless filled status chips',
+          true,
+          catalogScroll.tabIndex === 0 &&
+            catalogStyle.overflowY === 'auto' &&
+            parseFloat(catalogStyle.borderTopWidth) > 0 &&
+            getComputedStyle(rowList).borderTopWidth === '0px' &&
+            chipStyle.borderTopWidth === '0px' &&
+            chipStyle.backgroundColor !== 'rgba(0, 0, 0, 0)',
+          {
+            frame: catalogStyle.borderTopWidth,
+            list: getComputedStyle(rowList).borderTopWidth,
+            chip: chipStyle.backgroundColor,
+          },
+        );
+
+        const manual = q<HTMLFormElement>('.dshml-section-manual', host);
+        const manualControls = qa('.dshml-section-input, button[type="submit"]', manual).map((node) =>
+          node.getBoundingClientRect(),
+        );
+        add(
+          'the two manual ID inputs and the picker button share a height and baseline',
+          true,
+          manualControls.length === 3 &&
+            manualControls.every((box) => box.height === 30 && box.bottom === manualControls[0]?.bottom),
+          manualControls.map((box) => ({ height: box.height, bottom: box.bottom })),
+        );
+
+        const sectionSearch = q<HTMLInputElement>('.dshml-section-search', host);
+        if (!sectionSearch) throw new Error('Missing Model icons search');
+        const manualModelId = 'manual-model-with-a-long-id-outside-of-the-provider-catalog';
+        form.mutate([{ op: 'set', path: ['modelIcons', 'external-provider', manualModelId], value: 'none' }]);
+        setInputValue(sectionSearch, manualModelId);
+        const manualRow = await waitFor(() =>
+          qa('.dshml-section-row', catalogScroll).find((row) => text(row).includes(manualModelId)),
+        );
+        if (!manualRow) throw new Error('Missing external model row');
+        const sectionWidth = host.style.width;
+        host.style.width = '320px';
+        const manualName = q('.dshml-section-row-name', manualRow)?.getBoundingClientRect();
+        const manualActions = q('.dshml-section-actions', manualRow)?.getBoundingClientRect();
+        add(
+          'narrow Settings keeps the manual model label above its actions with no horizontal overflow',
+          true,
+          manualName !== undefined &&
+            manualActions !== undefined &&
+            manualName.width >= 150 &&
+            manualName.bottom <= manualActions.top &&
+            catalogScroll.scrollWidth <= catalogScroll.clientWidth,
+          { name: manualName?.width, nameBottom: manualName?.bottom, actionsTop: manualActions?.top },
+        );
+        const openDelete = q<HTMLButtonElement>('button[aria-expanded="false"]', manualRow);
+        const writesBeforeDelete = H.mutateCalls.length;
+        openDelete?.click();
+        const confirmRow = await waitFor(() => q<HTMLElement>('.dshml-section-row-confirm', manualRow));
+        const cancelDelete = confirmRow?.querySelector('button');
+        const promptedWithoutWriting =
+          openDelete?.getAttribute('aria-expanded') === 'true' &&
+          confirmRow !== null &&
+          text(confirmRow).includes(manualModelId) &&
+          document.activeElement === cancelDelete &&
+          H.mutateCalls.length === writesBeforeDelete;
+        cancelDelete?.click();
+        const canceled = await waitFor(
+          () => !q('.dshml-section-row-confirm', manualRow) && document.activeElement === openDelete,
+        );
+        add(
+          'manual overrides require confirmation and Cancel restores focus without writing',
+          true,
+          promptedWithoutWriting && Boolean(canceled) && H.mutateCalls.length === writesBeforeDelete,
+          text(confirmRow),
+        );
+        openDelete?.click();
+        const deleteSubmit = await waitFor(() =>
+          q<HTMLButtonElement>('.dshml-section-row-confirm .dshml-section-btn-danger', manualRow),
+        );
+        deleteSubmit?.click();
+        const deleteWrite = await waitFor(() =>
+          H.mutateCalls
+            .slice(writesBeforeDelete)
+            .some(
+              (call) =>
+                Array.isArray(call) &&
+                call.some(
+                  (op) =>
+                    isRecord(op) &&
+                    op.op === 'unset' &&
+                    JSON.stringify(op.path) === JSON.stringify(['modelIcons', 'external-provider', manualModelId]),
+                ),
+            ),
+        );
+        const emptySearch = await waitFor(() => q('[role="status"]', catalogScroll));
+        add(
+          'confirming deletion unsets only the manual pair and shows the in-frame empty state',
+          true,
+          Boolean(deleteWrite) &&
+            !manualRow.isConnected &&
+            emptySearch !== null &&
+            document.activeElement === sectionSearch,
+          text(emptySearch),
+        );
+        setInputValue(sectionSearch, '');
+        await waitFor(() => q('[data-dshml-provider-row]', catalogScroll));
+        host.style.width = sectionWidth;
 
         const appearancePanel = q('[data-dshml-appearance-settings]', host);
         if (!appearancePanel) throw new Error('Missing appearance settings');
@@ -6164,7 +6303,7 @@ async function main(): Promise<void> {
       writeFileSync(harnessPath, harness);
       const url = pathToFileURL(harnessPath).href + query;
       rmSync(pngPath, { force: true });
-      const width = openMode === 'motion' || openMode === 'custom' ? 960 : 1280;
+      const width = openMode === 'playback' ? 776 : openMode === 'motion' || openMode === 'custom' ? 960 : 1280;
       // The viewports are sized so the dialog owns the frame: the motion studio
       // and the custom-icon editor shrank when the panels were merged, and a
       // needlessly tall window only added dimmed Settings page around them.
@@ -6172,7 +6311,7 @@ async function main(): Promise<void> {
         openMode === 'motion'
           ? 940
           : openMode === 'playback'
-            ? 980
+            ? 1060
             : openMode === 'picker'
               ? 1100
               : openMode === 'custom'

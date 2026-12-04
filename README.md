@@ -74,7 +74,9 @@ The verification harness renders these examples from the shipped page markup.
   merges the Host's live model catalog, so models that are routable but absent from
   the settings document get their own row too — most importantly the signed-in
   DeepSeek Account route, whose models come from the account listing. Each of those
-  account models can therefore carry its own icon.
+  account models can therefore carry its own icon. Use **Manual pair** to assign an
+  icon to a model outside the catalog. To remove that assignment, select **Delete**
+  on its row under **Manual overrides** and confirm.
 - **A picker you can always reach** — clicking a model's icon in Settings → Models
   opens it, clicking a provider's mark seat opens it in provider mode, and the Model
   icons page offers both per row, so fixing a wrong guess costs one click and no
@@ -129,12 +131,12 @@ document as `modelIcons` / `providerIcons`, so the icons travel with the rest of
 user settings instead of a browser-local store, and no network request is made. The
 custom icon has a rounded-square silhouette with a 6/24 corner
 radius that scales with the box, so it rounds by 5px at 20px, 5.5px at 22px and 9px
-at 36px — and a custom icon works for any model or provider exactly like a brand
-mark; the pencil on its cell renames it, and the editor's delete action asks for
-confirmation and clears every override that referenced it in the same write, so
-those rows fall back to auto. The editor's second type tab, **Motion**, turns an
-animated source into a looping icon — that workflow has its own section:
-[Animated icons](#animated-icons).
+at 36px. A custom icon works for any model or provider. Use the pencil on its
+card to rename it or the trash button to delete it directly from the picker. The
+rename editor also offers **Delete**. Both delete actions ask for confirmation,
+then clear every reference in one write so the affected providers and models
+return to automatic icon selection. The editor's **Motion** tab turns an animated
+source into a looping icon. See [Animated icons](#animated-icons).
 
 Cropping and framing use the MIT-licensed
 [react-easy-crop](https://github.com/ValentineH/react-easy-crop) rather than a

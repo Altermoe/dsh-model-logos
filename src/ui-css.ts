@@ -349,6 +349,8 @@ export const DSHML_UI_CSS: string = `
 /* ── Settings → Model icons section ────────────────────────────────── */
 
 .dshml-section {
+  --dshml-section-field-height: 30px;
+  container: dshml-settings / inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -452,12 +454,37 @@ export const DSHML_UI_CSS: string = `
 }
 
 .dshml-section-scroll {
+  --dshml-mark-surface: var(--dsw-alias-settings-card-fill, Canvas);
   display: flex;
   flex-direction: column;
-  gap: 14px;
   max-height: 46vh;
   overflow-y: auto;
-  padding-right: 4px;
+  border: 1px solid var(--dsw-alias-settings-card-stroke, rgba(0, 0, 0, 0.1));
+  border-radius: var(--dsw-radius-lg, 10px);
+  background: var(--dsw-alias-settings-card-fill, #ffffff);
+}
+
+.dshml-section-scroll:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #5686fe));
+  outline-offset: 2px;
+}
+
+.dshml-section-scroll > .dshml-section-group {
+  gap: 0;
+  padding-top: 8px;
+}
+
+.dshml-section-scroll > .dshml-section-group + .dshml-section-group {
+  border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.08));
+}
+
+.dshml-section-scroll .dshml-section-group-head,
+.dshml-section-scroll .dshml-section-group-hint {
+  padding: 0 12px 6px;
+}
+
+.dshml-section-scroll > .dshml-section-empty {
+  padding-inline: 12px;
 }
 
 .dshml-section-scroll::-webkit-scrollbar {
@@ -498,19 +525,13 @@ export const DSHML_UI_CSS: string = `
 }
 
 .dshml-section-group-sub {
-  flex: none;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11px;
   line-height: 16px;
   color: var(--dsw-alias-label-tertiary, #8b93a3);
-}
-
-/* The provider group leads the page, so it carries the one-line rule of how a
-   vendor mark is chosen (auto follows the official channel). */
-.dshml-section-group-providers {
-  padding-bottom: 2px;
 }
 
 .dshml-section-group-hint {
@@ -521,14 +542,8 @@ export const DSHML_UI_CSS: string = `
 }
 
 .dshml-section-rows {
-  --dshml-mark-surface: var(--dsw-alias-settings-card-fill, Canvas);
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  overflow: hidden;
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke, rgba(0, 0, 0, 0.1));
-  border-radius: var(--dsw-radius-lg, 10px);
-  background: var(--dsw-alias-settings-card-fill, #ffffff);
 }
 
 .dshml-section-row {
@@ -596,30 +611,70 @@ export const DSHML_UI_CSS: string = `
 }
 
 .dshml-section-chip {
-  flex: none;
+  justify-self: end;
   padding: 1px 6px;
-  border: 0.5px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.14));
-  border-radius: var(--dsw-radius-xs, 4px);
+  border-radius: 999px;
   font-size: 11px;
   line-height: 16px;
   white-space: nowrap;
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06));
   color: var(--dsw-alias-label-secondary, #5c6472);
 }
 
 .dshml-section-chip-custom {
-  color: var(--dsw-alias-state-business-primary, #5686fe);
-  border-color: var(--dsw-alias-state-business-primary, #5686fe);
-}
-
-.dshml-section-chip-none {
-  color: var(--dsw-alias-label-tertiary, #8b93a3);
+  --dshml-chip-accent: var(--dsw-alias-state-business-primary, #4176e6);
+  background: color-mix(in srgb, var(--dshml-chip-accent) 14%, transparent);
+  color: color-mix(in srgb, var(--dshml-chip-accent) 66%, var(--dsw-alias-label-primary, #1c1f26));
 }
 
 .dshml-section-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 4px;
-  flex: none;
+}
+
+.dshml-section-row-confirm {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-layer-2, #f5f6f8);
+}
+
+.dshml-section-row-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-primary, #1c1f26);
+}
+
+@container dshml-settings (max-width: 460px) {
+  .dshml-section-row:has(.dshml-section-actions > :nth-child(2)) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 3px;
+  }
+
+  .dshml-section-row:has(.dshml-section-actions > :nth-child(2)) .dshml-section-actions {
+    grid-column: 2 / -1;
+  }
+}
+
+@container dshml-settings (max-width: 320px) {
+  .dshml-section-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 3px;
+  }
+
+  .dshml-section-actions {
+    grid-column: 2 / -1;
+  }
 }
 
 .dshml-section-btn {
@@ -657,6 +712,10 @@ export const DSHML_UI_CSS: string = `
 .dshml-section-btn-ghost {
   border-color: transparent;
   color: var(--dsw-alias-label-secondary, #5c6472);
+}
+
+.dshml-section-btn-danger {
+  color: var(--dsw-alias-state-error-primary, #d92d20);
 }
 
 .dshml-section-btn-primary {
@@ -727,6 +786,32 @@ export const DSHML_UI_CSS: string = `
   gap: 8px;
 }
 
+.dshml-section-manual .dshml-section-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.dshml-section-fields > .dshml-section-btn {
+  height: var(--dshml-section-field-height);
+}
+
+@container dshml-settings (max-width: 420px) {
+  .dshml-section-manual .dshml-section-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dshml-section-manual .dshml-section-fields > .dshml-section-btn {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+@container dshml-settings (max-width: 320px) {
+  .dshml-section-manual .dshml-section-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .dshml-section-field {
   display: flex;
   flex-direction: column;
@@ -744,7 +829,7 @@ export const DSHML_UI_CSS: string = `
 .dshml-section-input {
   box-sizing: border-box;
   width: 100%;
-  height: 30px;
+  height: var(--dshml-section-field-height);
   padding: 0 9px;
   border: 0.5px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.14));
   border-radius: var(--dsw-radius-sm, 6px);
@@ -880,6 +965,11 @@ export const DSHML_UI_CSS: string = `
   pointer-events: none;
 }
 
+.dshml-picker-custom-grid {
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  align-items: start;
+}
+
 .dshml-picker-custom-cell {
   position: relative;
   min-width: 0;
@@ -889,53 +979,68 @@ export const DSHML_UI_CSS: string = `
   width: 100%;
 }
 
-/* The pencil is always visible at a low opacity so a custom icon is editable
-   without hunting for an invisible hit area; hover/focus brings it up. */
-.dshml-picker-custom-edit {
-  position: absolute;
-  top: 2px;
-  right: 2px;
+.dshml-picker-custom-actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 4px 0;
+}
+
+.dshml-picker-custom-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--dsw-alias-bg-layer-1, #ffffff);
-  color: var(--dsw-alias-label-tertiary, #8b93a3);
-  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.14));
-  opacity: 0.7;
+  border-radius: var(--dsw-radius-sm, 6px);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #5c6472);
   cursor: pointer;
   transition:
-    opacity var(--ds-transition-duration-fast, 120ms) var(--ds-ease-in-out, ease),
     color var(--ds-transition-duration-fast, 120ms) var(--ds-ease-in-out, ease),
     background-color var(--ds-transition-duration-fast, 120ms) var(--ds-ease-in-out, ease);
 }
 
-.dshml-picker-custom-cell:hover .dshml-picker-custom-edit,
-.dshml-picker-custom-edit:focus-visible {
-  opacity: 1;
-}
-
-.dshml-picker-custom-edit:hover {
+.dshml-picker-custom-action:hover:not(:disabled) {
   background: var(--dsw-alias-bg-layer-2, #f5f6f8);
   color: var(--dsw-alias-state-business-primary, #5686fe);
 }
 
-.dshml-picker-custom-edit:focus-visible {
+.dshml-picker-custom-delete:hover:not(:disabled) {
+  color: var(--dsw-alias-state-error-primary, #d92d20);
+}
+
+.dshml-picker-custom-action:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #5686fe));
 }
 
-.dshml-picker-custom-edit:disabled {
+.dshml-picker-custom-action:disabled {
   opacity: 0.3;
   cursor: default;
 }
 
-.dshml-picker-custom-edit > svg {
+.dshml-picker-custom-action > svg {
   display: block;
+}
+
+.dshml-picker-dialog-confirm {
+  width: min(400px, 100%);
+}
+
+.dshml-picker-delete-body {
+  padding-top: 0;
+}
+
+.dshml-picker-delete-body .dshml-custom-danger-actions {
+  justify-content: flex-end;
+}
+
+.dshml-picker-delete-body .dshml-custom-danger-text {
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-primary, #1c1f26);
 }
 
 .dshml-picker-create {
