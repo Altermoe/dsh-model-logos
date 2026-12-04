@@ -4039,45 +4039,182 @@ async function browserDriver(config: DriverConfig): Promise<void> {
 
         const appearancePanel = q('[data-dshml-appearance-settings]', host);
         if (!appearancePanel) throw new Error('Missing appearance settings');
-        const field = (name: string): HTMLSelectElement | null =>
-          q<HTMLSelectElement>('[data-dshml-appearance-field="' + name + '"]', appearancePanel);
-        const scope = q<HTMLSelectElement>('[data-dshml-appearance-icon]', appearancePanel);
-        const chooseAppearance = async (select: HTMLSelectElement | null, value: string): Promise<void> => {
-          if (!select || !Array.from(select.options).some((option) => option.value === value)) {
-            throw new Error('Missing appearance option: ' + value);
+        const field = (name: string): HTMLButtonElement | null =>
+          q<HTMLButtonElement>('button[role="combobox"][data-dshml-appearance-field="' + name + '"]', appearancePanel);
+        const scope = q<HTMLButtonElement>('button[role="combobox"][data-dshml-appearance-icon]', appearancePanel);
+        const appearanceMenu = (button: HTMLButtonElement): HTMLElement | null => {
+          const listboxId = button.getAttribute('aria-controls');
+          if (listboxId === null || button.getAttribute('aria-expanded') !== 'true') return null;
+          return q('#' + CSS.escape(listboxId) + '[role="listbox"]');
+        };
+        const activeAppearanceOption = (button: HTMLButtonElement): HTMLElement | null => {
+          const optionId = button.getAttribute('aria-activedescendant');
+          return optionId === null ? null : q('#' + CSS.escape(optionId) + '[role="option"]', appearanceMenu(button));
+        };
+        const chooseAppearance = async (button: HTMLButtonElement | null, value: string): Promise<void> => {
+          if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') {
+            throw new Error('Appearance control is unavailable');
           }
-          select.value = value;
-          select.dispatchEvent(new Event('change', { bubbles: true }));
-          await waitFor(() => !select.disabled && select.value === value);
+          button.click();
+          const listbox = await waitFor(() => appearanceMenu(button));
+          if (!listbox) throw new Error('Missing appearance menu');
+          const option = qa('[role="option"]', listbox).find((entry) => entry.dataset.value === value);
+          if (!option) throw new Error('Missing appearance option: ' + value);
+          option.click();
+          const updated = await waitFor(
+            () =>
+              !button.disabled &&
+              button.getAttribute('aria-disabled') !== 'true' &&
+              button.dataset.value === value &&
+              button.getAttribute('aria-expanded') === 'false',
+          );
+          if (!updated) throw new Error('Appearance selection did not update: ' + value);
         };
         const preview = (): SVGSVGElement | null => q<SVGSVGElement>('.dshml-section-mark svg', appearancePanel);
         const initialSectionWidth = host.style.width;
         host.style.width = '320px';
         const narrowBounds = appearancePanel.getBoundingClientRect();
-        const selects = qa('select', appearancePanel).map((element) => element.getBoundingClientRect());
+        const controls = qa('button[role="combobox"]', appearancePanel).map((element) =>
+          element.getBoundingClientRect(),
+        );
         add(
           'the appearance editor lays its four controls in one column in a narrow Settings panel',
           true,
-          selects.length === 4 &&
-            selects.every(
+          controls.length === 4 &&
+            controls.every(
               (box, index) =>
                 box.width > 0 &&
                 box.left >= narrowBounds.left &&
                 box.right <= narrowBounds.right &&
-                (index === 0 || box.top >= (selects[index - 1]?.bottom ?? 0)),
+                (index === 0 || box.top >= (controls[index - 1]?.bottom ?? 0)),
             ),
-          selects.map((box) => ({ left: box.left, top: box.top, width: box.width })),
+          controls.map((box) => ({ left: box.left, top: box.top, width: box.width })),
         );
         host.style.width = initialSectionWidth;
         add(
           'appearance defaults to original colors on a plate at the default size',
           true,
-          field('plate')?.value === 'tile' && field('color')?.value === 'brand' && field('size')?.value === 'default',
+          field('plate')?.dataset.value === 'tile' &&
+            field('color')?.dataset.value === 'brand' &&
+            field('size')?.dataset.value === 'default' &&
+            q('select', appearancePanel) === null,
           preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
         );
         await chooseAppearance(field('plate'), 'none');
-        await chooseAppearance(field('color'), 'mono');
+
+        const color = field('color');
+        if (!color || !scope) throw new Error('Appearance dropdown triggers did not render');
+        const pressColor = (key: string): void => {
+          color.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        };
+        color.focus();
+        pressColor('ArrowDown');
+        const colorMenu = await waitFor(() => appearanceMenu(color));
+        if (!colorMenu) throw new Error('Arrow Down did not open the Color menu');
+        if (activeAppearanceOption(color)?.dataset.value !== 'mono') pressColor('ArrowDown');
+        const activeMono = await waitFor(() => activeAppearanceOption(color)?.dataset.value === 'mono');
+        pressColor('ArrowUp');
+        const activeBrand = await waitFor(() => activeAppearanceOption(color)?.dataset.value === 'brand');
+        pressColor('ArrowDown');
+        await waitFor(() => activeAppearanceOption(color)?.dataset.value === 'mono');
+        add(
+          'the appearance dropdown separates keyboard navigation from the selected value',
+          true,
+          activeMono === true &&
+            activeBrand === true &&
+            document.activeElement === color &&
+            color.getAttribute('aria-expanded') === 'true' &&
+            q('[role="option"][aria-selected="true"]', colorMenu)?.dataset.value === 'brand' &&
+            color.dataset.value === 'brand',
+          'active=' + activeAppearanceOption(color)?.dataset.value + ', selected=' + color.dataset.value,
+        );
+        const beforeEscape = H.mutateCalls.length;
+        pressColor('Escape');
+        const closedOnEscape = await waitFor(() => color.getAttribute('aria-expanded') === 'false');
+        add(
+          'Escape closes an appearance dropdown and keeps focus and the original selection',
+          true,
+          closedOnEscape === true &&
+            document.activeElement === color &&
+            color.dataset.value === 'brand' &&
+            H.mutateCalls.length === beforeEscape,
+          'expanded=' + color.getAttribute('aria-expanded') + ', value=' + color.dataset.value,
+        );
+        pressColor('ArrowDown');
+        await waitFor(() => appearanceMenu(color));
+        if (activeAppearanceOption(color)?.dataset.value !== 'mono') pressColor('ArrowDown');
+        await waitFor(() => activeAppearanceOption(color)?.dataset.value === 'mono');
+        pressColor('Enter');
+        const colorSaved = await waitFor(
+          () => color.dataset.value === 'mono' && color.getAttribute('aria-disabled') !== 'true',
+        );
+        add(
+          'Enter selects the active appearance option and closes the dropdown',
+          true,
+          colorSaved === true && color.getAttribute('aria-expanded') === 'false',
+          'value=' + color.dataset.value + ', expanded=' + color.getAttribute('aria-expanded'),
+        );
         await chooseAppearance(field('size'), 'large');
+
+        const initialHostStyle = host.style.cssText;
+        try {
+          host.style.width = '320px';
+          host.style.left = Math.max(0, window.innerWidth - 323) + 'px';
+          host.style.top = Math.max(0, window.innerHeight - scope.getBoundingClientRect().bottom - 8) + 'px';
+          scope.click();
+          const scopeMenu = await waitFor(() => {
+            const listbox = appearanceMenu(scope);
+            return visible(listbox) ? listbox : null;
+          });
+          const menuBox = scopeMenu?.getBoundingClientRect();
+          const scopeOptions = scopeMenu ? qa('[role="option"]', scopeMenu) : [];
+          const canScroll =
+            scopeMenu !== null &&
+            [scopeMenu, ...qa('*', scopeMenu)].some(
+              (element) =>
+                /auto|scroll/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight,
+            );
+          add(
+            'the long appearance scope menu fits inside the viewport and scrolls near the bottom edge',
+            true,
+            menuBox !== undefined &&
+              menuBox.left >= 0 &&
+              menuBox.right <= window.innerWidth &&
+              menuBox.top >= 0 &&
+              menuBox.bottom <= window.innerHeight &&
+              menuBox.bottom <= scope.getBoundingClientRect().top &&
+              scopeOptions.length > 100 &&
+              canScroll,
+            'options=' + scopeOptions.length + ', bounds=' + JSON.stringify(menuBox),
+          );
+          scope.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+          const lastOption = await waitFor(() => {
+            const active = activeAppearanceOption(scope);
+            return active === scopeOptions.at(-1) ? active : null;
+          });
+          const lastBox = lastOption?.getBoundingClientRect();
+          add(
+            'End navigates to the last brand and scrolls it into view while keeping focus on the trigger',
+            true,
+            !!lastBox &&
+              !!menuBox &&
+              lastBox.top >= menuBox.top &&
+              lastBox.bottom <= menuBox.bottom + 1 &&
+              document.activeElement === scope &&
+              scope.dataset.value === '',
+            'active=' + lastOption?.dataset.value + ', scroll top=' + scopeMenu?.scrollTop,
+          );
+          document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          const closedOutside = await waitFor(() => scope.getAttribute('aria-expanded') === 'false');
+          add(
+            'a pointer click outside dismisses the appearance menu without changing its value',
+            true,
+            closedOutside === true && scope.dataset.value === '',
+            'expanded=' + scope.getAttribute('aria-expanded'),
+          );
+        } finally {
+          host.style.cssText = initialHostStyle;
+        }
         const globalPreview = preview();
         const plate = globalPreview?.querySelector('.dshml-art-plate');
         add(
@@ -4118,7 +4255,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         add(
           'a brand can override color while inheriting the global plate',
           true,
-          field('plate')?.value === '' &&
+          field('plate')?.dataset.value === '' &&
             preview()?.dataset.dshmlPlate === 'none' &&
             preview()?.dataset.dshmlColor === undefined &&
             field('size') === null,
@@ -4129,14 +4266,16 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         add(
           'a brand can restore inherited color without clearing its own plate choice',
           true,
-          field('plate')?.value === 'tile' &&
+          field('plate')?.dataset.value === 'tile' &&
             !!preview() &&
             preview()?.dataset.dshmlPlate === undefined &&
             preview()?.dataset.dshmlColor === 'mono',
           preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
         );
         q<HTMLButtonElement>('[data-dshml-appearance-reset]', appearancePanel)?.click();
-        const restored = await waitFor(() => field('plate')?.value === '' && preview()?.dataset.dshmlPlate === 'none');
+        const restored = await waitFor(
+          () => field('plate')?.dataset.value === '' && preview()?.dataset.dshmlPlate === 'none',
+        );
         add(
           'resetting the brand restores both global choices',
           true,

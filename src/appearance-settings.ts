@@ -1,5 +1,6 @@
-import type { ChangeEvent, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { DSHML_APPEARANCE_OPTIONS, dshmlStyledBrandSvg } from './appearance';
+import { DshmlAppearanceSelect } from './appearance-select';
 import { dshmlBrandName, dshmlT } from './i18n';
 import { LOGOS } from './logos';
 import { dshmlClearBrandAppearance, dshmlSetAppearance } from './overrides';
@@ -8,7 +9,6 @@ import type { DshmlAppearance, DshmlAppearanceDefaults } from './types';
 
 const BRANDS = Object.entries(LOGOS).toSorted(([a], [b]) => a.localeCompare(b));
 
-/** One native scope selector keeps every built-in accessible by keyboard, including vendor/model aliases. */
 export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; writable: boolean }): ReactElement {
   const [key, setKey] = React.useState('');
   const [pending, setPending] = React.useState(false);
@@ -32,49 +32,41 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
 
   function fieldSelect(field: keyof DshmlAppearanceDefaults): ReactElement {
     const stored = global || field === 'size' ? appearance[field] : (override?.[field] ?? '');
-    const options: ReactElement[] = DSHML_APPEARANCE_OPTIONS[field].map((value) =>
-      h('option', { key: value, value }, dshmlT('appearance.' + value)),
-    );
+    const options: { value: string; label: string }[] = DSHML_APPEARANCE_OPTIONS[field].map((value) => ({
+      value,
+      label: dshmlT('appearance.' + value),
+    }));
     if (!global) {
-      options.unshift(
-        h(
-          'option',
-          { key: 'inherit', value: '' },
-          dshmlT('appearance.inherit', { value: dshmlT('appearance.' + appearance[field]) }),
-        ),
-      );
+      options.unshift({
+        value: '',
+        label: dshmlT('appearance.inherit', { value: dshmlT('appearance.' + appearance[field]) }),
+      });
     }
-    return h('label', { key: field, className: 'dshml-section-field' }, [
-      h('span', { key: 'label', className: 'dshml-section-field-label' }, dshmlT('appearance.' + field)),
-      h(
-        'select',
-        {
-          key: 'select',
-          className: 'dshml-section-input',
-          value: stored,
-          disabled,
-          'data-dshml-appearance-field': field,
-          onChange(event: ChangeEvent<HTMLSelectElement>) {
-            const value = event.currentTarget.value;
-            void save(() => dshmlSetAppearance(field, value || null, key || null));
-          },
-        },
-        options,
-      ),
-    ]);
+    return h(DshmlAppearanceSelect, {
+      key: field,
+      label: dshmlT('appearance.' + field),
+      value: stored,
+      disabled: !props.writable,
+      busy: pending,
+      hook: { 'data-dshml-appearance-field': field },
+      groups: [{ options }],
+      onChange(value: string) {
+        void save(() => dshmlSetAppearance(field, value || null, key || null));
+      },
+    });
   }
 
-  const brandGroups = (['vendor', 'model'] as const).map((group) =>
-    h(
-      'optgroup',
-      { key: group, label: dshmlT(group === 'vendor' ? 'picker.vendors' : 'picker.models') },
-      BRANDS.filter(([, logo]) => logo.group === group).map(([brand, logo]) => {
+  const brandGroups = [
+    { options: [{ value: '', label: dshmlT('appearance.global') }] },
+    ...(['vendor', 'model'] as const).map((group) => ({
+      label: dshmlT(group === 'vendor' ? 'picker.vendors' : 'picker.models'),
+      options: BRANDS.filter(([, logo]) => logo.group === group).map(([brand, logo]) => {
         const name = dshmlBrandName(brand, logo.title);
         const label = appearance.icons[brand] ? dshmlT('appearance.customized', { name }) : name;
-        return h('option', { key: brand, value: brand }, label);
+        return { value: brand, label };
       }),
-    ),
-  );
+    })),
+  ];
   const previewAppearance = global ? { ...appearance, icons: {} } : appearance;
   const previews = (global ? ['openai', 'google'] : [key]).map((brand) => {
     const logo = LOGOS[brand];
@@ -96,24 +88,19 @@ export function DshmlAppearanceSettings(props: { appearance: DshmlAppearance; wr
         ...previews,
       ]),
       h('div', { key: 'fields', className: 'dshml-section-fields' }, [
-        h('label', { key: 'scope', className: 'dshml-section-field' }, [
-          h('span', { key: 'label', className: 'dshml-section-field-label' }, dshmlT('appearance.scope')),
-          h(
-            'select',
-            {
-              key: 'select',
-              className: 'dshml-section-input',
-              value: key,
-              disabled: pending,
-              'data-dshml-appearance-icon': '1',
-              onChange(event: ChangeEvent<HTMLSelectElement>) {
-                setKey(event.currentTarget.value);
-                setFailed(false);
-              },
-            },
-            [h('option', { key: 'global', value: '' }, dshmlT('appearance.global')), ...brandGroups],
-          ),
-        ]),
+        h(DshmlAppearanceSelect, {
+          key: 'scope',
+          label: dshmlT('appearance.scope'),
+          value: key,
+          busy: pending,
+          hook: { 'data-dshml-appearance-icon': '1' },
+          groups: brandGroups,
+          minMenuWidth: 224,
+          onChange(value: string) {
+            setKey(value);
+            setFailed(false);
+          },
+        }),
         fieldSelect('plate'),
         fieldSelect('color'),
         global

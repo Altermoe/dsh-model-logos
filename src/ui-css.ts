@@ -778,6 +778,66 @@ export const DSHML_UI_CSS: string = `
     color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 24%, transparent);
 }
 
+.dshml-appearance-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dshml-appearance-select[aria-expanded="true"] {
+  border-color: var(--dsw-alias-state-business-primary, #4176e6);
+}
+
+.dshml-appearance-select[aria-expanded="true"] .dshml-combo-chevron {
+  transform: rotate(180deg);
+}
+
+.dshml-appearance-select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dshml-appearance-select[aria-disabled="true"]:not(:disabled) {
+  cursor: progress;
+}
+
+.dshml-appearance-menu {
+  position: fixed;
+  inset: auto;
+  z-index: 1001;
+  box-sizing: border-box;
+  margin: 0;
+  overscroll-behavior: contain;
+  box-shadow: var(--dsw-shadow-lv3, 0 10px 30px rgba(16, 20, 28, 0.18));
+}
+
+.dshml-appearance-menu .dshml-combo-item {
+  box-sizing: border-box;
+  justify-content: space-between;
+  min-height: 30px;
+  font-size: 13px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+.dshml-appearance-menu .dshml-combo-item > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.dshml-appearance-menu-heading {
+  margin: 4px 0 2px;
+  padding: 3px 8px;
+  border-radius: var(--dsw-radius-sm, 6px);
+  background: var(--dsw-alias-menu-group-header-fill, var(--dsw-alias-bg-layer-2, #f5f6f8));
+  color: var(--dsw-alias-label-secondary, #5c6472);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .dshml-section-error {
   margin: 0;
   font-size: 12px;

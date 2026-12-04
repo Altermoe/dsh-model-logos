@@ -56,6 +56,7 @@ class FakeComponent {
   }
 }
 
+let nextFakeId = 0;
 const fakeReact = {
   createElement,
   Component: FakeComponent,
@@ -66,6 +67,8 @@ const fakeReact = {
     () => {},
   ],
   useEffect: (): void => {},
+  useLayoutEffect: (): void => {},
+  useId: (): string => 'fake-id-' + nextFakeId++,
   useMemo: <T>(factory: () => T): T => factory(),
   useCallback: <T>(callback: T): T => callback,
   useRef: <T>(value: T): { current: T } => ({ current: value }),
