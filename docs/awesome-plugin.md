@@ -32,6 +32,11 @@ icon: https://raw.githubusercontent.com/Altermoe/dsh-model-logos/main/assets/ico
 # tarball: https://github.com/Altermoe/dsh-model-logos/releases/latest/download/dsh-model-logos.tgz
 ```
 
+**This block is the target copy, not the live source.** The card text that dshmarket renders
+comes from the `description` field of the upstream entry in awesome-dsh-plugin; changing this
+document (or `package.json`, or `locale/*.json`) leaves every card unchanged. §9 records the PR
+that moves the live copy.
+
 Field notes:
 
 - `url` matches the public repository exactly, including owner casing; CI fetches
@@ -193,6 +198,8 @@ path, publish to npm (preferred) or attach a prebuilt tarball — **done in v0.5
    `data/plugins/Altermoe__dsh-model-logos.yml` on branch `add-dsh-model-logos` of the existing
    fork `Altermoe/awesome-dsh-plugin`, created from a fork main synced to upstream. — **merged
    2026-11-05T17:09Z**: the entry is live upstream and the generated README lists the plugin.
+   Later copy or category changes are a fresh one-file PR against the same entry (§9); they do
+   not reopen this submission.
 8. If a maintainer applies `held: author`, push the fixes to the same branch and leave one
    comment describing them; do not open a new PR. — not applicable; the PR merged without the label.
 
@@ -332,3 +339,40 @@ per `provider + model` override picker persisted in the DSH settings document.
   `rev=87a8d30c5166`) and the `CI` workflow on the pushed `main` commit. No listing
   re-push: the merged entry carries no version and the catalog follows npm on its daily
   refresh.
+
+## 9. Updating the listed copy
+
+Every storefront card — [dshmarket](https://github.com/dsh-market/dsh-market), the
+[awesome-dsh-plugin](https://awesome-dsh-plugin.com/p/Altermoe/dsh-model-logos/) pages, and the
+market index published as `dsh-plugin-catalog` — renders the `description` object of the
+upstream entry.
+Nothing in this repository feeds it. dsh-market's own README says the market application is the
+renderer rather than the catalog, asks plugin authors not to open entries there, and its site
+build mirrors `awesome-dsh-plugin.com/plugins.json` into `data/market-index.json`. A PR against
+dsh-market therefore cannot change a card.
+
+The first submission was [#11938](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/11938)
+(merged 2026-11-05). The commits that shortened the copy (`602a685`) and added the fish sign-off
+(`b605b80`) on 2026-12-03 changed only this document, so the live card kept the original long
+text — which is why it still looked unchanged. The corrected copy from §1 went upstream in
+[PR #21523](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/21523), opened
+2026-12-07, again a one-file diff touching only our own entry. Until a maintainer merges it and
+the site rebuild lands, dshmarket keeps the old text.
+
+Update procedure, under the same rules as §5 item 7 but scoped to our file:
+
+1. Sync the fork's `main` with `awesome-dsh-plugin/awesome-dsh-plugin` and branch from it; a
+   stale fork is the usual reason a description PR carries unrelated entries.
+2. Edit only `data/plugins/Altermoe__dsh-model-logos.yml`. `description.en` is required,
+   `description.zh` is optional; keep one line per language, single-quoted, ending with a
+   period, and claim nothing the code cannot back — no counts, versions or superlatives.
+3. Commit, push the branch to `Altermoe/awesome-dsh-plugin`, and open one PR. Do not edit the
+   generated `README.md` / `README.zh.md`; the maintainers regenerate them on merge, and a
+   hand-regenerated README is the common cause of a stuck PR.
+4. After merge nothing else is required: the push triggers the site build, which refreshes
+   `plugins.json`, `index.json` and the published `dsh-plugin-catalog`, and the in-app market
+   re-fetches `plugins.json` on every open. Until that rebuild lands, a card can still show the
+   previous text.
+
+The next copy change follows the same loop: update §1 first, then send the one-file PR and record
+its number and outcome here. Editing only this document is a no-op for the marketplace.
