@@ -821,3 +821,11 @@ that recorded them, not from the current build.
   `verify`) and the release asset packed with `pnpm pack` all name the release
   commit, which changes only `package.json`, this record and
   `docs/awesome-plugin.md` §8.
+- **The 0.10.1 release run.** The host range is now `>=0.3.0-rc.1 <0.4.0-0`.
+  The RC1 fixture covers provider badges, account-only models and Settings row
+  controls. `pnpm run verify` passed all 224 tests across 15 files, checked the
+  110 artwork keys and their rankings, rebuilt both entry points and verified
+  artifact freshness. `pnpm run verify:dom` passed all 223 assertions in headless
+  Edge with a byte-identical copy of the release bundle. `pnpm run verify:live`
+  confirmed that DSH 0.3.0-rc.1 served the current build. `pnpm run preview`
+  generated both design sheets and reproduced the checked-in appearance preview.

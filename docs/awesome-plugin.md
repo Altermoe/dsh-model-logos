@@ -340,6 +340,14 @@ per `provider + model` override picker persisted in the DSH settings document.
   `rev=87a8d30c5166`) and the `CI` workflow on the pushed `main` commit. No listing
   re-push: the merged entry carries no version and the catalog follows npm on its daily
   refresh.
+- **v0.10.1** (2026-12-14) — [npm](https://www.npmjs.com/package/dsh-model-logos/v/0.10.1)
+  and [GitHub](https://github.com/Altermoe/dsh-model-logos/releases/tag/v0.10.1).
+  **Requires DSH `>=0.3.0-rc.1 <0.4.0-0`.** Users on DSH 0.2.x should stay on
+  v0.10.0. The model picker now refreshes account-only models when credentials or
+  hosts change and shows localized provider badges. In Settings, icons follow the
+  correct provider and leave the host's validation and disabled controls intact.
+  The release notes include the SHA-256 of `dsh-model-logos.tgz` and the npm
+  integrity value. The existing marketplace entry follows npm automatically.
 
 ## 9. Updating the listed copy
 
