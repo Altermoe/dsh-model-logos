@@ -9,7 +9,7 @@ module graph, a real bundler, a linter/formatter pair and a test runner.
 | Concern             | Tool                                                                                              | Where                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Runtime             | Node.js ≥ 24.22.2 (the Brotli decoder fix landed in 24.22.1, so older 24.x is not acceptable)     | `package.json` (`engines`)              |
-| DSH host            | `>=0.2.2-alpha.3 <0.3.0-0` — the range dshmarket and the host gate read                           | `package.json` (`engines.dsh`)          |
+| DSH host            | `>=0.3.0-rc.1 <0.4.0-0` — the range read by the host and dshmarket                                | `package.json` (`engines.dsh`)          |
 | Language            | TypeScript 7 (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`) | `tsconfig.json`                         |
 | Package manager     | pnpm 12 (pinned by `packageManager`; lockfile committed)                                          | `package.json`, `pnpm-workspace.yaml`   |
 | Bundle + host build | esbuild (programmatic API)                                                                        | `scripts/build.ts`                      |
@@ -363,7 +363,7 @@ that recorded them, not from the current build.
   both write paths.
 - Bundle tests load the generated `client.js` in a DOM/React stand-in and check the
   label contribution (slot, priority −1, override rendering, letter and none
-  sentinels, the shipped release badge, the localized official brand name in the
+  sentinels, localized catalog badges, the localized official brand name in the
   zh locale), the label stylesheet (the composer's 20px mark, the 22px Settings
   base, the 36px picker preview, and the flex-centred label with no paint offset),
   the settings-section registration, and

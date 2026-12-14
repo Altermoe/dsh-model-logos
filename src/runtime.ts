@@ -11,6 +11,7 @@
  * working in a host whose loader does not expose it.
  */
 import type * as ReactNamespace from 'react';
+import type { ModelIdentity } from './types';
 
 /** The bundle factory's `require` (injected by `window.__ModuleLoader__`). */
 declare const require: (id: string) => unknown;
@@ -31,6 +32,17 @@ export const React: ReactModule = getReact();
 
 /** `React.createElement`, the factory this bundle renders with (no JSX). */
 export const h = React.createElement;
+
+type CatalogBadgeTag = ReactNamespace.ComponentType<{
+  tone: NonNullable<ModelIdentity['badge']>['tone'];
+  className: string;
+  children?: ReactNamespace.ReactNode;
+}>;
+
+/** Read the host's Tag primitive when a catalog entry supplies a badge. */
+export function getCatalogBadgeTag(): CatalogBadgeTag {
+  return (require('@deepseek-ai/dsh-client-ui-primitives') as { Tag: CatalogBadgeTag }).Tag;
+}
 
 /** Minimal React root returned by `react-dom/client` `createRoot()`. */
 export interface ReactRoot {

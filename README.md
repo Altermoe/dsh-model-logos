@@ -55,8 +55,8 @@ The verification harness renders these examples from the shipped page markup.
   When the composer runs out of room for text, the compact button uses the same
   model's mark and falls back to the built-in symbol if no mark is set.
   Clicks, search, check marks and reasoning-effort labels stay with the built-in
-  selector. The label contribution reproduces the model name and the built-in
-  release badge.
+  selector. The label shows the model name and any localized badge supplied by
+  the host catalog.
 - **Settings → Models** — every provider row and provider editor title keeps a
   reserved mark seat: the vendor logo on official channels, empty width on
   hand-declared ones. That seat is a button: clicking it opens the icon picker in
@@ -236,10 +236,9 @@ approval is needed:
 dsh plugin --profile web add dsh-model-logos
 ```
 
-The plugin requires DSH **0.2.2-alpha.3** or newer (below 0.3.0): the Settings
-decoration relies on the dialog markup that release line introduced, and the
-`engines.dsh` range in `package.json` makes DSH refuse an older host before the
-plugin loads.
+This checkout requires **DSH 0.3.0-rc.1 or later in the 0.3.x line**. It uses
+the host's model catalog service and Settings markup. DSH checks the installed
+package's `engines.dsh` range before loading it.
 
 Alternatively, add the public repository directly. A source install builds the
 plugin on your machine — the tracked `prepare` script runs `pnpm run build` — so

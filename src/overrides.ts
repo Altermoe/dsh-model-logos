@@ -10,9 +10,9 @@
  *
  * The catalog joins the provider directory, the settings-document model lists
  * (`llm-pi-ai`, `llm-deepseek`) and the Host-generation catalog exposed by
- * `remote.session.modelCatalog()`. The last source is what gives a signed-in
- * `deepseek-account` route (whose models live in the account listing, not in a
- * settings namespace) its per-model rows on the Model icons page.
+ * `remote.models.catalog()`. The live
+ * catalog supplies the signed-in `deepseek-account` model rows on the Model
+ * icons page because the account listing lives outside the settings document.
  *
  * Persistence: the Host plugin's Config declares the volatile `modelIcons`,
  * `providerIcons` and `customIcons` fields, so the settings document mirror
@@ -66,11 +66,12 @@ import {
 } from './appearance';
 import { LOGOS } from './logos';
 import { React } from './runtime';
-import { dshmlBrandName, dshmlT, dshmlSetLang } from './i18n';
+import { dshmlBrandName, dshmlLang, dshmlT, dshmlSetLang } from './i18n';
 import type {
   CatalogModel,
   CatalogProvider,
   CatalogState,
+  CatalogText,
   ConfigForm,
   ConfigFormSnapshot,
   ConfigFormsService,
@@ -92,8 +93,8 @@ import type {
   ProviderIconResolution,
   ProviderOverrideDocument,
   RemoteLlmService,
+  RemoteModelsService,
   RemoteService,
-  RemoteSessionService,
   SettingsNamespaceView,
   VendorMark,
 } from './types';
@@ -145,9 +146,8 @@ let dshmlCatalogTimer: ReturnType<typeof setTimeout> | null = null;
 /** Latest catalog refresh sequence, so an older read never wins. */
 let dshmlCatalogGeneration = 0;
 /** Services captured while mounting. */
-let dshmlRemoteService: RemoteService | null = null;
 let dshmlRemoteLlm: RemoteLlmService | null = null;
-let dshmlRemoteSession: RemoteSessionService | null = null;
+let dshmlRemoteModels: RemoteModelsService | null = null;
 let dshmlConfigFormsService: ConfigFormsService | null = null;
 
 /**
@@ -832,7 +832,7 @@ function dshmlModelsFromView(view: SettingsNamespaceView | null | undefined): Ds
   return out;
 }
 
-/** One provider group read from `remote.session.modelCatalog()`. */
+/** One provider group read from the live Host catalog. */
 interface DshmlLiveCatalogGroup {
   providerId: string;
   displayName: string;
@@ -840,14 +840,14 @@ interface DshmlLiveCatalogGroup {
 }
 
 /**
- * Read the Host-generation model catalog (`session.modelCatalog()`) into the
+ * Read the Host-generation model catalog into the
  * same `{providerId, modelId, name}` rows the settings-document readers produce.
  *
  * This is the only source for routes whose catalog is not stored in settings:
  * `deepseek-account` keeps its models in the account listing, so without this
  * reader the Model icons page could show the provider row but never a model row
  * to pick an icon for. Unknown shapes degrade to an empty list.
- * @param catalog - raw `modelCatalog()` answer (host-shaped, so unbounded).
+ * @param catalog - raw live catalog answer (host-shaped, so unbounded).
  */
 function dshmlLiveCatalogGroups(catalog: unknown): DshmlLiveCatalogGroup[] {
   const groups: DshmlLiveCatalogGroup[] = [];
@@ -890,7 +890,7 @@ interface DshmlCatalogEntry {
  * @param views - settings-document namespaces (`llm-pi-ai`, `llm-deepseek`, …).
  * @param overrides - persisted model overrides.
  * @param providerOverrides - persisted provider overrides.
- * @param live - `session.modelCatalog()` answer: models that have no settings entry.
+ * @param live - live Host catalog answer: models that have no settings entry.
  */
 function dshmlBuildCatalog(
   directory: unknown,
@@ -993,7 +993,7 @@ function dshmlBuildCatalog(
 export async function dshmlRefreshCatalog(): Promise<void> {
   const generation = ++dshmlCatalogGeneration;
   const llm = dshmlRemoteLlm;
-  const session = dshmlRemoteSession;
+  const models = dshmlRemoteModels;
   const configForms = dshmlConfigFormsService;
   const hadProviders = dshmlCatalogState().providers.length > 0;
   let directory: unknown = [];
@@ -1005,9 +1005,9 @@ export async function dshmlRefreshCatalog(): Promise<void> {
   // its models only through this catalog; a failed read is an optional
   // enrichment and leaves the settings-sourced catalog usable.
   const liveRead = (async (): Promise<unknown> => {
-    if (session === null || typeof session.modelCatalog !== 'function') return null;
+    if (models === null || typeof models.catalog !== 'function') return null;
     try {
-      return dshmlUnwrapRemote(await session.modelCatalog()) ?? null;
+      return dshmlUnwrapRemote(await models.catalog()) ?? null;
     } catch (error) {
       warnings.push(dshmlErrorMessage(error));
       return null;
@@ -1138,45 +1138,62 @@ function dshmlMountRemoteLlmScope(scope: DshContext): () => void {
   };
 }
 
-/** Wire the Host-generation model catalog (`remote.session` projected namespace). */
-function dshmlMountRemoteSessionScope(scope: DshContext): () => void {
-  const session = dshmlServiceOf(scope, 'remote.session');
-  if (session === undefined) return function noop() {};
-  const service = session as RemoteSessionService;
-  dshmlRemoteSession = service;
+/** Read the Host-generation catalog from the models service while its scope is mounted. */
+function dshmlMountRemoteModelsScope(scope: DshContext): () => void {
+  const models = dshmlServiceOf(scope, 'remote.models') as RemoteModelsService | undefined;
+  if (models === undefined) return function noop() {};
+  dshmlRemoteModels = models;
   dshmlScheduleCatalogRefresh(0);
   return function cleanup() {
-    if (dshmlRemoteSession === service) dshmlRemoteSession = null;
+    if (dshmlRemoteModels !== models) return;
+    dshmlRemoteModels = null;
+    // Discard a pending answer from the retired endpoint and recompute with the remaining sources.
+    dshmlCatalogGeneration++;
+    dshmlScheduleCatalogRefresh(0);
   };
 }
 
-/** Wire forwarded topology events from the remote root service. */
+/** Refresh on the same model, settings and credential events as the Host selector. */
 function dshmlMountRemoteScope(scope: DshContext): () => void {
-  const remote = dshmlServiceOf(scope, 'remote');
-  if (remote === undefined) return function noop() {};
-  const service = remote as RemoteService;
-  dshmlRemoteService = service;
-  let offEvent: (() => void) | null = null;
-  try {
-    if (typeof service.$on === 'function') {
-      offEvent = dshmlDisposerOf(service.$on('llm/adapters-updated', () => dshmlScheduleCatalogRefresh(120)));
-    }
-  } catch {
-    // Older hosts: the mirror subscription still refreshes the catalog.
-  }
-  if (offEvent === null && typeof scope.on === 'function') {
+  const service = dshmlServiceOf(scope, 'remote') as RemoteService | undefined;
+  if (service === undefined) return function noop() {};
+  const refresh = () => dshmlScheduleCatalogRefresh(120);
+  const disposers: Array<() => void> = [];
+  for (const event of [
+    'llm/adapters-updated',
+    'llm/models-updated',
+    'settings/document-updated',
+    'credentials/record-updated',
+    'credentials/reference-updated',
+  ]) {
     try {
-      const off = dshmlDisposerOf(scope.on('llm/adapters-updated', () => dshmlScheduleCatalogRefresh(120)));
-      if (off !== null) offEvent = off;
+      const off = typeof service.$on === 'function' ? service.$on(event, refresh) : scope.on?.(event, refresh);
+      const dispose = dshmlDisposerOf(off);
+      if (dispose !== null) disposers.push(dispose);
     } catch {
-      // Ignore an unavailable event bus.
+      // A missing event leaves the other catalog subscriptions active.
     }
   }
+  const offReset = dshmlDisposerOf(
+    scope.on?.('connection/reset', () => {
+      dshmlCatalogGeneration++;
+      dshmlPublishCatalog({ status: 'loading', providers: [], error: null });
+      dshmlScheduleCatalogRefresh(0);
+    }),
+  );
+  if (offReset !== null) disposers.push(offReset);
   dshmlScheduleCatalogRefresh(0);
   return function cleanup() {
-    if (dshmlRemoteService === service) dshmlRemoteService = null;
-    if (offEvent !== null) offEvent();
+    for (const dispose of disposers) dispose();
   };
+}
+
+let dshmlLocale: LocaleService | null = null;
+
+/** Resolve provider-supplied text with the same fallback chain as the host selector. */
+export function dshmlCatalogText(text: CatalogText): string {
+  if (typeof text === 'string') return text;
+  return dshmlLocale?.resolveText?.(text) ?? text[dshmlLang()] ?? text.en;
 }
 
 /** Wire the DSH locale service so copy follows the app language. */
@@ -1184,6 +1201,7 @@ function dshmlMountLocaleScope(scope: DshContext): () => void {
   const locale = dshmlServiceOf(scope, 'locale');
   if (locale === undefined) return function noop() {};
   const service = locale as LocaleService;
+  dshmlLocale = service;
   const apply = () => {
     let active: unknown = null;
     try {
@@ -1204,6 +1222,7 @@ function dshmlMountLocaleScope(scope: DshContext): () => void {
   apply();
   const off = typeof service.subscribe === 'function' ? dshmlDisposerOf(service.subscribe(apply)) : null;
   return function cleanup() {
+    if (dshmlLocale === service) dshmlLocale = null;
     if (off !== null) off();
   };
 }
@@ -1220,7 +1239,7 @@ export function dshmlMountIconStore(ctx: DshContext): void {
     ['configForms', dshmlMountSettingsScope],
     ['remote', dshmlMountRemoteScope],
     ['remote.llm', dshmlMountRemoteLlmScope],
-    ['remote.session', dshmlMountRemoteSessionScope],
+    ['remote.models', dshmlMountRemoteModelsScope],
   ];
   for (const [service, wire] of scopes) {
     try {

@@ -60,13 +60,21 @@ export interface Identity {
 /** Provider identity (route id + display name). */
 export type ProviderIdentity = Identity;
 
-/** Model identity (catalog id + display name). */
-export type ModelIdentity = Identity;
+/** Provider-supplied catalog text, localized through the host's fallback chain. */
+export type CatalogText = string | { readonly en: string; readonly [locale: string]: string };
+
+/** Model identity as supplied to the composer slot. */
+export interface ModelIdentity extends Identity {
+  readonly badge?: {
+    readonly text: CatalogText;
+    readonly tone: 'neutral' | 'info' | 'success' | 'warning';
+  };
+}
 
 /** One `conversation.input.model.label` slot occurrence. */
 export interface ModelLabelInput {
   readonly provider?: Identity | null;
-  readonly model?: Identity | null;
+  readonly model?: ModelIdentity | null;
   readonly placement?: string | null;
   readonly selected?: boolean | null;
 }
@@ -352,23 +360,15 @@ export interface RemoteLlmService {
   listProviders?(): Promise<unknown>;
 }
 
-/**
- * The `remote.session` projected namespace.
- *
- * `modelCatalog()` is the Host-generation list of every currently routable
- * provider and model — the same catalog the composer selector reads. It is the
- * only client-visible source for routes whose models are not stored in a
- * settings document (the signed-in `deepseek-account` listing), so the Model
- * icons page merges it into its catalog.
- */
-export interface RemoteSessionService {
-  modelCatalog?(): Promise<unknown>;
+/** Host-wide catalog published by the `remote.models` service. */
+export interface RemoteModelsService {
+  catalog?(): Promise<unknown>;
 }
 
 /** The `remote` root service (event forwarding + projected namespaces). */
 export interface RemoteService {
   llm?: RemoteLlmService;
-  session?: RemoteSessionService;
+  models?: RemoteModelsService;
   $on?(event: string, handler: () => void): unknown;
 }
 
@@ -380,6 +380,7 @@ export interface LocaleSnapshot {
 
 /** The `locale` client service. */
 export interface LocaleService {
+  resolveText?(text: CatalogText): string;
   getSnapshot?(): LocaleSnapshot | null;
   subscribe?(listener: () => void): (() => void) | void;
 }

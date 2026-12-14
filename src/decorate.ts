@@ -41,16 +41,8 @@ const DSHML_CHEVRON_SVG =
 /** The settings dialog root. */
 const DSHML_SETTINGS_ROOT = '[data-shortcut-modal="settings"]';
 
-/**
- * The plugin's own Settings page (`settings.section`).
- *
- * That page draws the mark of every row itself, so this decorator must leave it
- * alone. Its rows are leaf-span name headers with no action buttons beside them —
- * exactly the shape the editor-title rule accepts — and the seat the pass would
- * insert lands in the name's column flex, i.e. a second icon stacked above the
- * name instead of one beside it.
- */
-const DSHML_SECTION_ROOT = '[data-dshml-section="1"]';
+// The Models section renders this outlet even when no plugin contributes to it.
+const DSHML_MODELS_FOOTER = DSHML_SETTINGS_ROOT + ' div[class$="_section"] > [data-slot="settings.models.footer"]';
 
 /** Last text this module wrote into each inserted element (the combobox face). */
 const dshmlWrittenText = new WeakMap<Element, string>();
@@ -96,16 +88,21 @@ function dshmlRendersSettingsRoot(record: MutationRecord): boolean {
   return false;
 }
 
-/** Localized aria-label prefixes the shipped Models page writes on its rows. */
-const DSHML_ACTION_LABEL = /^(?:Edit|Delete|编辑|删除)\s/i;
-const DSHML_MODEL_ID_LABEL = /^(?:Model ID|模型\s*ID|模型ID)\s+\d+$/i;
-const DSHML_MODEL_NAME_LABEL = /^(?:Display name|显示名称)\s+\d+$/i;
-
-// Since 0.2.3-alpha.3, folded model rows show text instead of inputs. The
-// host's CSS modules keep the local class name after a build-specific hash.
-const DSHML_MODEL_SUMMARY = '[data-row-key] > div > div[class$="_modelSummary"]';
-const DSHML_MODEL_SUMMARY_ID = ':scope > span[class$="_modelSummaryId"]:not([data-unnamed])';
-const DSHML_MODEL_SUMMARY_NAME = ':scope > span[class$="_modelSummaryName"]';
+// DSH CSS modules compile to [hash]_[local]. Limit each local name to the
+// relationship in ModelsSection, ProviderEditor and ModelRow that owns it.
+const DSHML_ROW_NAME = '[class$="_rowHead"] > [class$="_rowIdentity"] > span[class$="_rowName"]';
+const DSHML_EDITOR_TITLE =
+  ':is([class$="_editor"], [class$="_addBlock"]) > [class$="_editorHeader"] > span[class$="_editorTitle"]';
+const DSHML_CATALOG_PANEL = '[id$="-catalog-panel"]';
+const DSHML_CUSTOM_PANEL = '[id$="-custom-panel"]';
+const DSHML_ADD_CARD = ':scope > div[class$="_addBlock"] > div[class$="_addCard"]';
+const DSHML_PROVIDER_SELECT = ':scope > div[class$="_field"] > select';
+const DSHML_MODEL_GRID = 'div[class$="_modelEntry"] > div[class$="_modelRow"]';
+const DSHML_MODEL_SUMMARY = '[data-row-key] > div[class$="_modelRow"] > div[class$="_modelSummary"]';
+// The expanded grid starts with the ID label. Its generated class contains a
+// trailing space; only the name label has a second, nonempty class token.
+const DSHML_MODEL_ID = ':scope > label:first-of-type > input';
+const DSHML_MODEL_NAME = ':scope > label[class$="_modelName"] > input';
 
 /** One provider or model identity as resolved for a settings-page row. */
 interface RowIdentity {
@@ -117,12 +114,6 @@ interface RowIdentity {
 interface ModelRowIdentity {
   provider: RowIdentity;
   model: RowIdentity;
-}
-
-/** Provider owning one element (route id plus its catalog entry, when known). */
-interface OwnerProvider {
-  providerId: string;
-  entry: CatalogProvider | null;
 }
 
 /** The custom provider combobox painted over one native <select>. */
@@ -146,7 +137,7 @@ interface DecorState {
   timer: ReturnType<typeof setTimeout> | null;
   combo: ProviderCombo | null;
   lastRoot: Element | null;
-  summaryObserver: MutationObserver;
+  identityObserver: MutationObserver;
 }
 
 /**
@@ -204,34 +195,22 @@ function dshmlCatalogProvidersNow(): readonly CatalogProvider[] {
   return Array.isArray(catalog.providers) ? catalog.providers : [];
 }
 
-/** Current provider route ids, for re-resolving a row identity on click. */
-function dshmlCatalogProviderIdsNow(): ReadonlySet<string> {
-  return new Set(dshmlCatalogProvidersNow().map((entry) => entry.providerId));
-}
-
-/** Localized display names the shipped Models page substitutes for some routes. */
-const DSHML_DISPLAY_ALIASES: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  // The Models page renders the account row with its own localized label
-  // (`t("deepSeekAccount")`), not the directory's English display name.
-  'deepseek-account': ['DeepSeek Account', 'DeepSeek 账号'],
-});
-
 /** Read the display name of a provider row / editor title element. */
 function dshmlTextOf(element: Element | null): string {
   return element !== null ? String(element.textContent ?? '').trim() : '';
 }
 
-/** Find the provider identity whose display name an element shows. */
-function dshmlProviderForText(providers: readonly CatalogProvider[], text: string): CatalogProvider | null {
-  for (const entry of providers) {
-    if (entry.displayName === text) return entry;
-  }
-  if (text === '') return null;
-  for (const entry of providers) {
-    const aliases = DSHML_DISPLAY_ALIASES[entry.providerId];
-    if (aliases !== undefined && aliases.includes(text)) return entry;
-  }
-  return null;
+/** An open editor can disambiguate providers that share a display name by their route. */
+function dshmlProviderForName(target: Element, providers: readonly CatalogProvider[]): CatalogProvider | null {
+  const identity = target.parentElement;
+  const route = dshmlTextOf(identity?.querySelector(':scope > span[class$="_editorRoute"]') ?? null);
+  // DSH localizes the account row independently of the directory. Only that
+  // row renders accountStatus, including in languages the plugin does not ship.
+  const providerId = identity?.querySelector(':scope > span[class$="_accountStatus"]') ? 'deepseek-account' : route;
+  if (providerId !== '') return providers.find((entry) => entry.providerId === providerId) ?? null;
+  const name = dshmlTextOf(target);
+  const matching = providers.filter((entry) => entry.displayName === name);
+  return matching.length === 1 ? (matching[0] ?? null) : null;
 }
 
 /** Whether a provider entry is an official channel (vendor mark eligible). */
@@ -422,7 +401,7 @@ function dshmlBindSeat(seat: HTMLButtonElement, target: Element): void {
  * @param target - the provider name / editor title the seat precedes.
  */
 function dshmlOpenSeatPicker(seat: HTMLButtonElement, target: Element): void {
-  const entry = dshmlProviderForSeat(target, seat);
+  const entry = dshmlProviderForName(target, dshmlCatalogProvidersNow());
   if (entry === null) return;
   dshmlOpenIconPicker({
     scope: 'provider',
@@ -433,161 +412,39 @@ function dshmlOpenSeatPicker(seat: HTMLButtonElement, target: Element): void {
   });
 }
 
-/**
- * Resolve the provider identity of the seat before one name element.
- *
- * The seat's own `data-dshml-seat-provider` is authoritative once the directory
- * resolved the owner; otherwise the name text is mapped through the directory (this
- * is how the localized `deepseek-account` alias resolves). Never guesses from an id
- * the seat does not carry.
- * @param target - the provider name / editor title element.
- * @param seat - the seat button preceding it.
- */
-function dshmlProviderForSeat(target: Element, seat: HTMLButtonElement): CatalogProvider | null {
-  const providers = dshmlCatalogProvidersNow();
-  const resolvedId = seat.dataset.dshmlSeatProvider ?? null;
-  if (resolvedId !== null && resolvedId !== '') {
-    return providers.find((entry) => entry.providerId === resolvedId) ?? null;
-  }
-  // An inert seat never reaches here (a disabled button dispatches no click); the
-  // text lookup is the safety net for a seat whose id was dropped by page state.
-  return dshmlProviderForText(providers, dshmlTextOf(target));
-}
-
-/** Drop a seat this module inserted before `target` (it is no longer a name seat). */
-function dshmlRemoveSeatBefore(target: Element): void {
-  const seat = dshmlSeatBefore(target);
-  if (seat !== null) seat.remove();
-}
-
-/** Whether a text element is a provider row name (has row action buttons beside it). */
-function dshmlIsRowName(element: Element): boolean {
-  const identity = element.parentElement;
-  const head = identity === null ? null : identity.parentElement;
-  if (head === null) return false;
-  const buttons = head.querySelectorAll<HTMLButtonElement>('button[aria-label]');
-  for (const button of buttons) {
-    if (DSHML_ACTION_LABEL.test(button.getAttribute('aria-label') ?? '')) return true;
-  }
-  return false;
-}
-
-/** Whether a text element is an editor title (inside a header block, no action buttons). */
-function dshmlIsEditorTitle(element: Element): boolean {
-  const header = element.parentElement;
-  if (header === null) return false;
-  // Only the page's own buttons count: the seat inserted before the title is a
-  // button carrying an aria-label too, and counting it would make the header look
-  // like a saved row's (with actions) on every pass after the first.
-  for (const button of header.querySelectorAll<HTMLButtonElement>('button[aria-label]')) {
-    if (button.closest('[data-dshml-owner="1"]') === null) return false;
-  }
-  // Count the page's own children only: the 22px mark seat inserted before the
-  // title must not make the header look like a different kind of block on the
-  // next pass (that would stop the seat from being refreshed).
-  let pageChildren = 0;
-  for (const child of header.children) {
-    if (child.getAttribute('data-dshml-owner') !== '1') pageChildren += 1;
-  }
-  return pageChildren <= 2 && element.tagName === 'SPAN';
-}
-
-/** Locate a provider <select> anywhere inside `node` (used while climbing a model row). */
-function dshmlFindProviderSelectIn(node: Element | null, providerIds: ReadonlySet<string>): HTMLSelectElement | null {
-  if (node === null) return null;
-  for (const select of node.querySelectorAll<HTMLSelectElement>('select')) {
-    const options = [...select.options];
-    if (options.length > 0 && options.every((option) => providerIds.has(option.value))) return select;
-  }
-  return null;
-}
-
-/** Locate the hand-declared provider id input ("Provider ID" / "提供方 ID"). */
-function dshmlFindProviderIdInput(node: Element | null): HTMLInputElement | null {
-  if (node === null) return null;
-  for (const input of node.querySelectorAll<HTMLInputElement>('input[aria-label]')) {
-    const label = input.getAttribute('aria-label') ?? '';
-    if (/^(?:Provider ID|提供方\s*ID|提供方ID)$/i.test(label.trim())) return input;
-  }
-  return null;
-}
-
-/** Locate the provider identity that owns one element (model row / editor card). */
-function dshmlOwnerProvider(
-  element: Element,
-  providers: readonly CatalogProvider[],
-  providerIds: ReadonlySet<string>,
-): OwnerProvider | null {
-  let node: Element | null = element;
-  for (let depth = 0; node !== null && depth < 12; depth += 1) {
-    const select = dshmlFindProviderSelectIn(node, providerIds);
-    if (select !== null && providerIds.has(select.value)) {
-      return { providerId: select.value, entry: providers.find((entry) => entry.providerId === select.value) ?? null };
-    }
-    // Hand-declared (custom API) cards name the route in a free-text field.
-    const idInput = dshmlFindProviderIdInput(node);
-    if (idInput !== null && idInput.value.trim() !== '') {
-      const providerId = idInput.value.trim();
-      return { providerId, entry: providers.find((entry) => entry.providerId === providerId) ?? null };
-    }
-    if (node.tagName === 'LI') {
-      for (const span of node.querySelectorAll<HTMLSpanElement>('span')) {
-        if (span.childElementCount !== 0 || span.parentElement?.matches(DSHML_MODEL_SUMMARY)) continue;
-        const text = dshmlTextOf(span);
-        if (text === '') continue;
-        const entry = dshmlProviderForText(providers, text);
-        if (entry !== null) return { providerId: entry.providerId, entry };
-      }
-      break;
-    }
-    node = node.parentElement;
-  }
-  return null;
-}
-
-/** The `Display name` / `显示名称` input inside one model-row scope, when present. */
-function dshmlModelNameInput(scope: ParentNode): HTMLInputElement | null {
-  for (const input of scope.querySelectorAll<HTMLInputElement>('input[aria-label]')) {
-    if (DSHML_MODEL_NAME_LABEL.test(input.getAttribute('aria-label') ?? '')) return input;
-  }
-  return null;
-}
-
-function dshmlIsModelIdInput(input: HTMLInputElement): boolean {
-  return DSHML_MODEL_ID_LABEL.test(input.getAttribute('aria-label') ?? '');
-}
-
-/** Read the display name of a model with editable fields. */
-function dshmlModelInputName(row: HTMLElement): string {
-  // The 0.2.2-alpha.3+ Models page wraps every field in its own column-flex
-  // `.modelField` label, so the decorated row (the model-ID field) no longer
-  // contains the display-name input. Fall back to the enclosing per-model
-  // container, but only when it holds exactly this one model-ID field: a broader
-  // ancestor could reach another row's name.
-  let nameInput = dshmlModelNameInput(row);
-  if (nameInput === null && row.parentElement !== null) {
-    const scope = row.parentElement;
-    const idInputs = [...scope.querySelectorAll<HTMLInputElement>('input[aria-label]')].filter(dshmlIsModelIdInput);
-    if (idInputs.length === 1) nameInput = dshmlModelNameInput(scope);
-  }
-  return nameInput?.value.trim() ?? '';
-}
-
-/** Build model identity data for one folded summary or editable row. */
-function dshmlModelIdentity(
-  row: HTMLElement,
-  providers: readonly CatalogProvider[],
-  providerIds: ReadonlySet<string>,
-): ModelRowIdentity | null {
-  const idInput = [...row.querySelectorAll<HTMLInputElement>('input[aria-label]')].find(dshmlIsModelIdInput);
-  const modelId = idInput?.value.trim() ?? dshmlTextOf(row.querySelector(DSHML_MODEL_SUMMARY_ID));
+/** Resolve the model only inside its saved card or the add panel that owns it. */
+function dshmlModelIdentity(grid: HTMLElement, providers: readonly CatalogProvider[]): ModelRowIdentity | null {
+  const idField = grid.querySelector<HTMLInputElement>(DSHML_MODEL_ID);
+  const summary = grid.querySelector(DSHML_MODEL_SUMMARY);
+  const modelId =
+    idField?.value.trim() ??
+    dshmlTextOf(summary?.querySelector(':scope > span[class$="_modelSummaryId"]:not([data-unnamed])') ?? null);
   if (modelId === '') return null;
-  const owner = dshmlOwnerProvider(row, providers, providerIds);
-  if (owner === null) return null;
+  const card = grid.closest('li, ' + DSHML_CATALOG_PANEL + ', ' + DSHML_CUSTOM_PANEL);
+  if (card === null) return null;
+  let providerId: string;
+  if (card.matches(DSHML_CATALOG_PANEL)) {
+    providerId = card.querySelector<HTMLSelectElement>(DSHML_PROVIDER_SELECT)?.value ?? '';
+  } else if (card.matches(DSHML_CUSTOM_PANEL)) {
+    // CustomProviderCard gives the route input this locale-independent example.
+    providerId =
+      card
+        .querySelector<HTMLInputElement>(
+          ':scope > [class$="_editor"] [class$="_field"] > input[placeholder="acme-gateway"]',
+        )
+        ?.value.trim() ?? '';
+  } else {
+    const name =
+      card.querySelector(':scope > ' + DSHML_ROW_NAME) ?? card.querySelector(':scope > ' + DSHML_EDITOR_TITLE);
+    providerId = name === null ? '' : (dshmlProviderForName(name, providers)?.providerId ?? '');
+  }
+  if (providerId === '') return null;
+  const entry = providers.find((candidate) => candidate.providerId === providerId);
   const modelName =
-    idInput === undefined ? dshmlTextOf(row.querySelector(DSHML_MODEL_SUMMARY_NAME)) : dshmlModelInputName(row);
+    grid.querySelector<HTMLInputElement>(DSHML_MODEL_NAME)?.value.trim() ??
+    dshmlTextOf(summary?.querySelector(':scope > span[class$="_modelSummaryName"]') ?? null);
   return {
-    provider: { id: owner.providerId, name: owner.entry?.displayName ?? owner.providerId },
+    provider: { id: providerId, name: entry?.displayName ?? providerId },
     model: { id: modelId, name: modelName || modelId },
   };
 }
@@ -599,27 +456,23 @@ function dshmlModelIdentity(
  * In the folded summary it stays inside the existing text grid cell, beside
  * the ID and clear of the grip and action buttons.
  */
-function dshmlDecorateModelRows(
-  root: Element,
-  providers: readonly CatalogProvider[],
-  providerIds: ReadonlySet<string>,
-): void {
-  const rows = new Set(root.querySelectorAll<HTMLElement>(DSHML_MODEL_SUMMARY));
-  for (const input of root.querySelectorAll<HTMLInputElement>('input[aria-label]')) {
-    if (!dshmlIsModelIdInput(input)) continue;
-    if (input.parentElement !== null) rows.add(input.parentElement);
-  }
-  for (const row of rows) {
+function dshmlDecorateModelRows(root: Element, providers: readonly CatalogProvider[]): void {
+  for (const grid of root.querySelectorAll<HTMLElement>(DSHML_MODEL_GRID)) {
+    if (grid.closest('[data-slot^="settings.models."]')) continue;
+    const row =
+      grid.querySelector<HTMLElement>(DSHML_MODEL_SUMMARY) ??
+      grid.querySelector<HTMLInputElement>(DSHML_MODEL_ID)?.parentElement;
+    if (row == null) continue;
     if (row.dataset.dshmlModelRow !== '1') {
       row.dataset.dshmlModelRow = '1';
     }
-    const identity = dshmlModelIdentity(row, providers, providerIds);
+    const identity = dshmlModelIdentity(grid, providers);
     let button = row.querySelector<HTMLButtonElement>(':scope > [data-dshml-kind="model"]');
     if (button === null) {
       button = dshmlModelButton(null, function onOpenPicker(anchor) {
         // Resolve on click: the catalogue may have arrived after this seat was
         // inserted, and the row's text or inputs may have changed since the last pass.
-        const current = dshmlModelIdentity(row, dshmlCatalogProvidersNow(), dshmlCatalogProviderIdsNow());
+        const current = dshmlModelIdentity(grid, dshmlCatalogProvidersNow());
         if (current === null) return;
         dshmlOpenIconPicker({
           providerId: current.provider.id,
@@ -639,65 +492,23 @@ function dshmlDecorateModelRows(
 /**
  * Reserve and fill the 22px mark seat before provider-row names and editor titles.
  *
- * Runs on every decoration pass: the seat is created before the catalog can name
- * the provider (a saved row is recognisable from its Edit/Delete actions), filled
- * when the directory resolves an official channel, and left as empty reserved
- * width for hand-declared providers — so a name never moves when a mark appears.
+ * Create the seat before the directory can name the provider. A catalog match
+ * fills it for an official channel; hand-declared providers keep the same
+ * reserved width so neither name moves when the directory arrives.
  * @param root - the settings dialog root.
  * @param providers - current provider directory.
  */
 function dshmlDecorateProviderNames(root: Element, providers: readonly CatalogProvider[]): void {
-  const loading = dshmlCatalogState().status === 'loading';
-  // Dedupe by parent element: a row's name span and an editor title span can
-  // carry the same text (catalog display names equal route ids in practice), and
-  // they live under different parents — text-keyed dedupe would skip the second.
-  const seenParents = new WeakSet<HTMLElement>();
-  for (const span of root.querySelectorAll<HTMLSpanElement>('span')) {
-    if (span.childElementCount !== 0) continue;
-    if (span.parentElement?.matches(DSHML_MODEL_SUMMARY)) continue;
-    // Never decorate our own inserted UI (the combobox menu reuses plain spans).
-    if (span.closest('[data-dshml-owner="1"]') !== null) continue;
-    // The Model icons page owns its marks: an extra seat here would duplicate the
-    // row's icon above its name. A hot reload can leave a seat from the previous
-    // build inside that page, so drop one if it is there.
-    if (span.closest(DSHML_SECTION_ROOT) !== null) {
-      dshmlRemoveSeatBefore(span);
-      continue;
-    }
-    const text = dshmlTextOf(span);
-    if (text === '') continue;
-    const isRowName = dshmlIsRowName(span);
-    const isEditorTitle = dshmlIsEditorTitle(span);
-    if (!isRowName && !isEditorTitle) continue;
-    const parent = span.parentElement;
-    if (parent === null || seenParents.has(parent)) continue;
-    const entry = dshmlProviderForText(providers, text);
-    if (entry !== null) {
-      // Official channels fill the seat; declared providers keep it empty.
-      seenParents.add(parent);
-      dshmlDecorateVendorSeat(span, entry);
-      continue;
-    }
-    if (loading === true && isRowName) {
-      // Directory not resolved yet: reserve the seat now so the saved provider
-      // row's name cannot jump when its mark arrives. Editor titles are not
-      // guessed structurally — before the directory names the provider, a
-      // two-child header block is indistinguishable from a field label.
-      seenParents.add(parent);
-      dshmlDecorateVendorSeat(span, null);
-      continue;
-    }
-    // A stale seat can only be left by a name element that changed role.
-    dshmlRemoveSeatBefore(span);
+  for (const name of root.querySelectorAll(
+    'li > ' + DSHML_ROW_NAME + ', li > ' + DSHML_EDITOR_TITLE + ', ' + DSHML_CATALOG_PANEL + ' > ' + DSHML_EDITOR_TITLE,
+  )) {
+    if (name.closest('[data-slot^="settings.models."]')) continue;
+    dshmlDecorateVendorSeat(name, dshmlProviderForName(name, providers));
   }
 }
 
 /** Build the custom provider combobox for one native <select>. */
-function dshmlBuildCombo(
-  select: HTMLSelectElement,
-  providers: readonly CatalogProvider[],
-  onSelect: (value: string) => void,
-): ProviderCombo {
+function dshmlBuildCombo(select: HTMLSelectElement, onSelect: (value: string) => void): ProviderCombo {
   const wrapper = document.createElement('div');
   wrapper.className = 'dshml-combo';
   wrapper.dataset.dshmlOwner = '1';
@@ -734,10 +545,12 @@ function dshmlBuildCombo(
   // option when an appearance or icon override arrives from the settings store.
   let menuIconState = dshmlIconState();
   const sync = (): void => {
+    if (button.disabled !== select.disabled) button.disabled = select.disabled;
+    if (select.disabled) close(false);
     const options = [...select.options];
     const selected = options.find((option) => option.selected) ?? options[0];
     const value = selected !== undefined ? selected.value : '';
-    const entry = providers.find((candidate) => candidate.providerId === value) ?? null;
+    const entry = dshmlCatalogProvidersNow().find((candidate) => candidate.providerId === value) ?? null;
     const vendor =
       entry !== null && dshmlIsOfficial(entry)
         ? dshmlVendorMark(value, entry.displayName, true)
@@ -798,6 +611,7 @@ function dshmlBuildCombo(
   };
 
   const choose = (value: string): void => {
+    if (select.disabled) return;
     if (select.value !== value) {
       select.value = value;
       select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -853,7 +667,7 @@ function dshmlBuildCombo(
   };
 
   const open = (): void => {
-    if (combo.open) return;
+    if (combo.open || select.disabled) return;
     buildMenu();
     sync();
     combo.open = true;
@@ -935,78 +749,49 @@ function dshmlRestoreSelect(select: HTMLSelectElement): void {
   delete select.dataset.dshmlPrevAria;
 }
 
-/** Find the provider <select> in the add card, if any. */
-function dshmlFindProviderSelect(root: Element, providerIds: ReadonlySet<string>): HTMLSelectElement | null {
-  const selects = [...root.querySelectorAll<HTMLSelectElement>('select')];
-  for (const select of selects) {
-    const options = [...select.options];
-    if (options.length === 0) continue;
-    if (options.every((option) => providerIds.has(option.value))) return select;
-  }
-  return null;
-}
-
-/** Decorate (or refresh) the provider select of the add card. */
-function dshmlDecorateProviderSelect(
-  root: Element,
-  state: DecorState,
-  providers: readonly CatalogProvider[],
-  providerIds: ReadonlySet<string>,
-): void {
-  const select = dshmlFindProviderSelect(root, providerIds);
-  const existing = root.querySelector<HTMLElement>('[data-dshml-owner="1"][data-dshml-combo="1"]');
-  if (select === null) {
-    if (existing !== null) existing.remove();
-    state.combo = null;
-    return;
-  }
-  if (state.combo !== null && state.combo.select === select && select.isConnected) {
-    state.combo.sync();
-    return;
-  }
+/** Decorate the catalog draft's select; a custom draft can stay mounted beside it. */
+function dshmlDecorateProviderSelect(root: Element | null, state: DecorState): void {
+  const panel = root?.querySelector(DSHML_ADD_CARD + ' > ' + DSHML_CATALOG_PANEL);
+  const select = panel?.querySelector<HTMLSelectElement>(DSHML_PROVIDER_SELECT) ?? null;
   if (state.combo !== null) {
+    if (select === state.combo.select && state.combo.wrapper.previousElementSibling === select) {
+      state.combo.sync();
+      return;
+    }
     state.combo.wrapper.remove();
     dshmlRestoreSelect(state.combo.select);
     state.combo = null;
   }
+  if (select === null) return;
   dshmlHideSelect(select);
-  const combo = dshmlBuildCombo(select, providers, () => dshmlScheduleDecorate(state));
+  const combo = dshmlBuildCombo(select, () => dshmlScheduleDecorate(state));
   combo.wrapper.dataset.dshmlCombo = '1';
   select.insertAdjacentElement('afterend', combo.wrapper);
   state.combo = combo;
-  // Keep several combos impossible: any older wrapper is removed.
-  for (const stale of root.querySelectorAll<HTMLElement>('[data-dshml-owner="1"][data-dshml-combo="1"]')) {
-    if (stale !== combo.wrapper) stale.remove();
-  }
 }
 
 /** One decoration pass. */
 function dshmlDecorate(state: DecorState): void {
   if (state.disposed) return;
-  const root = document.querySelector(DSHML_SETTINGS_ROOT);
+  const root = document.querySelector(DSHML_MODELS_FOOTER)?.parentElement ?? null;
   if (state.lastRoot !== root) {
     state.lastRoot = root;
-    state.summaryObserver.disconnect();
-    // React can reuse a summary span and update its text in place. Watch only
-    // Settings for those updates so transcript changes do not trigger this pass.
+    state.identityObserver.disconnect();
+    // React can update name text, the summary's unnamed flag and the native
+    // select's disabled state in place. Observe them only inside Models.
     if (root !== null) {
-      state.summaryObserver.observe(root, { subtree: true, characterData: true, attributeFilter: ['data-unnamed'] });
+      state.identityObserver.observe(root, {
+        subtree: true,
+        characterData: true,
+        attributeFilter: ['data-unnamed', 'disabled'],
+      });
     }
   }
-  const catalog = dshmlCatalogState();
-  const providers: readonly CatalogProvider[] = Array.isArray(catalog.providers) ? catalog.providers : [];
-  const providerIds = new Set(providers.map((entry) => entry.providerId));
-  if (root === null) {
-    if (state.combo !== null) {
-      dshmlRestoreSelect(state.combo.select);
-      state.combo.wrapper.remove();
-      state.combo = null;
-    }
-    return;
-  }
+  dshmlDecorateProviderSelect(root, state);
+  if (root === null) return;
+  const providers = dshmlCatalogProvidersNow();
   dshmlDecorateProviderNames(root, providers);
-  dshmlDecorateModelRows(root, providers, providerIds);
-  dshmlDecorateProviderSelect(root, state, providers, providerIds);
+  dshmlDecorateModelRows(root, providers);
 }
 
 /** Debounced schedule. */
@@ -1079,10 +864,14 @@ export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
     timer: null,
     combo: null,
     lastRoot: null,
-    summaryObserver: new MutationObserver((records) => {
+    identityObserver: new MutationObserver((records) => {
       const changed = records.some(({ target }) => {
         const span = target instanceof Element ? target : target.parentElement;
-        return span?.parentElement?.matches(DSHML_MODEL_SUMMARY) === true;
+        return (
+          span === state.combo?.select ||
+          span?.parentElement?.matches(DSHML_MODEL_SUMMARY) === true ||
+          !!span?.matches(DSHML_ROW_NAME + ', ' + DSHML_EDITOR_TITLE + ', span[class$="_editorRoute"]')
+        );
       });
       if (changed) dshmlDecorate(state);
     }),
@@ -1135,7 +924,7 @@ export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
     if (dshmlActiveDecorState === state) dshmlActiveDecorState = null;
     if (state.timer !== null) clearTimeout(state.timer);
     observer.disconnect();
-    state.summaryObserver.disconnect();
+    state.identityObserver.disconnect();
     document.removeEventListener('input', onInput, true);
     document.removeEventListener('change', onChange, true);
     document.removeEventListener('pointerdown', onPointerDown, true);

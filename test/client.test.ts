@@ -4,7 +4,7 @@
  *
  *  - the composer model label (still priority -1) draws the mark + catalog name,
  *    honours persisted per-model overrides (`brand`, `letter`, `none`) and keeps
- *    the shipped 1017 release badge;
+ *    the provider-supplied catalog badge;
  *  - the "Model icons" settings section and its navigation icon share id `model-logos`;
  *  - the apply() disposers remove the injected stylesheet, restore the document
  *    listeners and disconnect the decoration observer.
@@ -13,7 +13,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { CatalogText, ModelIdentity } from '../src/types';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT = resolve(ROOT, 'client.js');
@@ -381,7 +382,7 @@ interface ContextOptions {
   missing?: string[];
   /** Active DSH locale (`en` unless a test forces another language). */
   lang?: string;
-  /** Provider groups the fake `remote.session.modelCatalog()` advertises. */
+  /** Provider groups returned by the live catalog endpoint. */
   liveGroups?: unknown[];
   /** Settings-document namespaces the fake mirror exposes to the catalog reader. */
   namespaces?: unknown[];
@@ -429,12 +430,7 @@ function createContext({
     ...(playback === undefined ? {} : { playback }),
   });
   const mirror = createMirror(namespaces);
-  const session = {
-    modelCatalog: async () => ({
-      groups: liveGroups,
-      failures: [],
-    }),
-  };
+  const models = { catalog: vi.fn(async () => ({ ok: true, value: { groups: liveGroups, failures: [] } })) };
   const services: Record<string, unknown> = {
     configForms: { get: (id: string) => (id === 'dsh-model-logos' ? form : form), describe: () => mirror },
     remote: {
@@ -446,13 +442,18 @@ function createContext({
         ],
         listProviders: async () => [{ id: 'deepseek-account', name: 'DeepSeek Account' }],
       },
-      session,
+      models,
       settings: { mutate: async () => true },
-      $on: () => () => {},
+      $on(event: string, handler: () => void): () => void {
+        const off = () => {};
+        events.push({ event, handler, off });
+        return off;
+      },
     },
-    'remote.session': session,
+    'remote.models': models,
     locale: {
       getSnapshot: () => ({ active: lang }),
+      resolveText: (text: CatalogText) => (typeof text === 'string' ? text : (text[lang] ?? text.en)),
       subscribe: () => () => {},
     },
   };
@@ -504,7 +505,7 @@ function createContext({
       },
     },
   };
-  return { ctx, registrations, injectedSlots, effects, disposers, events, form, mirror };
+  return { ctx, registrations, injectedSlots, effects, disposers, events, form, mirror, models };
 }
 
 /** The loader definition `client.js` hands to `window.__ModuleLoader__.load`. */
@@ -541,6 +542,7 @@ function loadClient(options: ContextOptions = {}) {
   const moduleExports = loadBundleExports(
     definition.factory((id: string) => {
       if (id === 'react') return fakeReact;
+      if (id === '@deepseek-ai/dsh-client-ui-primitives') return { Tag: 'host-tag' };
       if (id === 'react-dom/client') {
         return { createRoot: () => ({ render(): void {}, unmount(): void {} }) };
       }
@@ -613,7 +615,7 @@ function diagnostics(): Diagnostics {
 
 interface LabelProps {
   provider?: { id?: string; name?: string } | null;
-  model?: { id?: string; name?: string } | null;
+  model?: ModelIdentity | null;
   placement?: string;
   selected?: boolean;
   [key: string]: unknown;
@@ -729,12 +731,12 @@ describe('generated client bundle', () => {
     expect(tree.props['data-dshml-section'], 'the page root must carry the plugin-owned marker').toBe('1');
   });
 
-  it('merges the live session catalog so account models get their own rows', async () => {
+  it('merges the live models catalog so account models get their own rows', async () => {
     // `deepseek-account` keeps its models in the account listing, not in a
     // settings document: the directory names the provider, but only the
     // Host-generation catalog can name its models. Without this merge the Model
     // icons page could never offer a per-model row for it.
-    const { registrations } = loadClient({
+    const { registrations, models } = loadClient({
       namespaces: [
         {
           ns: 'llm-deepseek',
@@ -761,6 +763,7 @@ describe('generated client bundle', () => {
       ],
     });
     await diagnostics().refreshCatalog();
+    expect(models.catalog).toHaveBeenCalledTimes(1);
     const catalog = diagnostics().catalog();
     const official = catalog.providers.find((provider) => provider.providerId === 'deepseek-official');
     // A settings-document model keeps its configured name and comes first; the
@@ -785,6 +788,52 @@ describe('generated client bundle', () => {
       texts.some((text) => text.includes('deepseek-flash')),
       'the account model id must render on its row',
     ).toBe(true);
+  });
+
+  it('reloads listing-only account models when the Host model list changes', async () => {
+    vi.useFakeTimers();
+    try {
+      const liveGroups: unknown[] = [];
+      const { events, models } = loadClient({ liveGroups });
+      await vi.runAllTimersAsync();
+      expect(models.catalog).toHaveBeenCalledTimes(1);
+      liveGroups.push({ id: 'deepseek-account', name: 'DeepSeek Account', models: [{ id: 'new-account-model' }] });
+      const update = events.find(({ event }) => event === 'llm/models-updated')?.handler;
+      if (typeof update !== 'function') throw new Error('missing model catalog event subscription');
+      update();
+      await vi.runAllTimersAsync();
+      expect(models.catalog).toHaveBeenCalledTimes(2);
+      const account = diagnostics()
+        .catalog()
+        .providers.find(({ providerId }) => providerId === 'deepseek-account');
+      expect(account?.models.map(({ modelId }) => modelId)).toEqual(['new-account-model']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('discards the in-flight model catalog when the Host connection resets', async () => {
+    vi.useFakeTimers();
+    try {
+      const liveGroups = [{ id: 'previous-host', models: [{ id: 'previous-model' }] }];
+      const { events } = loadClient({ liveGroups });
+      await vi.runAllTimersAsync();
+      const pending = diagnostics().refreshCatalog();
+      const reset = events.find(({ event }) => event === 'connection/reset')?.handler;
+      if (typeof reset !== 'function') throw new Error('missing connection reset subscription');
+      reset();
+      await pending;
+      expect(diagnostics().catalog()).toMatchObject({ status: 'loading', providers: [] });
+      liveGroups.splice(0, 1, { id: 'next-host', models: [{ id: 'next-model' }] });
+      await vi.runAllTimersAsync();
+      expect(
+        diagnostics()
+          .catalog()
+          .providers.map(({ providerId }) => providerId),
+      ).toEqual(['next-host']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('sizes the composer mark at 20px, the Settings marks on the 22px base and the picker preview at 36px', () => {
@@ -967,12 +1016,43 @@ describe('generated client bundle', () => {
     expect(expectPresent(findMark(enQwen), 'qwen must resolve through the heuristic').props.title).toBe('Qwen');
   });
 
-  it('keeps the shipped 1017 release badge on the official Flash entry', () => {
+  it('omits the badge when the official Flash catalog entry has none', () => {
     const { registrations } = loadClient();
     const component = labelRegistration(registrations).component;
     const tree = component(labelProps('deepseek-account', 'DeepSeek Account', 'deepseek-flash', 'DeepSeek-V4.1-Flash'));
-    const badge = expectPresent(findClass(tree, 'dshml-badge'), 'expected the release badge to survive the shadow');
-    expect(badge.children[0]).toBe('1017');
+    expect(findClass(tree, 'dshml-badge')).toBeUndefined();
+  });
+
+  it.each(['trigger', 'menu', 'option'])('preserves the localized catalog badge in the %s label', (placement) => {
+    const component = labelRegistration(loadClient({ lang: 'fr' }).registrations).component;
+    const tree = component({
+      provider: { id: 'external' },
+      model: {
+        id: 'external-chat',
+        name: 'External Chat',
+        badge: { text: { en: 'New', fr: 'Nouveau' }, tone: 'success' },
+      },
+      placement,
+    });
+    const badge = expectPresent(findClass(tree, 'dshml-badge'), 'expected the catalog badge');
+    expect(badge.type).toBe('host-tag');
+    expect(badge.props.tone).toBe('success');
+    expect(badge.children).toEqual(['Nouveau']);
+    const name = expectPresent(findText(tree), 'expected the model name');
+    const children = expectElement(tree, 'expected a label with a badge').children;
+    expect(children.indexOf(badge) < children.indexOf(name)).toBe(placement === 'trigger');
+  });
+
+  it('keeps a literal catalog badge when the model icon is disabled', () => {
+    const component = labelRegistration(
+      loadClient({ overrides: { openai: { 'gpt-4o': 'none' } } }).registrations,
+    ).component;
+    const tree = component({
+      provider: { id: 'openai' },
+      model: { id: 'gpt-4o', name: 'GPT-4o', badge: { text: 'Preview', tone: 'warning' } },
+    });
+    expect(findMark(tree)).toBeUndefined();
+    expect(findClass(tree, 'dshml-badge')?.children).toEqual(['Preview']);
   });
 
   it('renders a persisted brand override instead of the heuristic', () => {

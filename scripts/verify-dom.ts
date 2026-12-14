@@ -776,9 +776,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       return Promise.resolve([]);
     },
   };
-  const session = {
+  const modelsService = {
     /** The Host-generation catalog: the only source for the account model list. */
-    modelCatalog(): Promise<unknown> {
+    catalog(): Promise<unknown> {
       const provider = config.accountProvider.id;
       const models = config.accountModels.map((model) => ({ id: model.id, name: model.name }));
       return Promise.resolve({
@@ -791,7 +791,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
   };
   const remote = {
     llm,
-    session,
+    models: modelsService,
     settings: {
       get(): Promise<undefined> {
         return Promise.resolve(undefined);
@@ -852,9 +852,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     // injects `remote.llm` (not `remote`) because property reads of a folded name
     // are refused on a context that did not inject it. Resolve the exact key.
     'remote.llm': llm,
-    'remote.session': session,
+    'remote.models': modelsService,
     llm,
-    session,
+    models: modelsService,
     theme: {
       getSnapshot(): { mode: string; appearance: string } {
         return { mode: 'light', appearance: 'light' };
@@ -959,8 +959,14 @@ async function browserDriver(config: DriverConfig): Promise<void> {
   }
 
   function makeRequire(): (id: string) => unknown {
+    // The platform module table returns the same React component on every read.
+    const primitives = {
+      Tag: ({ tone, className, children }: Record<string, unknown>) =>
+        window.React.createElement('span', { 'data-tone': tone, className, children }),
+    };
     return (id: string): unknown => {
       if (id === 'react') return window.React;
+      if (id === '@deepseek-ai/dsh-client-ui-primitives') return primitives;
       if (id === 'react-dom') return window.ReactDOM;
       if (id === 'react-dom/client') {
         return { createRoot: window.ReactDOM.createRoot };
@@ -1272,12 +1278,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
 
   /** The icon picker modal root is `[data-dshml-picker]` (portaled into body). */
   function findPicker(): HTMLElement | null {
-    const direct = qa('[data-dshml-picker]').filter(visible)[0] ?? null;
-    if (direct) return direct;
-    const candidates = qa('.dshml-picker-layer, [role="dialog"]').filter(
-      (node) => !node.hasAttribute('data-shortcut-modal') && visible(node),
-    );
-    return candidates[0] ?? null;
+    // The inner dialog has its own opacity during the backdrop's fade-in.
+    // Backdrop-click probes need the layer that actually handles the event.
+    return qa('[data-dshml-picker]').find(visible) ?? null;
   }
 
   function pickerTitle(picker: Element | null): string {
@@ -1911,6 +1914,30 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       settleProbe.inserted === 0,
       'self-writes=' + settleProbe.inserted + ', other mutations=' + settleProbe.other + ' in 500ms',
     );
+
+    // Other settings pages and third-party footer contributions can repeat the
+    // same model row markup, field labels and provider ids as the Models page.
+    const footerOutlet = q('[data-slot="settings.models.footer"]', root);
+    const foreignControls = document.createElement('div');
+    foreignControls.innerHTML = `<ul><li><div class="test_rowHead"><span class="test_rowIdentity">
+      <span class="test_rowName">anthropic</span></span></div></li></ul>
+      <div class="test_modelEntry"><div class="test_modelRow"><label><input aria-label="Model ID 1"></label></div></div>
+      <select><option value="openai">openai</option></select>`;
+    footerOutlet?.parentElement?.before(foreignControls);
+    const contributedControls = foreignControls.cloneNode(true) as HTMLElement;
+    footerOutlet?.append(contributedControls);
+    await sleep(0);
+    add(
+      'only the built-in Models controls receive decorations',
+      true,
+      foreignControls.isConnected &&
+        contributedControls.isConnected &&
+        [foreignControls, contributedControls].every(
+          (node) => node.querySelector('[data-dshml-owner], [data-dshml-model-row], [data-dshml-hidden]') === null,
+        ),
+    );
+    foreignControls.remove();
+    contributedControls.remove();
 
     // Ignoring the decorator's own records must not swallow page mutations: when
     // React removes an inserted mark it has to come back on the next pass.
@@ -2671,6 +2698,36 @@ async function browserDriver(config: DriverConfig): Promise<void> {
 
       summary.click();
       const expandedMark = await waitFor(() => q(paintedMark, foldedRow.querySelector('.jrmgQW_modelField')), 3000);
+      const expandedButton = expandedMark?.closest('button');
+      const markRect = expandedButton?.getBoundingClientRect();
+      const inputRect = foldedRow.querySelector('input[aria-invalid="true"]')?.getBoundingClientRect();
+      const errorRect = foldedRow.querySelector('#rc1-model-id-error')?.getBoundingClientRect();
+      add(
+        'an RC1 validation message stays below the model ID and its icon',
+        true,
+        !!markRect &&
+          !!inputRect &&
+          !!errorRect &&
+          markRect.right <= inputRect.left + 0.5 &&
+          Math.abs(markRect.top + markRect.height / 2 - inputRect.top - inputRect.height / 2) <= 1 &&
+          errorRect.top >= inputRect.bottom &&
+          errorRect.width >= inputRect.width,
+      );
+      expandedButton?.click();
+      const expandedPicker = expandedButton ? await waitFor(findPicker) : null;
+      const expandedSubtitle = expandedPicker ? text(q('.dshml-picker-subtitle', expandedPicker)) : '';
+      add(
+        'Spanish RC1 editor fields open the picker for the saved provider, model ID and display name',
+        true,
+        [config.firstModel.providerId, config.firstModel.modelId, config.firstModel.displayName].every((part) =>
+          expandedSubtitle.includes(part),
+        ),
+        expandedSubtitle,
+      );
+      if (expandedPicker) {
+        q<HTMLButtonElement>('.dshml-picker-close', expandedPicker)?.click();
+        await waitFor(() => findPicker() === null);
+      }
       toggle.click();
       const collapsedAgain = await waitFor(summaryMark, 3000);
       add(
@@ -2693,6 +2750,38 @@ async function browserDriver(config: DriverConfig): Promise<void> {
         blankMark !== null && summaryMark() === null,
         'model=' + text(activeId) + ', placeholder=' + !!blankMark,
       );
+      // RC1 keeps a visited catalog panel mounted (hidden) while a custom
+      // draft is visible. Its select must never supply the custom row's route.
+      const catalogPanel = select?.closest<HTMLElement>('[id$="-catalog-panel"]');
+      const customPanel = document.createElement('div');
+      customPanel.id = 'rc1-custom-panel';
+      customPanel.innerHTML = `<div class="rc_editor"><div class="rc_fieldPair"><div class="rc_field">
+        <input type="text" placeholder="acme-gateway" aria-label="ID del proveedor" value="my-gateway">
+        </div></div><section class="rc_modelCatalog"><div class="rc_modelList"></div></section></div>`;
+      const customModelEntry = foldedTemplate?.content.firstElementChild?.cloneNode(true);
+      if (catalogPanel && customModelEntry) {
+        catalogPanel.hidden = true;
+        customPanel.querySelector('.rc_modelList')?.append(customModelEntry);
+        catalogPanel.after(customPanel);
+        const customButton = await waitFor(() => q<HTMLButtonElement>('.dshml-model-icon-btn', customPanel));
+        customButton?.click();
+        const customPicker = customButton ? await waitFor(findPicker) : null;
+        const subtitle = customPicker ? text(q('.dshml-picker-subtitle', customPicker)) : '';
+        add(
+          'a custom draft keeps its own route beside the hidden catalog panel',
+          true,
+          subtitle.includes('my-gateway') && subtitle.includes(config.firstModel.modelId),
+          subtitle,
+        );
+        if (customPicker) {
+          q<HTMLButtonElement>('.dshml-picker-close', customPicker)?.click();
+          await waitFor(() => findPicker() === null);
+        }
+        customPanel.remove();
+        catalogPanel.hidden = false;
+      } else {
+        add('the RC1 add panels can mount side by side', true, false);
+      }
       foldedEntry.replaceWith(legacyEntry);
     } else {
       add('the collapsed model fixture can replace a legacy row', true, false, 'row, fields or template missing');
@@ -2753,6 +2842,17 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     let menu: HTMLElement | null = null;
     let menuItems: MenuItem[] = [];
     if (face && select) {
+      face.click();
+      select.disabled = true;
+      await sleep(0);
+      const disabledAndClosed = face.matches(':disabled') && face.getAttribute('aria-expanded') === 'false';
+      select.disabled = false;
+      await sleep(0);
+      add(
+        'the catalog combobox follows native busy and ready states',
+        true,
+        disabledAndClosed && !face.matches(':disabled'),
+      );
       face.click();
       menu = await waitFor(findComboMenu, 4000);
       menuItems = menu ? findMenuItems(menu) : [];
@@ -5463,10 +5563,17 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       const labelOutlet = q('[data-slot="conversation.input.model.label"]', labelSlot);
       const effort = q('.dshml-composer-effort', probe);
       const chevron = q<SVGElement>('.dshml-composer-chevron', probe);
-      const model = config.accountModels[0];
-      if (trigger === null || label === null || labelSlot === null || labelOutlet === null || model === undefined) {
+      const accountModel = config.accountModels[0];
+      if (
+        trigger === null ||
+        label === null ||
+        labelSlot === null ||
+        labelOutlet === null ||
+        accountModel === undefined
+      ) {
         throw new Error('incomplete composer probe');
       }
+      const model = { ...accountModel, badge: { text: 'Preview', tone: 'info' } };
       const provider = { id: config.accountProvider.id, name: config.accountProvider.displayName };
       const overridePath = ['modelIcons', provider.id, model.id];
       trigger.setAttribute('aria-label', model.name + ' · High');
@@ -5528,6 +5635,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           visible(mark) &&
             visible(modelText) &&
             visible(badge) &&
+            badge?.textContent === 'Preview' &&
+            badge.dataset.tone === 'info' &&
+            badge.nextElementSibling === modelText &&
             visible(effort) &&
             visible(chevron) &&
             !visible(stockIcon),

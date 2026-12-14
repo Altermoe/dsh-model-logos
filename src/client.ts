@@ -16,13 +16,14 @@
  * declaration; `apply` is its mount point.
  */
 import type { ReactNode } from 'react';
-import { h } from './runtime';
+import { getCatalogBadgeTag, h } from './runtime';
 import type { DshContext, Identity, ModelLabelInput, ModelMark } from './types';
 import { dshmlT } from './i18n';
 import { DSHML_UI_CSS } from './ui-css';
 import { DSHML_BRAND_ARTWORK_CSS } from './brand-artwork';
 import {
   dshmlCatalogState,
+  dshmlCatalogText,
   dshmlIconState,
   dshmlModelMark,
   dshmlMountIconStore,
@@ -55,7 +56,7 @@ const LABEL_CSS = `
 .dshml-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dshml-menu { gap: 5px; }
 .dshml-option { gap: 6px; }
-.dshml-badge { flex: none; margin-left: 1px; padding: 0 5px; border-radius: 5px; font-size: 10px; font-weight: 600; line-height: 16px; letter-spacing: .01em; background: rgba(86, 134, 254, .16); color: var(--dsw-alias-state-business-primary, #5686FE); }
+.dshml-badge { flex: none; }
 
 /* DSH measures the expanded controls and sets the compact state on the row.
    When the label has a mark, keep its slot visible and hide the host glyph.
@@ -92,17 +93,8 @@ const LABEL_CSS = `
 .dshml-model-icon-btn .dshml-model-mark { width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); display: inline-flex; }
 .dshml-model-placeholder { opacity: .55; }
 .dshml-model-icon-disabled .dshml-model-mark { opacity: .35; }
-/* Settings → Models: the model-ID field. The shipped page has had two shapes:
-   older builds put the input straight into the row grid, current builds wrap it
-   in the host's own column-flex .modelField label, so the 22px seat lands
-   inside that label and has to sit beside the input instead of leading the row.
-   Both shapes are a flex row here. The three layout properties are !important
-   on purpose: the host ships its Models CSS as a lazily loaded chunk, so its
-   .modelField { flex-direction: column } can land AFTER this stylesheet, and at
-   equal specificity that later rule wins — the 0.2.3-alpha.3 regression, where
-   align-items:center still applied but flex-direction:column stacked the
-   mark above the input. The input keeps min-width: 0 so it shrinks beside the
-   reserved 22px seat instead of overflowing the field. */
+/* The host can load its column-flex field CSS after the plugin. Align the
+   icon with the ID, preserving a separate line for a field validation error. */
 [data-dshml-model-row="1"] {
   display: flex !important;
   flex-direction: row !important;
@@ -110,6 +102,13 @@ const LABEL_CSS = `
 }
 [data-dshml-model-row="1"] > input {
   min-width: 0;
+}
+label[data-dshml-model-row="1"]:has(> input[aria-invalid="true"]) {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+label[data-dshml-model-row="1"] > span[class$="_error"] {
+  grid-column: 1 / -1;
 }
 
 /* Settings → Models: custom provider combobox over the native select. */
@@ -167,25 +166,7 @@ function dshModelLabelText(model: Identity | null): string {
 }
 
 /**
- * Mirror of the shipped temporary release marker: the 1017 release of the
- * official DeepSeek Flash entry. This contribution shadows that label for every
- * model, so it must keep the badge it would otherwise render.
- */
-function isOfficialFlashReleaseBadge(provider: Identity | null, model: Identity | null): boolean {
-  if (provider === null || typeof provider !== 'object') return false;
-  if (model === null || typeof model !== 'object') return false;
-  const providerId = typeof provider.id === 'string' ? provider.id : '';
-  const modelId = typeof model.id === 'string' ? model.id : '';
-  const modelName = typeof model.name === 'string' ? model.name : '';
-  return (
-    (providerId === 'deepseek-account' || providerId === 'deepseek-official') &&
-    modelId === 'deepseek-flash' &&
-    modelName === 'DeepSeek-V4.1-Flash'
-  );
-}
-
-/**
- * The label contribution: `<logo> <name> [badge]` in all three placements.
+ * The label contribution adds the logo and preserves the catalog badge's placement.
  * The mark is the per-model resolved icon (explicit override / letter tile /
  * heuristic initial icon); falls back to the plain catalog name.
  */
@@ -196,10 +177,10 @@ function ModelLogoLabel(props: ModelLabelInput): ReactNode {
   const model = props !== null && props !== undefined && props.model !== undefined ? props.model : null;
   const placement =
     props !== null && props !== undefined && typeof props.placement === 'string' ? props.placement : 'trigger';
-  const text = dshModelLabelText(model as Identity | null);
+  const text = dshModelLabelText(model);
   const mark: ModelMark = dshmlModelMark(provider, model);
-  const badge = isOfficialFlashReleaseBadge(provider, model);
-  if (mark.svg === null && !badge) return text;
+  const badge = model?.badge;
+  if (mark.svg === null && badge === undefined) return text;
   const children: ReactNode[] = [];
   if (mark.svg !== null) {
     children.push(
@@ -212,8 +193,17 @@ function ModelLogoLabel(props: ModelLabelInput): ReactNode {
       }),
     );
   }
-  children.push(h('span', { key: 'text', className: 'dshml-text' }, text));
-  if (badge) children.push(h('span', { key: 'badge', className: 'dshml-badge' }, '1017'));
+  const name = h('span', { key: 'text', className: 'dshml-text' }, text);
+  if (badge === undefined) children.push(name);
+  else {
+    const tag = h(
+      getCatalogBadgeTag(),
+      { key: 'badge', className: 'dshml-badge', tone: badge.tone },
+      dshmlCatalogText(badge.text),
+    );
+    if (placement === 'trigger') children.push(tag, name);
+    else children.push(name, tag);
+  }
   return h('span', { className: 'dshml-root dshml-' + placement }, children);
 }
 
@@ -235,9 +225,7 @@ export const inject = ['slots'];
 /**
  * Register every contribution.
  *
- * The label contribution keeps priority -1: it shadows the shipped
- * release-badge label (registered at the default priority 0), and the lowest
- * priority renders in a single slot.
+ * The label contribution keeps priority -1. The lowest priority renders in a single slot.
  */
 export function apply(ctx: DshContext): void {
   ctx.effect?.(function mountStyles() {
