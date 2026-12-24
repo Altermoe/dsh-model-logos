@@ -346,6 +346,13 @@ const CATALOG: readonly CatalogEntry[] = [
     },
   },
   {
+    key: 'basalt',
+    title: 'Basalt',
+    group: 'vendor',
+    // The GitHub project lives under an individual account. Limit model data to the project's packs.
+    sources: { huggingface: { author: 'jesdga', search: 'Basalt' }, bilibili: 'Basalt 本地推理' },
+  },
+  {
     key: 'baseten',
     title: 'Baseten',
     group: 'vendor',
@@ -1981,7 +1988,8 @@ function inheritedFlag(doc: KeyDocument): string {
   const parts: string[] = [];
   if (doc.lowConfidence) parts.push('low-confidence');
   for (const [from, sources] of bySource) parts.push(`inherited ${sources.join(', ')} from ${from}`);
-  if (doc.missing.length > 0) parts.push(`missing ${doc.missing.join(', ')}`);
+  if (doc.missing.length === SOURCE_IDS.length) parts.push('no data in snapshot');
+  else if (doc.missing.length > 0) parts.push(`missing ${doc.missing.join(', ')}`);
   return parts.length === 0 ? '—' : parts.join('; ');
 }
 

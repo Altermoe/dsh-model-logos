@@ -15,6 +15,7 @@ const OPTICAL_SCALES: Readonly<Record<string, number>> = {
   arcee: 1.1,
   aws: 1.35,
   baidu: 1.1,
+  basalt: 1.1,
   baseten: 1.1,
   bfl: 1.1,
   bytedance: 1.15,

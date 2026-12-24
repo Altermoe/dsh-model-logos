@@ -56,6 +56,17 @@ Copyright (c) 2026 Niko1221 and the Strata contributors. The MIT permission
 notice and warranty disclaimer printed above also apply to this artwork.
 [Upstream license](https://github.com/Niko1221/Strata/blob/70ac2f24647cbd6c645de9e8916ea30435aa9f86/LICENSE)
 
+## jesdga95/basalt — MIT
+
+The Basalt vendor tile keeps the dark background and six slate hexagons of the
+original mark. The derivation script renders the central ember gradient as
+solid bands so the inline SVG needs no IDs. The original file is committed
+verbatim as `reference/derived/basalt-mark.svg`. [Pinned source](https://github.com/jesdga95/basalt/blob/3c36bb90900e16194bec8355e96d2718452330cc/assets/basalt-mark.svg)
+
+Copyright (c) 2026 Jesús Gulfo. The MIT permission notice and warranty
+disclaimer printed above also apply to this artwork.
+[Upstream license](https://github.com/jesdga95/basalt/blob/3c36bb90900e16194bec8355e96d2718452330cc/LICENSE)
+
 ## zai-org/GLM-5 — Apache-2.0
 
 - Upstream: <https://github.com/zai-org/GLM-5>

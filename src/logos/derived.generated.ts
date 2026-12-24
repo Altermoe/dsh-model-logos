@@ -13,6 +13,10 @@
  */
 import type { BrandLogo, LogoSet } from '../types';
 
+/** Derived tile, used by BASALT. */
+const BASALT_SVG =
+  '<svg viewBox="0 0 24 24"><rect class="dshml-art-plate" width="24" height="24" rx="6" fill="#0E1114"/><g class="dshml-art-layers"><g transform="scale(0.375)"><polygon points="47.59,23.90 54.60,27.95 54.60,36.05 47.59,40.10 40.57,36.05 40.57,27.95" fill="#2C353E" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:97%"/><polygon points="39.79,37.40 46.81,41.45 46.81,49.55 39.79,53.60 32.78,49.55 32.78,41.45" fill="#222A31" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:100%"/><polygon points="24.21,37.40 31.22,41.45 31.22,49.55 24.21,53.60 17.19,49.55 17.19,41.45" fill="#2C353E" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:97%"/><polygon points="16.41,23.90 23.43,27.95 23.43,36.05 16.41,40.10 9.40,36.05 9.40,27.95" fill="#222A31" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:100%"/><polygon points="24.21,10.40 31.22,14.45 31.22,22.55 24.21,26.60 17.19,22.55 17.19,14.45" fill="#3A4550" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:94%"/><polygon points="39.79,10.40 46.81,14.45 46.81,22.55 39.79,26.60 32.78,22.55 32.78,14.45" fill="#2C353E" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:97%"/><polygon points="32,23.9 39.01,27.95 39.01,36.05 32,40.1 24.99,36.05 24.99,27.95" fill="#D44F20" class="dshml-art-tone" style="--dshml-tone:85%"/><polygon points="32,23.9 39.01,27.95 39.01,34.025 35.505,38.075 32,40.1 24.99,36.05 24.99,27.95" fill="#E05824" class="dshml-art-tone" style="--dshml-tone:82%"/><polygon points="32,23.9 39.01,27.95 39.01,29.975 30.8317,39.425 24.99,36.05 24.99,27.95" fill="#EB6129" class="dshml-art-tone" style="--dshml-tone:80%"/><polygon points="32,23.9 37.8417,27.275 28.495,38.075 24.99,36.05 24.99,27.95" fill="#F36F30" class="dshml-art-tone" style="--dshml-tone:77%"/><polygon points="32,23.9 35.505,25.925 26.1583,36.725 24.99,36.05 24.99,27.95" fill="#F6843E" class="dshml-art-tone" style="--dshml-tone:73%"/><polygon points="32,23.9 33.1683,24.575 24.99,34.025 24.99,27.95" fill="#F99A4B" class="dshml-art-tone" style="--dshml-tone:69%"/><polygon points="28.495,25.925 24.99,29.975 24.99,27.95" fill="#FCAF59" class="dshml-art-tone" style="--dshml-tone:65%"/></g></g></svg>';
+
 /** Derived tile, used by ZHIPU, GLM. */
 const ZHIPU_SVG =
   '<svg viewBox="0 0 24 24"><rect class="dshml-art-plate" width="24" height="24" rx="6" fill="#2D2D2D"/><g class="dshml-art-single"><g transform="translate(-1.3185 -1.3185) scale(0.8879)" fill="#FFFFFF"><path d="M15.47,7.1l-1.3,1.85c-0.2,0.29-0.54,0.47-0.9,0.47h-7.1V7.09C6.16,7.1,15.47,7.1,15.47,7.1z"/><path d="M24.3 7.1L13.14 22.91L5.7 22.91L16.86 7.1Z"/><path d="M14.53,22.91l1.31-1.86c0.2-0.29,0.54-0.47,0.9-0.47h7.09v2.33H14.53z"/></g></g></svg>';
@@ -24,6 +28,13 @@ const GEMINI_SVG =
 /** Derived tile, used by STRATA. */
 const STRATA_SVG =
   '<svg viewBox="0 0 24 24"><rect class="dshml-art-plate" width="24" height="24" rx="6" fill="#FFFFFF"/><g class="dshml-art-layers"><g transform="scale(0.5)"><rect x="11" y="9" width="26" height="7" rx="3.5" fill="#221e1f" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:100%"/><rect x="5" y="20.5" width="38" height="7" rx="3.5" fill="#10b981" class="dshml-art-tone" style="--dshml-tone:65%"/><rect x="11" y="32" width="26" height="7" rx="3.5" fill="#221e1f" class="dshml-art-tone dshml-art-neutral" style="--dshml-tone:100%"/></g></g></svg>';
+
+/** Derived mark "basalt": Basalt, group vendor. */
+export const BASALT: BrandLogo = {
+  title: 'Basalt',
+  group: 'vendor',
+  svg: BASALT_SVG,
+};
 
 /** Derived mark "gemini": Gemini, group model. */
 export const GEMINI: BrandLogo = {
@@ -54,6 +65,7 @@ export const ZHIPU: BrandLogo = {
 };
 
 export const LOGOS: LogoSet = {
+  basalt: BASALT,
   gemini: GEMINI,
   glm: GLM,
   strata: STRATA,

@@ -2,6 +2,15 @@
   "directory": "reference/derived",
   "readme": "Pinned upstream sources for the derived manual marks in src/logos/manual.ts. `scripts/derive-marks.ts` reads only these files (never the network) and verifies every sha256 below before rebuilding the derived tiles.",
   "files": {
+    "basalt-mark.svg": {
+      "url": "https://raw.githubusercontent.com/jesdga95/basalt/3c36bb90900e16194bec8355e96d2718452330cc/assets/basalt-mark.svg",
+      "repository": "https://github.com/jesdga95/basalt",
+      "commit": "3c36bb90900e16194bec8355e96d2718452330cc",
+      "licence": "MIT",
+      "sha256": "28c2f609d2741b20d0308fb256acd4652b7512d81f3749c6d1412a2368b2390c",
+      "marks": ["basalt"],
+      "note": "The Basalt inference engine's 64-unit mark. Keep the dark plate and six slate hexagons and flatten the central ember gradient for inline use."
+    },
     "zhipu-z.svg": {
       "url": "https://raw.githubusercontent.com/zai-org/GLM-5/83c03d317378f86f0a012f7c4cd48b6243c7e69b/resources/logo.svg",
       "repository": "https://github.com/zai-org/GLM-5",

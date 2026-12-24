@@ -126,6 +126,9 @@ page to open the picker in provider mode. Pick a vendor mark, a letter tile or t
 **No icon** option, or restore automatic detection. Hand-declared providers such
 as relays and local servers can use the same bundled or custom icons.
 
+For a local Basalt server, search for **Basalt** on the **Vendors** tab and
+select its icon manually. The models it serves keep their own icons.
+
 **Custom icons.** Open the **Custom** tab. Its `+ New` cell opens an editor where
 you name the icon, pick a local image, and pan/zoom it inside a square viewport
 before saving a 128×128 square. The cropped PNG (WebP when it
@@ -285,11 +288,11 @@ compares the generated path data with the committed upstream files, so a mark ca
 only change by changing its source. A few exceptions are marked in the source: Radius
 has no official mark, AWS keeps its official smile symbol because the full wordmark
 is unreadable at icon sizes, and Xiaomi keeps the Simple Icons "mi". The offline
-derivation script also builds the Zhipu / GLM Z, the Gemini aurora and the three-bar Strata mark from their pinned sources in
-`reference/derived/`.
+derivation script also builds the Zhipu / GLM Z, the Gemini aurora, Strata's
+three bars and Basalt's hexagons from pinned sources in `reference/derived/`.
 
-The catalog includes 63 vendor choices and 47 model choices. The December additions
-include 37 distinct graphics and 14 model families that use their publisher's mark.
+The catalog includes 64 vendor choices and 47 model choices. The December additions
+include 38 distinct graphics and 14 model families that use their publisher's mark.
 Each addition links to the source project or a Hugging Face model card.
 [Catalog sources](docs/catalog-sources.md)
 

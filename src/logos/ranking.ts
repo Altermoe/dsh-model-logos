@@ -31,7 +31,7 @@ export const RANKING_SOURCES: readonly RankingSource[] = Object.freeze([
 
 /** 1-based prominence rank within each group; unranked keys are absent. */
 export const LOGO_RANKS: Readonly<Record<string, number>> = Object.freeze({
-  // vendor (63 keys)
+  // vendor (64 keys)
   anthropic: 1,
   openai: 2,
   google: 3,
@@ -95,6 +95,7 @@ export const LOGO_RANKS: Readonly<Record<string, number>> = Object.freeze({
   featherless: 61,
   radius: 62,
   hyperbolic: 63,
+  basalt: 64,
   // model (47 keys)
   gpt: 1,
   claude: 2,

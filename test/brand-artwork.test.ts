@@ -25,6 +25,13 @@ describe('brand appearance artwork', () => {
     }
   });
 
+  it('lets the six outer Basalt hexagons follow the theme while keeping the ember in colour', () => {
+    const svg = LOGOS['basalt']?.svg ?? '';
+    expect(svg.match(/dshml-art-neutral/g)).toHaveLength(6);
+    expect(svg).toContain('class="dshml-art-tone"');
+    expect(svg).not.toMatch(/<defs|<linearGradient|url\(/i);
+  });
+
   it('preserves separate grayscale tones for facial details, shading and stripes', () => {
     const tones = (key: string) => new Set(LOGOS[key]?.svg.match(/--dshml-tone:\d+%/g));
     expect(tones('google')).toEqual(new Set(['--dshml-tone:100%']));

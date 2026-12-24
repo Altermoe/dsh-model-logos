@@ -115,7 +115,7 @@ override would be a rename, not a translation.
 
 No first-party Chinese name exists for these; the artwork title stays.
 
-- **Vendor:** `anthropic` (Anthropic), `baseten` (Baseten), `cerebras` (Cerebras),
+- **Vendor:** `anthropic` (Anthropic), `basalt` ([Basalt](https://github.com/jesdga95/basalt)), `baseten` (Baseten), `cerebras` (Cerebras),
   `cohere` (Cohere), `fireworks` (Fireworks), `groq` (Groq), `huggingface`
   (Hugging Face), `lmstudio` (LM Studio), `meta` (Meta), `ollama` (Ollama),
   `opencode` (OpenCode), `openrouter` (OpenRouter), `radius` (Radius), `together`

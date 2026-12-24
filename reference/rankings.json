@@ -2582,6 +2582,23 @@
       }
     },
     {
+      "key": "basalt",
+      "title": "Basalt",
+      "group": "vendor",
+      "rank": 64,
+      "score": 0,
+      "lowConfidence": true,
+      "inherited": [],
+      "missing": [
+        "github",
+        "npm",
+        "wikipedia",
+        "huggingface",
+        "bilibili"
+      ],
+      "sources": {}
+    },
+    {
       "key": "gpt",
       "title": "GPT",
       "group": "model",

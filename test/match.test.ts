@@ -64,6 +64,8 @@ describe('match', () => {
     [pair('custom', 'MiMo-VL-7B', 'MiMo-VL-7B'), 'xiaomimimo'],
     [pair('custom', 'Ling-mini-2.0', 'Ling-mini-2.0'), 'antling'],
     // Quantized local models, fine-tunes and unrelated names.
+    [pair('basalt', 'Qwen4-35B-A3B-NVFP4.basalt'), 'qwen'],
+    [pair('basalt', 'opaque'), null],
     [pair('lmstudio', 'google/embeddinggemma-300m'), 'gemma'],
     [pair('strata', 'Qwen3.8-Flash-Next'), 'qwen'],
     [pair('lmstudio', 'NousResearch/Hermes-3-Llama-3.1-8B'), 'hermes'],

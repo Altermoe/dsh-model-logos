@@ -3,7 +3,7 @@
  *
  * Everything else lives in `src/logos/official.generated.ts`, which is produced
  * from the committed upstream files in `reference/official/`. This module adds
- * ten keys: four rebuilt from pinned sources by `scripts/derive-marks.ts` into
+ * eleven keys: five rebuilt from pinned sources by `scripts/derive-marks.ts` into
  * `src/logos/derived.generated.ts` (re-exported below), and six drawn here.
  * Their provenance is recorded in THIRD_PARTY_LICENSES.md, and
  * `reference/official/manifest.json` lists the local ones as manual marks.
@@ -14,6 +14,7 @@
  *     groups, exactly as `nova` shares `AWS_SVG` with `aws`.
  *   - `gemini`: the official Lobe aurora, flattened into id-free colour bands
  *     because an inlined tile may not carry gradient definitions.
+ *   - `basalt`: six slate hexagons surrounding the Basalt project's orange ember.
  *   - `strata`: three bars from the Strata project’s own host UI icon.
  *   - `aws`: the Lobe AWS asset is the full wordmark and is illegible at 14px, so
  *     the official smile-arrow symbol is kept. `nova` reuses it because there is
@@ -32,7 +33,7 @@
  */
 import type { LogoSet } from '../types';
 import { brandTile } from './brand-tile';
-import { GEMINI, GLM, STRATA, ZHIPU } from './derived.generated';
+import { BASALT, GEMINI, GLM, STRATA, ZHIPU } from './derived.generated';
 
 /** Official AWS smile-arrow symbol on the dark navy tile. */
 const AWS_SVG =
@@ -61,6 +62,7 @@ const aws = brandTile(AWS_SVG, 'mono', '#FF9900');
 
 export const LOGOS: LogoSet = {
   aws: { title: 'AWS', group: 'vendor', svg: aws },
+  basalt: BASALT,
   deepseek: { title: 'DeepSeek', group: 'model', svg: brandTile(DEEPSEEK_SVG, 'mono') },
   gemini: GEMINI,
   glm: GLM,

@@ -127,6 +127,7 @@ snapshots reflect the full catalog and collection date.
 | 61  | featherless  | Featherless.ai                  | 0.039 | 40               | —          | —               | 102 / 616            | —                               | missing npm, wikipedia, bilibili                              |
 | 62  | radius       | Radius                          | 0.481 | —                | —          | —               | —                    | 1,000 / 423,751                 | low-confidence; missing github, npm, wikipedia, huggingface   |
 | 63  | hyperbolic   | Hyperbolic                      | 0.079 | 118              | —          | —               | —                    | —                               | low-confidence; missing npm, wikipedia, huggingface, bilibili |
+| 64  | basalt       | Basalt                          | 0.000 | —                | —          | —               | —                    | —                               | low-confidence; no data in snapshot                           |
 
 ## Model marks
 

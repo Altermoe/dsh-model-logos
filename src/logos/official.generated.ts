@@ -6,7 +6,7 @@
  * fitted here into the shared 24×24 rounded-square tile. Multi-colour marks keep
  * the official fills; monochrome marks are recoloured. Model aliases without a
  * distinct official mark reuse their parent glyph. The manual exceptions
- * (aws, deepseek, gemini, glm, nova, radius, strata, volcengine, xiaomi, zhipu) live in `src/logos/manual.ts`.
+ * (aws, basalt, deepseek, gemini, glm, nova, radius, strata, volcengine, xiaomi, zhipu) live in `src/logos/manual.ts`.
  *
  * Regenerate: pnpm exec tsx scripts/import-logos.ts
  * Verify:     pnpm exec tsx scripts/import-logos.ts --check

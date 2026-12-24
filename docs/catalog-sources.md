@@ -1,6 +1,6 @@
 # December 2026 catalog additions
 
-This collection adds 37 distinct graphics. The local and hosted inference projects contribute 13, and the publishers on Hugging Face contribute 24. Fourteen model entries also use their publisher’s graphic. The catalog includes both recent releases and established families.
+This collection adds 38 distinct graphics. The local and hosted inference projects contribute 14, and the publishers on Hugging Face contribute 24. Fourteen model entries also use their publisher’s graphic. The catalog includes both recent releases and established families.
 
 ## Local and hosted inference
 
@@ -8,6 +8,7 @@ LM Studio already had a provider icon. It remains available on the provider tab 
 
 | Provider                   | Use                                | Project                                          |
 | -------------------------- | ---------------------------------- | ------------------------------------------------ |
+| Basalt                     | Open-source inference engine       | [GitHub](https://github.com/jesdga95/basalt)     |
 | Strata                     | Local desktop inference            | [GitHub](https://github.com/Niko1221/Strata)     |
 | vLLM                       | Self-hosted inference server       | [GitHub](https://github.com/vllm-project/vllm)   |
 | Xinference                 | Self-hosted inference server       | [GitHub](https://github.com/xorbitsai/inference) |
@@ -56,4 +57,4 @@ The artwork column describes the new picker entries. A shared graphic appears un
 
 ## Vector sources
 
-The upstream Strata reference preserves the project's three-bar symbol. The other 36 graphics come from version 1.102.0 of `@lobehub/icons-static-svg`. The manifests pin the input files and their SHA-256 digests for offline verification. [Strata SVG](https://raw.githubusercontent.com/Niko1221/Strata/70ac2f24647cbd6c645de9e8916ea30435aa9f86/app/host/public/brand/strata-mark-light.svg) · [Lobe Icons](https://github.com/lobehub/lobe-icons) · [Official manifest](../reference/official/manifest.json) · [Derived manifest](../reference/derived/manifest.json) · [Licenses](../THIRD_PARTY_LICENSES.md)
+The [Basalt SVG](https://github.com/jesdga95/basalt/blob/3c36bb90900e16194bec8355e96d2718452330cc/assets/basalt-mark.svg) and [Strata SVG](https://raw.githubusercontent.com/Niko1221/Strata/70ac2f24647cbd6c645de9e8916ea30435aa9f86/app/host/public/brand/strata-mark-light.svg) come directly from their projects. The other 36 graphics come from version 1.102.0 of [`@lobehub/icons-static-svg`](https://github.com/lobehub/lobe-icons). The manifests pin the input files and their SHA-256 digests for offline verification. [Official manifest](../reference/official/manifest.json) · [Derived manifest](../reference/derived/manifest.json) · [Licenses](../THIRD_PARTY_LICENSES.md)

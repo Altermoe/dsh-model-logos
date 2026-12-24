@@ -226,7 +226,7 @@ src/motion.ts                     DSHML_MOTION_* budgets, dshmlSampleTimes,
                                   DSHML_PLAYBACK_SURFACES/DEFAULTS, dshmlPlaybackOf,
                                   dshmlPlayableMarkHtml
 scripts/import-logos.ts           offline importer/checker for the official artwork
-scripts/derive-marks.ts           --check for reference/derived/ (Zhipu / GLM, Gemini and Strata)
+scripts/derive-marks.ts           --check for reference/derived/ (Zhipu / GLM, Gemini, Strata and Basalt)
 scripts/rank-logos.ts             --collect/--check for reference/rankings.json
 ```
 

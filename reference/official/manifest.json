@@ -1105,6 +1105,12 @@
       "reason": "the Lobe AWS asset is a wordmark that is illegible at 14px; keep the official smile symbol"
     },
     {
+      "key": "basalt",
+      "title": "Basalt",
+      "group": "vendor",
+      "reason": "the Basalt project supplies its own hexagonal mark in reference/derived/basalt-mark.svg"
+    },
+    {
       "key": "deepseek",
       "title": "DeepSeek",
       "group": "model",

@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 
 import { LOGOS, SHARED_VENDOR_MARKS, filterLogoGroups, groupLogoEntries } from '../src/logos';
 import { LOGO_RANKS, RANKING_DATE } from '../src/logos/ranking';
-import { LOGO_KEYS, VENDOR_CHANNELS } from '../src/match';
-import { isKnownLogoKey } from '../src/resolve';
+import { LOGO_KEYS, PICKER_ONLY_KEYS, VENDOR_CHANNELS } from '../src/match';
+import { isKnownLogoKey, resolveProviderIcon } from '../src/resolve';
 
 const VENDOR_KEYS = [
   'ai2',
@@ -22,6 +22,7 @@ const VENDOR_KEYS = [
   'baai',
   'baidu',
   'baiducloud',
+  'basalt',
   'baseten',
   'bfl',
   'bytedance',
@@ -171,6 +172,15 @@ describe('logo grouping', () => {
     expect(openai.model).toEqual([]);
     expect(filterLogoGroups(groups, '').vendor.length).toBe(groups.vendor.length);
     expect(filterLogoGroups(groups, 'no-such-brand-xyz')).toEqual({ vendor: [], model: [] });
+  });
+
+  it('offers Basalt as a manual vendor choice for a local engine', () => {
+    const matches = filterLogoGroups(groupLogoEntries(LOGOS, LOGO_RANKS), '  BaSaLt ');
+    expect(matches.vendor).toMatchObject([{ key: 'basalt', title: 'Basalt' }]);
+    expect(matches.model).toEqual([]);
+    expect(PICKER_ONLY_KEYS).toContain('basalt');
+    expect(resolveProviderIcon({}, 'basalt').key).toBeNull();
+    expect(resolveProviderIcon({ local: 'basalt' }, 'local')).toMatchObject({ key: 'basalt', source: 'override' });
   });
 
   it('filters by caller-supplied localized aliases as well', () => {

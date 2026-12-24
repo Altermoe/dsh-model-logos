@@ -1,6 +1,7 @@
 /**
  * Derive and verify the artwork that is not sourced from the Lobe package.
  *
+ * Basalt's ember is flattened into bands between the original slate hexagons.
  * The Strata tile uses the three rounded bars from the project’s host UI.
  * `zhipu` and `glm` share the official zai-org/GLM-5 black tile with the white Z,
  * and `gemini` keeps the official aurora colouring that the set only ships with
@@ -1075,6 +1076,58 @@ function deriveGemini(source: string): { tile: string; measures: Record<string, 
 /* Recorded tiles and module rendering                                        */
 /* -------------------------------------------------------------------------- */
 
+/** Preserve Basalt's hexagons without sharing a gradient id across inline copies. */
+function deriveBasalt(source: string): { tile: string; measures: Record<string, unknown> } {
+  const plate = /<rect width="64" height="64" rx="14" fill="(#[\da-f]{6})"\/>/i.exec(source)?.[1];
+  const ring = source.match(/<polygon points="[\d., ]+" fill="#[\da-f]{6}"\/>/gi);
+  const centre = /<polygon points="([\d., ]+)" fill="url\(#ember\)"\/>/.exec(source)?.[1];
+  const stops = Array.from(
+    source.matchAll(/<stop offset="([\d.]+)" stop-color="(#[\da-f]{6})"\/>/gi),
+    ([, offset, colour]) => ({ offset: Number(offset), rgb: parseColourHex(colour ?? '') }),
+  );
+  const [start, middle, end] = stops;
+  if (
+    !plate ||
+    ring?.length !== 6 ||
+    !centre ||
+    !source.includes('viewBox="0 0 64 64"') ||
+    !source.includes('<linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">') ||
+    stops.length !== 3 ||
+    start?.offset !== 0 ||
+    !middle ||
+    !(middle.offset > 0 && middle.offset < 1) ||
+    end?.offset !== 1
+  ) {
+    throw new Error('basalt-mark.svg: expected six hexagons around a three-stop diagonal ember');
+  }
+
+  // In objectBoundingBox coordinates the distance along this gradient is (x + y) / 2.
+  // Use it as the clip axis, painting from dark to light so adjacent bands have no gaps.
+  const path = `M${centre}Z`;
+  const box = pathBBox(path);
+  const projected = flattenPath(path, 0).map(({ x, y }) => {
+    const v = (y - box.y) / box.height;
+    return { x: ((x - box.x) / box.width + v) / 2, y: v };
+  });
+  const bands: string[] = [];
+  // The hexagon spans 1/8 to 7/8 of the diagonal.
+  for (let t = 7 / 8; t > 0; t -= 1 / 8) {
+    const [a, b] = t < middle.offset ? [start, middle] : [middle, end];
+    const weight = (t - a.offset) / (b.offset - a.offset);
+    const mix = (channel: 0 | 1 | 2) => a.rgb[channel] * (1 - weight) + b.rgb[channel] * weight;
+    const fill = formatColourHex([mix(0), mix(1), mix(2)]);
+    const points = clipToRectangle(projected, 0, 0, t + 1 / 16, 1)
+      .map(({ x, y }) => `${formatNumber(box.x + (2 * x - y) * box.width)},${formatNumber(box.y + y * box.height)}`)
+      .join(' ');
+    bands.push(`<polygon points="${points}" fill="${fill}"/>`);
+  }
+  const transform = `scale(${TILE_SIZE / 64})`;
+  const tile =
+    `<svg viewBox="0 0 ${TILE_SIZE} ${TILE_SIZE}"><rect width="${TILE_SIZE}" height="${TILE_SIZE}" rx="${TILE_RADIUS}" fill="${plate}"/>` +
+    `<g transform="${transform}">${ring.join('')}${bands.join('')}</g></svg>`;
+  return { tile, measures: { transform, outerHexagons: ring.length, emberBands: bands.length } };
+}
+
 /** Fit the three coloured bars from Strata's 48-unit source canvas onto the shared tile. */
 function deriveStrata(source: string): { tile: string; measures: Record<string, unknown> } {
   const bars = source.match(
@@ -1313,6 +1366,7 @@ async function main(): Promise<void> {
     source: string;
     derive: (text: string) => { tile: string; measures: Record<string, unknown> };
   }> = [
+    { key: 'basalt', source: 'basalt-mark.svg', derive: deriveBasalt },
     { key: 'zhipu', source: 'zhipu-z.svg', derive: deriveZ },
     { key: 'gemini', source: 'gemini-aurora.svg', derive: deriveGemini },
     { key: 'strata', source: 'strata-mark-light.svg', derive: deriveStrata },
