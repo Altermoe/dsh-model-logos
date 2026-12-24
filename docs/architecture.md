@@ -630,8 +630,7 @@ function DshmlModelIconsSection(props) → React element
 
 ## 7. Decoration contract (fixture + implementation)
 
-Implementation lives in `src/decorate.ts`; the fixture must reproduce the markup
-above.
+The fixture mirrors the markup consumed by `src/decorate.ts` and `src/auxiliary.ts`.
 
 1. **Models section.** Inside `[data-shortcut-modal="settings"]`, the parent of
    the `settings.models.footer` outlet is the ready Models section. The decorator
@@ -673,7 +672,24 @@ above.
    { bubbles: true })`; the displayed face also re-syncs on `change` and on
    mutations. Keyboard: Enter/Space/ArrowDown open, arrows move the active item,
    Enter picks, Escape closes.
-5. All decoration must be reversible on dispose (remove inserted nodes, restore
+5. **Auxiliary selectors in DSH 0.4.0-alpha.1.** The default lives in a direct
+   `section.auxiliary` child of Models. Task overrides live in
+   `section[data-plugin-models]` contributed by the Models plugin to
+   `plugins.item` or `plugins.bundle.settings`. The first menu in each
+   `.auxiliaryRow` chooses a model. Its button value encodes the provider and
+   model IDs as a JSON pair. The next menu controls reasoning effort.
+   - Subscribe to `modelDirectories.catalogState` when available. Use the
+     host's `pickerGroups` for the same localized names as the selector.
+   - Match an expanded trigger's `anchor-name` with the body menu's
+     `position-anchor`. Menu items lack route IDs, so require a matching
+     group heading and a unique model and provider label. Leave policies,
+     unavailable routes and ambiguous options untouched.
+   - Insert a decorative span before the native label. The button keeps its
+     focus, accessible description, selection check and event handlers.
+6. **Compact Team trigger.** The `conversation.input.model.teamIcon` outlet
+   identifies Team mode. DSH shows the Team glyph alone in compact mode and
+   the model label with a separate Team glyph when expanded.
+7. All decoration must be reversible on dispose (remove inserted nodes, restore
    hidden select, disconnect observers/listeners).
 
 ## 8. Test and verification plan

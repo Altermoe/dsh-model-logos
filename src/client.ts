@@ -58,15 +58,16 @@ const LABEL_CSS = `
 .dshml-option { gap: 6px; }
 .dshml-badge { flex: none; }
 
-/* DSH measures the expanded controls and sets the compact state on the row.
-   When the label has a mark, keep its slot visible and hide the host glyph.
-   The slot outlet wraps the contribution inside the model identity span.
-   The effort sibling still inherits the row's hidden text state. */
-[data-model-compact] button[aria-haspopup="menu"]:has(> span > [data-model-id] .dshml-trigger > .dshml-mark) {
-  --dsh-composer-model-icon-display: none;
-}
-[data-model-compact] button[aria-haspopup="menu"] > span:has(> [data-model-id] .dshml-trigger > .dshml-mark) {
-  --dsh-composer-model-text-display: block;
+/* The compact glyph is the only visible Team indicator in DSH 0.4. Keep
+   the host's compact layout there. Otherwise replace its generic glyph
+   with the model mark, leaving the sibling effort caption hidden. */
+[data-model-compact] button[aria-haspopup="menu"]:not(:has([data-slot="conversation.input.model.teamIcon"])) {
+  &:has(> span > [data-model-id] .dshml-trigger > .dshml-mark) {
+    --dsh-composer-model-icon-display: none;
+  }
+  & > span:has(> [data-model-id] .dshml-trigger > .dshml-mark) {
+    --dsh-composer-model-text-display: block;
+  }
 }
 [data-model-compact] .dshml-trigger:has(> .dshml-mark) > :is(.dshml-text, .dshml-badge) {
   display: none;
@@ -93,6 +94,11 @@ const LABEL_CSS = `
 .dshml-model-icon-btn .dshml-model-mark { width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); display: inline-flex; }
 .dshml-model-placeholder { opacity: .55; }
 .dshml-model-icon-disabled .dshml-model-mark { opacity: .35; }
+/* Auxiliary selections share the native button with its ellipsized label
+   and chevron. Keep the label beside the mark when the button is wide. */
+.dshml-aux-mark { display: inline-flex; flex: none; width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); line-height: 0; }
+.dshml-aux-mark > svg { display: block; width: 100%; height: 100%; }
+.dshml-aux-mark + span[id] { flex: 1; min-width: 0; text-align: start; }
 /* The host can load its column-flex field CSS after the plugin. Align the
    icon with the ID, preserving a separate line for a field validation error. */
 [data-dshml-model-row="1"] {

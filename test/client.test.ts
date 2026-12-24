@@ -854,6 +854,7 @@ describe('generated client bundle', () => {
     expect(sized('.dshml-model-icon-btn', 22), 'Settings model-row icon seat').toBe(true);
     expect(sized('.dshml-model-icon-btn .dshml-model-mark', 22), 'Settings model-row mark').toBe(true);
     expect(sized('.dshml-combo-mark', 22), 'provider combobox mark').toBe(true);
+    expect(sized('.dshml-aux-mark', 22), 'auxiliary model mark').toBe(true);
     expect(sized('.dshml-section-mark', 22), 'Model icons page mark seat').toBe(true);
     // The picker preview is the one enlarged surface: 36px.
     expect(sized('.dshml-picker-option-mark', 36), 'picker option mark').toBe(true);

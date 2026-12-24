@@ -9,7 +9,7 @@ module graph, a real bundler, a linter/formatter pair and a test runner.
 | Concern             | Tool                                                                                              | Where                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Runtime             | Node.js ≥ 24.22.2 (the Brotli decoder fix landed in 24.22.1, so older 24.x is not acceptable)     | `package.json` (`engines`)              |
-| DSH host            | `>=0.3.0-rc.1 <0.4.0-0` — the range read by the host and dshmarket                                | `package.json` (`engines.dsh`)          |
+| DSH host            | 0.3.x from `0.3.0-rc.1` and the exact prerelease `0.4.0-alpha.1`                                  | `package.json` (`engines.dsh`)          |
 | Language            | TypeScript 7 (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`) | `tsconfig.json`                         |
 | Package manager     | pnpm 12 (pinned by `packageManager`; lockfile committed)                                          | `package.json`, `pnpm-workspace.yaml`   |
 | Bundle + host build | esbuild (programmatic API)                                                                        | `scripts/build.ts`                      |
@@ -255,6 +255,8 @@ src/playable-mark.ts
                     motion, focus-within)
 src/decorate.ts     dshmlMountSettingsDecorator, dshmlDecorateNow,
                     dshmlRequestDecorate
+src/auxiliary.ts    Model marks on DSH 0.4 auxiliary selectors and their
+                    portaled menus in Settings and Plugins
 src/nav-icon.ts     The Settings navigation SVG artwork shared by the preview
                     and the settings.section.icon contribution in src/client.ts
 src/section.ts      DshmlModelIconsSection

@@ -365,6 +365,21 @@ export interface RemoteModelsService {
   catalog?(): Promise<unknown>;
 }
 
+/** DSH 0.4 exposes the same localized groups used by the auxiliary model menus. */
+export interface PickerGroup {
+  id: string;
+  name: string;
+  models: readonly { id: string; name: string }[];
+}
+
+export interface ModelDirectories {
+  catalogState: {
+    getSnapshot(): { value: { groups: readonly PickerGroup[] } | null };
+    subscribe(listener: () => void): () => void;
+  };
+  pickerGroups(groups: readonly PickerGroup[]): readonly PickerGroup[];
+}
+
 /** The `remote` root service (event forwarding + projected namespaces). */
 export interface RemoteService {
   llm?: RemoteLlmService;

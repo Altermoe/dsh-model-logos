@@ -17,6 +17,7 @@
  *   - vendor logo before the official provider row name (and none on the custom one)
  *   - model-logo buttons on both editable fields and collapsed model summaries
  *   - the custom combobox painted over the native provider `<select>`
+ *   - auxiliary model triggers and their portaled menus in Settings and Plugins
  *   - clicking a model-row logo opens the picker modal
  *   - picking a brand writes the nested override through `configForms.mutate`
  *   - the custom-icon editor creates, applies, renames and deletes a local icon
@@ -789,6 +790,28 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       });
     },
   };
+  // The auxiliary picker uses the host's shared catalog and localized groups.
+  // These two gateways deliberately expose indistinguishable menu labels.
+  const pickerGroups = [
+    { id: config.accountProvider.id, name: 'DeepSeek Account', models: config.accountModels },
+    ...['gateway-a', 'gateway-b'].map((id) => ({ id, name: 'Gateway', models: [{ id: 'claude', name: 'Claude' }] })),
+  ];
+  let pickerCatalog = { value: { groups: pickerGroups }, status: 'ready', error: null };
+  const pickerListeners = new Set<() => void>();
+  const modelDirectories = {
+    catalogState: {
+      getSnapshot: () => pickerCatalog,
+      subscribe(listener: () => void) {
+        pickerListeners.add(listener);
+        return () => pickerListeners.delete(listener);
+      },
+    },
+    pickerGroups(groups: typeof pickerGroups) {
+      return groups.map((group) =>
+        group.id === config.accountProvider.id ? { ...group, name: config.accountProvider.displayName } : group,
+      );
+    },
+  };
   const remote = {
     llm,
     models: modelsService,
@@ -846,6 +869,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
   const services: Record<string, unknown> = {
     slots,
     locale,
+    modelDirectories,
     configForms,
     remote,
     // Cordis projects service namespaces as their own injected keys: the plugin
@@ -924,6 +948,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     return {
       slots,
       locale,
+      modelDirectories,
       configForms,
       remote,
       // Convenience properties mirroring the injected namespaces; the bundle reads
@@ -5541,8 +5566,10 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           display: var(--dsh-composer-model-text-display, block);
           min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
-        .dshml-composer-stock-icon { display: var(--dsh-composer-model-icon-display, none); }
+        .dshml-composer-stock-icon { display: var(--dsh-composer-model-icon-display, none); line-height: 0; }
         .dshml-composer-stock-icon, .dshml-composer-chevron { flex: 0 0 auto; }
+        .dshml-composer-team { display: grid; grid-auto-flow: column; }
+        .dshml-composer-team-icon { display: var(--dsh-composer-model-text-display, contents); }
       `;
       const probe = document.createElement('div');
       probe.id = 'dshml-composer-probe';
@@ -5566,6 +5593,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       const accountModel = config.accountModels[0];
       if (
         trigger === null ||
+        stockIcon === null ||
         label === null ||
         labelSlot === null ||
         labelOutlet === null ||
@@ -5761,7 +5789,46 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           'expanded mark width: ' + updated?.getBoundingClientRect().width,
         );
 
+        // In 0.4 the first glyph lives in a wrapper. Team mode renders two
+        // inline slot outlets so the host can swap glyphs as the row shrinks.
+        const iconWrapper = document.createElement('span');
+        iconWrapper.className = 'dshml-composer-stock-icon';
+        stockIcon.replaceWith(iconWrapper);
+        stockIcon.removeAttribute('class');
+        const teamIcon = document.createElement('span');
+        teamIcon.className = 'dshml-composer-team-icon';
+        label.after(teamIcon);
+        trigger.classList.add('dshml-composer-team');
+        for (const [container, size] of [
+          [iconWrapper, 16],
+          [teamIcon, 14],
+        ] as const) {
+          container.innerHTML = `<span data-slot="conversation.input.model.teamIcon" style="display: contents"><svg width="${size}" height="${size}" aria-hidden="true"></svg></span>`;
+        }
+        const compactTeam = q<SVGElement>('svg', iconWrapper);
+        const expandedTeam = q<SVGElement>('svg', teamIcon);
+        add(
+          'expanded Team trigger shows the model mark and the host Team indicator together',
+          true,
+          visible(updated) && visible(expandedTeam) && !visible(compactTeam) && visible(effort) && visible(badge),
+          trigger.innerHTML.slice(0, 200),
+        );
         probe.setAttribute('data-model-compact', '');
+        add(
+          'compact Team trigger preserves the host Team glyph and chevron without a second mark',
+          true,
+          visible(compactTeam) && !visible(expandedTeam) && !visible(label) && !visible(effort) && visible(chevron),
+          trigger.innerHTML.slice(0, 200),
+        );
+        trigger.classList.remove('dshml-composer-team');
+        teamIcon.remove();
+        iconWrapper.replaceChildren(stockIcon);
+        add(
+          'leaving Team mode restores the compact model mark with the wrapped host icon',
+          true,
+          visible(updated) && !visible(stockIcon) && !visible(effort) && visible(chevron),
+          trigger.innerHTML.slice(0, 200),
+        );
         form.mutate([{ op: 'set', path: overridePath, value: 'none' }]);
         const fallback = await waitFor(() => q('.dshml-mark', labelSlot) === null && visible(stockIcon), 4000);
         add(
@@ -5800,6 +5867,155 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       }
     }
 
+    // In 0.4, AuxiliaryModels renders the model and effort as adjacent Menu
+    // controls. Only their anchor names connect them to the portals on body.
+    const auxiliary = q<HTMLTemplateElement>('#dshml-fixture-auxiliary')?.content;
+    const card = auxiliary?.querySelector('section');
+    const auxMenu = auxiliary?.querySelector<HTMLElement>('[role="menu"]');
+    const modelTrigger = card?.querySelector('button');
+    const modelLabel = card?.querySelector('#aux-model');
+    const effortTrigger = card?.querySelector<HTMLButtonElement>('[aria-describedby="aux-effort"]');
+    const row = card?.querySelector<HTMLElement>('[class$="_auxiliaryRow"]');
+    const selected = auxMenu?.querySelector<HTMLButtonElement>('.menu_selected');
+    if (
+      !root ||
+      !footerOutlet ||
+      !card ||
+      !auxMenu ||
+      !modelTrigger ||
+      !modelLabel ||
+      !effortTrigger ||
+      !row ||
+      !selected
+    )
+      throw new Error('incomplete auxiliary model fixture');
+    const auxMark = 'span.dshml-aux-mark[data-dshml-owner="1"]';
+    const glyph = (button: Element) => q<SVGElement>(':scope > ' + auxMark + ' > svg', button);
+    const route = modelTrigger.value;
+    const accountLabel = text(modelLabel);
+    const unrelated = auxMenu.cloneNode(true) as HTMLElement;
+    unrelated.style.setProperty('position-anchor', '--dsh-menu-trigger-other');
+    const foreign = card.cloneNode(true) as HTMLElement;
+    // An effort ID is opaque. Even one that looks like a route must be ignored.
+    effortTrigger.value = route;
+    footerOutlet.append(foreign);
+    footerOutlet.before(card);
+    document.body.append(unrelated, auxMenu);
+    selected.focus();
+    await sleep(80);
+    const accountGlyph = glyph(modelTrigger)?.outerHTML;
+    add(
+      'auxiliary model mark precedes the intact native value and leaves effort and contributed controls alone',
+      true,
+      !!accountGlyph &&
+        modelLabel.previousElementSibling?.matches(auxMark + '[aria-hidden="true"]') === true &&
+        modelTrigger.getAttribute('aria-describedby') === modelLabel.id &&
+        text(modelLabel) === accountLabel &&
+        qa(auxMark, card).length === 1 &&
+        !q(auxMark, foreign),
+    );
+    add(
+      'only the uniquely named localized model in the matching portal receives a mark',
+      true,
+      !!accountGlyph &&
+        glyph(selected)?.outerHTML === accountGlyph &&
+        selected.firstElementChild?.matches(auxMark + '[aria-hidden="true"]') === true &&
+        qa(auxMark, auxMenu).length === 1 &&
+        !q(auxMark, unrelated) &&
+        !!q('.menu_check', selected) &&
+        document.activeElement === selected,
+    );
+    foreign.remove();
+    unrelated.remove();
+    const accountPath = ['modelIcons', config.accountProvider.id, 'deepseek-flash'];
+    form.mutate([{ op: 'set', path: accountPath, value: 'letter' }]);
+    add(
+      'an override repaints the auxiliary selection and its open option in place',
+      true,
+      !!glyph(modelTrigger)?.querySelector('text') &&
+        glyph(selected)?.outerHTML === glyph(modelTrigger)?.outerHTML &&
+        document.activeElement === selected,
+    );
+    form.mutate([{ op: 'set', path: accountPath, value: 'none' }]);
+    add('no-icon overrides remove both auxiliary marks', true, !q(auxMark, card) && !q(auxMark, auxMenu));
+    form.mutate([{ op: 'unset', path: accountPath }]);
+
+    const gatewayPath = ['modelIcons', 'gateway-b', 'claude'];
+    form.mutate([{ op: 'set', path: gatewayPath, value: 'letter' }]);
+    modelLabel.textContent = 'Claude · Gateway';
+    modelTrigger.value = '["gateway-a","claude"]';
+    await sleep(0);
+    const firstGateway = glyph(modelTrigger)?.outerHTML;
+    modelTrigger.value = '["gateway-b","claude"]';
+    await sleep(0);
+    add(
+      'a value-only provider switch resolves identical display names by the full route',
+      true,
+      !!firstGateway && firstGateway !== glyph(modelTrigger)?.outerHTML && !!glyph(modelTrigger)?.querySelector('text'),
+    );
+    const checkUnmarked = async (value: string): Promise<void> => {
+      modelTrigger.value = value;
+      await sleep(0);
+      add('auxiliary choice stays undecorated for ' + value, true, !q(auxMark, card));
+    };
+    await checkUnmarked('automatic');
+    await checkUnmarked('auxiliary');
+    await checkUnmarked('primary');
+    await checkUnmarked('["broken"');
+    await checkUnmarked('["archived","claude"]');
+    form.mutate([{ op: 'unset', path: gatewayPath }]);
+    pickerCatalog = { ...pickerCatalog, value: { groups: pickerGroups.filter((group) => group.id !== 'gateway-b') } };
+    for (const listener of pickerListeners) listener();
+    await sleep(0);
+    add(
+      'catalog changes disambiguate a live menu without moving focus',
+      true,
+      qa(auxMark, auxMenu).length === 2 && document.activeElement === selected,
+    );
+    auxMenu.remove();
+
+    // Built-in tasks use the Plugins item page. Bundle tasks live in a
+    // separate settings slot, outside the built-in configuration section.
+    card.remove();
+    card.dataset.pluginModels = 'true';
+    row.dataset.auxiliarySlot = 'session-title';
+    modelLabel.textContent = accountLabel;
+    modelTrigger.value = route;
+    modelTrigger.setAttribute('aria-expanded', 'false');
+    const pluginPage = document.createElement('section');
+    pluginPage.setAttribute('data-plugin-config', '');
+    const pluginSlot = document.createElement('div');
+    pluginSlot.dataset.slot = 'plugins.item';
+    const slotItem = document.createElement('div');
+    slotItem.dataset.slotItem = '';
+    slotItem.dataset.plugin = '@deepseek-ai/dsh-client-ui-settings-models';
+    slotItem.append(card);
+    pluginSlot.append(slotItem);
+    pluginPage.append(pluginSlot);
+    root.replaceWith(pluginPage);
+    await sleep(80);
+    add(
+      'Plugins task models render without an open Settings dialog',
+      true,
+      !!accountGlyph && glyph(modelTrigger)?.outerHTML === accountGlyph,
+    );
+    pluginPage.removeAttribute('data-plugin-config');
+    pluginPage.setAttribute('role', 'tabpanel');
+    pluginSlot.dataset.slot = 'plugins.bundle.settings';
+    row.dataset.auxiliarySlot = 'bundle-task';
+    modelTrigger.value = 'primary';
+    await sleep(0);
+    add('a task following the primary model drops its old mark', true, !q(auxMark, card));
+    modelTrigger.value = route;
+    await sleep(0);
+    add(
+      'bundle settings resolve the task model on an in-place value change',
+      true,
+      !!accountGlyph && glyph(modelTrigger)?.outerHTML === accountGlyph,
+    );
+    pluginPage.before(root);
+    await sleep(80);
+
     add('no uncaught page errors during decoration', true, pageErrors.length === 0, JSON.stringify(pageErrors));
 
     /* ------------------------------- disposal ------------------------------ */
@@ -5819,6 +6035,12 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     }
     renderNavIcons();
     await sleep(300);
+    add(
+      'dispose clears auxiliary marks and the shared catalog subscription',
+      true,
+      !q(auxMark, pluginPage) && modelTrigger.firstElementChild === modelLabel && pickerListeners.size === 0,
+    );
+    pluginPage.remove();
 
     const markerCount = qa('[data-dshml-vendor]', root || document).length;
     const rowMarkerCount = qa('[data-dshml-model-row]', root || document).length;

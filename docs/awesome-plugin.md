@@ -147,15 +147,11 @@ that the Host resolves it from this package's dependencies. Risk of moving it:
 Recommendation: leave it in `dependencies` unless a clean-profile test proves the host provides
 it. The peer-declaration item is "recommended" and not CI-checked; installability comes first.
 
-**DSH host floor.** `package.json` declares `engines.dsh: ">=0.3.0-rc.1 <0.4.0-0"`.
-The host and dshmarket read this top-level field. The plugin follows the 0.3.x
-Models settings markup, catalog badges and `remote.models.catalog()` API.
-
-dshmarket reads both and lets the top-level one win. The floor is the first release whose web
-frontend carries the Settings dialog root the decorator keys on
-(`[data-shortcut-modal="settings"]`; 0.2.2-alpha.2 did not have it), and every slot,
-config-form service and Settings → Models marker the plugin uses is present in that line,
-with `verify:live` running on 0.2.2-rc.1. The additional exact version covers the audited 0.3.0 release candidate.
+**DSH compatibility.** The host and dshmarket read the top-level `engines.dsh` range
+`>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-alpha.1` from `package.json`. The 0.3.x line
+provides the Models settings markup, catalog badges and `remote.models.catalog()`
+API. The additional exact version covers the auxiliary selectors and Team
+indicator verified against the 0.4.0-alpha.1 UI.
 
 dshmarket reads the requirement from the npm `latest` manifest (the catalog entry's `npm`
 name), so the updated declaration reaches the Discover card and the install preflight

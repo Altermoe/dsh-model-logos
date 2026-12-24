@@ -54,6 +54,8 @@ The verification harness renders these examples from the shipped page markup.
   button, on the current model at the top of the picker, and on every option row.
   When the composer runs out of room for text, the compact button uses the same
   model's mark and falls back to the built-in symbol if no mark is set.
+  In Team mode the compact button keeps the Team icon. The expanded button
+  shows the model mark and Team icon together.
   Clicks, search, check marks and reasoning-effort labels stay with the built-in
   selector. The label shows the model name and any localized badge supplied by
   the host catalog.
@@ -68,6 +70,10 @@ The verification harness renders these examples from the shipped page markup.
   the dialog's first paint — the decorator runs from the DOM observer's callback,
   ahead of layout, not from a timer — so reopening Settings never shows an un-seated
   row that then jumps sideways.
+- **Auxiliary models in DSH 0.4.0-alpha.1** — the default selector in Settings
+  and the task selectors in Plugins show the selected model's icon. Their menus
+  show icons for uniquely identifiable models. Automatic and inherited choices
+  keep their original labels, as do the reasoning levels.
 - **A Model icons page** — provider and model rows show the current icon on the
   left and an equal-width **Default / Custom** control on the right. Select
   **Default** to restore automatic detection. The list also includes models from
@@ -236,9 +242,8 @@ approval is needed:
 dsh plugin --profile web add dsh-model-logos
 ```
 
-This checkout requires **DSH 0.3.0-rc.1 or later in the 0.3.x line**. It uses
-the host's model catalog service and Settings markup. DSH checks the installed
-package's `engines.dsh` range before loading it.
+This checkout supports **DSH 0.3.x from 0.3.0-rc.1** and **0.4.0-alpha.1**.
+DSH checks the installed package's `engines.dsh` range before loading it.
 
 Alternatively, add the public repository directly. A source install builds the
 plugin on your machine — the tracked `prepare` script runs `pnpm run build` — so

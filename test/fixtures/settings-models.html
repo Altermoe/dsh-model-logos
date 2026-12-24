@@ -16,6 +16,8 @@
     around the inputs (that wrapper is what this plugin's seat lands in).
     The RC1 probes mount the Models footer outlet, folded summary, expanded
     localized fields with validation, and adjacent catalog/custom panels.
+    The 0.4.0-alpha.1 probe mounts AuxiliaryModels and its portaled menu using
+    the Menu, MenuSurface and MenuRow structures from ui-primitives.
   - Dialog shell markup + `.AnXs9G_*` CSS: compiled
     `@deepseek-ai/dsh-client-ui-settings-general` (SettingsPanel / SettingsRoot).
   - `--dsw-static-*` / `--dsw-alias-*` design tokens: compiled
@@ -1650,6 +1652,41 @@ body {
       <span class="jrmgQW_modelFieldLabel jrmgQW_modelNameLabel">Nombre para mostrar</span>
       <input class="jrmgQW_input" type="text" value="Claude Sonnet 4.5" placeholder="Nombre para mostrar" aria-label="Nombre para mostrar 1">
     </label>
+  </template>
+  <template id="dshml-fixture-auxiliary">
+    <section class="QdwASG_rowCard QdwASG_auxiliary" aria-label="辅助模型" aria-busy="false">
+      <div class="QdwASG_sectionHeader"><h3 class="QdwASG_rowName">辅助模型</h3></div>
+      <div class="QdwASG_auxiliaryRow">
+        <span>默认模型</span>
+        <span class="menu_root" style="anchor-name: --dsh-menu-trigger-model">
+          <button type="button" class="QdwASG_preferenceTrigger" value='["deepseek-account","deepseek-flash"]'
+            aria-label="默认模型" aria-describedby="aux-model" aria-busy="false" aria-haspopup="menu" aria-expanded="true">
+            <span id="aux-model">DeepSeek-V4.1-Flash · DeepSeek 账号</span><svg width="16" height="16" aria-hidden="true"></svg>
+          </button>
+        </span>
+        <span class="menu_root" style="anchor-name: --dsh-menu-trigger-effort">
+          <button type="button" class="QdwASG_preferenceTrigger" value="high"
+            aria-label="默认模型 · 推理强度" aria-describedby="aux-effort" aria-busy="false" aria-haspopup="menu" aria-expanded="false">
+            <span id="aux-effort">高</span><svg width="16" height="16" aria-hidden="true"></svg>
+          </button>
+        </span>
+      </div>
+    </section>
+    <div role="menu" class="menu_surface menu_list menu_scrollable menu_portal" data-menu-material="translucent"
+      data-anchor-side="bottom" data-anchor-align="end" data-match-anchor-width style="position-anchor: --dsh-menu-trigger-model">
+      <div aria-hidden="true" class="menu_material"></div>
+      <div class="menu_viewport" role="presentation">
+        <div class="menu_itemWrap"><button type="button" role="menuitem" class="menu_item"><span class="menu_itemLabel">自动<small class="QdwASG_menuHint">自动选择辅助模型</small></span></button></div>
+        <div class="menu_itemWrap"><button type="button" role="menuitem" class="menu_item" disabled><span class="menu_itemLabel">不可用 · archived/claude</span></button></div>
+        <div class="menu_label" role="presentation">DeepSeek 账号</div>
+        <div class="menu_itemWrap"><button type="button" role="menuitem" class="menu_item menu_selected"><span class="menu_itemLabel">DeepSeek-V4.1-Flash · DeepSeek 账号</span><svg class="menu_check" aria-hidden="true"></svg></button></div>
+        <div class="menu_itemWrap"><button type="button" role="menuitem" class="menu_item" disabled><span class="menu_itemLabel">DeepSeek-V4.1-Pro · DeepSeek 账号</span></button></div>
+        <div class="menu_label" role="presentation">Gateway</div>
+        <div class="menu_itemWrap"><button type="button" role="menuitem" class="menu_item"><span class="menu_itemLabel">Claude · Gateway</span></button></div>
+        <!-- A stale label from another group must not identify a route here. -->
+        <div class="menu_itemWrap"><button type="button" role="menuitem" class="menu_item"><span class="menu_itemLabel">DeepSeek-V4.1-Pro · DeepSeek 账号</span></button></div>
+      </div>
+    </div>
   </template>
 </body>
 </html>

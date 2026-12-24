@@ -12,11 +12,13 @@
  *     configuration row, clickable → the icon picker;
  *   - a custom combobox painted over the add-provider native <select> so each
  *     option can show its vendor mark; the native select stays the React state
- *     source and receives a bubbling `change` event on pick.
+ *     source and receives a bubbling `change` event on pick;
+ *   - decorative model marks on the auxiliary selectors in Settings and Plugins.
  *
  * Every inserted node carries `data-dshml-owner`, so disposal removes only our
  * nodes and restores the native select.
  */
+import { DSHML_PLUGIN_MODELS, DSHML_PORTAL_MENU, dshmlDecorateAuxiliary } from './auxiliary';
 import { dshmlT } from './i18n';
 import {
   dshmlCatalogState,
@@ -28,7 +30,7 @@ import {
 } from './overrides';
 import { dshmlOpenIconPicker } from './picker';
 import { dshmlAttachPlayableMark, dshmlDetachPlayableMark } from './playable-mark';
-import type { CatalogProvider, DshContext, ModelMark } from './types';
+import type { CatalogProvider, DshContext, ModelDirectories, ModelMark } from './types';
 
 /** Placeholder mark for a model row that has no icon yet (clickable picker seat). */
 const DSHML_PLACEHOLDER_SVG =
@@ -40,6 +42,8 @@ const DSHML_CHEVRON_SVG =
 
 /** The settings dialog root. */
 const DSHML_SETTINGS_ROOT = '[data-shortcut-modal="settings"]';
+const DSHML_MODEL_SURFACES = [DSHML_SETTINGS_ROOT, DSHML_PLUGIN_MODELS].join(', ');
+const DSHML_DECORATION_ROOTS = DSHML_MODEL_SURFACES + ', ' + DSHML_PORTAL_MENU;
 
 // The Models section renders this outlet even when no plugin contributes to it.
 const DSHML_MODELS_FOOTER = DSHML_SETTINGS_ROOT + ' div[class$="_section"] > [data-slot="settings.models.footer"]';
@@ -66,10 +70,10 @@ function dshmlIsSelfMutation(record: MutationRecord): boolean {
 }
 
 /**
- * Whether a page mutation renders (part of) the settings dialog.
+ * Whether a page mutation renders Settings, a task selector or its portal.
  *
- * True when the record happened inside the dialog, or when it inserted the dialog
- * (or a wrapper around it). Such records are decorated synchronously, because a
+ * Check both the mutation target and the roots of newly inserted subtrees.
+ * These records are decorated synchronously because a
  * MutationObserver callback runs in the microtask checkpoint after the task that
  * made the change — before style, layout and paint. A seat inserted there is
  * already present on the dialog's first painted frame, so rows do not shift when
@@ -79,11 +83,11 @@ function dshmlIsSelfMutation(record: MutationRecord): boolean {
 function dshmlRendersSettingsRoot(record: MutationRecord): boolean {
   const target = record.target;
   const element = target instanceof Element ? target : target.parentElement;
-  if (element !== null && element.closest(DSHML_SETTINGS_ROOT) !== null) return true;
+  if (element !== null && element.closest(DSHML_DECORATION_ROOTS) !== null) return true;
   for (const node of record.addedNodes) {
     if (!(node instanceof Element)) continue;
-    if (node.matches(DSHML_SETTINGS_ROOT)) return true;
-    if (node.querySelector(DSHML_SETTINGS_ROOT) !== null) return true;
+    if (node.matches(DSHML_DECORATION_ROOTS)) return true;
+    if (node.querySelector(DSHML_MODEL_SURFACES) !== null) return true;
   }
   return false;
 }
@@ -136,7 +140,8 @@ interface DecorState {
   disposed: boolean;
   timer: ReturnType<typeof setTimeout> | null;
   combo: ProviderCombo | null;
-  lastRoot: Element | null;
+  directory: ModelDirectories | null;
+  auxiliaryMarks: Set<HTMLElement>;
   identityObserver: MutationObserver;
 }
 
@@ -774,19 +779,17 @@ function dshmlDecorateProviderSelect(root: Element | null, state: DecorState): v
 function dshmlDecorate(state: DecorState): void {
   if (state.disposed) return;
   const root = document.querySelector(DSHML_MODELS_FOOTER)?.parentElement ?? null;
-  if (state.lastRoot !== root) {
-    state.lastRoot = root;
-    state.identityObserver.disconnect();
-    // React can update name text, the summary's unnamed flag and the native
-    // select's disabled state in place. Observe them only inside Models.
-    if (root !== null) {
-      state.identityObserver.observe(root, {
-        subtree: true,
-        characterData: true,
-        attributeFilter: ['data-unnamed', 'disabled'],
-      });
-    }
+  // Rebind only to the current Models section, task triggers and open menus.
+  // A plugin task and a modal can be mounted at the same time.
+  state.identityObserver.disconnect();
+  if (root !== null) {
+    state.identityObserver.observe(root, {
+      subtree: true,
+      characterData: true,
+      attributeFilter: ['data-unnamed', 'disabled'],
+    });
   }
+  state.auxiliaryMarks = dshmlDecorateAuxiliary(root, state.directory, state.identityObserver, state.auxiliaryMarks);
   dshmlDecorateProviderSelect(root, state);
   if (root === null) return;
   const providers = dshmlCatalogProvidersNow();
@@ -815,7 +818,7 @@ function dshmlScheduleDecorate(state: DecorState): void {
  */
 function dshmlPaintSettingsNow(state: DecorState): void {
   if (state.disposed) return;
-  if (document.querySelector(DSHML_SETTINGS_ROOT) === null) return;
+  if (document.querySelector(DSHML_MODEL_SURFACES) === null) return;
   dshmlDecorate(state);
 }
 
@@ -854,21 +857,24 @@ export function dshmlRequestDecorate(): void {
 
 /**
  * Mount the settings-page decorator.
- * @param _ctx - the plugin context (unused beyond logging).
+ * @param ctx - the plugin context providing the shared model directory on DSH 0.4.
  * @returns disposer.
  */
-export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
+export function dshmlMountSettingsDecorator(ctx: DshContext): () => void {
   if (typeof document === 'undefined') return function noop() {};
   const state: DecorState = {
     disposed: false,
     timer: null,
     combo: null,
-    lastRoot: null,
+    directory: null,
+    auxiliaryMarks: new Set(),
     identityObserver: new MutationObserver((records) => {
       const changed = records.some(({ target }) => {
         const span = target instanceof Element ? target : target.parentElement;
         return (
           span === state.combo?.select ||
+          span?.matches('button[class$="_preferenceTrigger"]') === true ||
+          span?.closest(DSHML_PORTAL_MENU) != null ||
           span?.parentElement?.matches(DSHML_MODEL_SUMMARY) === true ||
           !!span?.matches(DSHML_ROW_NAME + ', ' + DSHML_EDITOR_TITLE + ', span[class$="_editorRoute"]')
         );
@@ -886,7 +892,10 @@ export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
     for (const record of records) {
       if (dshmlIsSelfMutation(record)) continue;
       relevant = true;
-      if (dshmlRendersSettingsRoot(record)) repaint = true;
+      if (dshmlRendersSettingsRoot(record)) {
+        repaint = true;
+        break;
+      }
     }
     if (!relevant) return;
     // A page change inside the open dialog is reflected before the browser
@@ -915,6 +924,20 @@ export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
   document.addEventListener('pointerdown', onPointerDown, true);
   const offIcons = dshmlSubscribeIconState(() => dshmlPaintSettingsNow(state));
   const offCatalog = dshmlSubscribeCatalog(() => dshmlPaintSettingsNow(state));
+  ctx.inject?.(['modelDirectories'], (scope) => {
+    const directory = scope.get?.('modelDirectories') as ModelDirectories | undefined;
+    // The 0.3 service only has per-session directories.
+    if (!directory?.catalogState || !directory.pickerGroups) return;
+    state.directory = directory;
+    const repaint = () => dshmlPaintSettingsNow(state);
+    const unsubscribe = directory.catalogState.subscribe(repaint);
+    repaint();
+    return () => {
+      unsubscribe();
+      state.directory = null;
+      repaint();
+    };
+  });
   // The dialog may already be open when the plugin (re)mounts — a hot reload while
   // Settings is visible, or the verification fixture. Paint it in the same task
   // rather than through a timer: the first frame must not show the bare page.
@@ -930,6 +953,8 @@ export function dshmlMountSettingsDecorator(_ctx: DshContext): () => void {
     document.removeEventListener('pointerdown', onPointerDown, true);
     offIcons();
     offCatalog();
+    for (const icon of state.auxiliaryMarks) dshmlDetachPlayableMark(icon);
+    state.auxiliaryMarks.clear();
     dshmlClearDecorations(state);
   };
 }
