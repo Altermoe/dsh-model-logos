@@ -1853,6 +1853,19 @@ async function browserDriver(
             !('pickerGroups' in modelDirectories),
     );
 
+    const domProbe = globalThis.__dshModelLogos?.inspectDom();
+    add(
+      'the read-only DOM probe reports the current Settings targets and directory capability',
+      true,
+      domProbe?.settingsModels === true &&
+        domProbe.providerNames === config.providerRows + 1 &&
+        domProbe.modelRows === config.modelRows &&
+        domProbe.providerSelect &&
+        domProbe.sharedPicker === (fixtureHost.template === 'shared') &&
+        domProbe.auxiliaryChoices === 0,
+      JSON.stringify(domProbe),
+    );
+
     // The first decoration pass runs synchronously inside `apply()`. If it were
     // deferred to a timer (as it used to be), an already-open dialog — an HMR
     // reload, or the fixture — would paint at least one frame with no seats and
@@ -5925,6 +5938,37 @@ async function browserDriver(
       );
       foreign.remove();
       unrelated.remove();
+
+      // A help node or a reordered control must not turn an effort ID into a model.
+      const hint = document.createElement('span');
+      hint.textContent = 'Hint';
+      row.prepend(hint);
+      const effortMenu = effortTrigger.parentElement;
+      const triggerMenu = modelTrigger.parentElement;
+      if (!effortMenu || !triggerMenu) throw new Error('missing auxiliary menu wrapper');
+      triggerMenu.before(effortMenu);
+      await sleep(0);
+      add(
+        'a shifted model selector still owns its icon and its portal',
+        true,
+        !!glyph(modelTrigger) &&
+          !glyph(effortTrigger) &&
+          !!glyph(selected) &&
+          globalThis.__dshModelLogos?.inspectDom()?.auxiliaryChoices === 2,
+      );
+      const effortLabel = effortTrigger.getAttribute('aria-label') ?? '';
+      effortTrigger.setAttribute('aria-label', modelTrigger.getAttribute('aria-label') ?? '');
+      await sleep(0);
+      add('ambiguous controls release their trigger and menu icons', true, !q(auxMark, card) && !q(auxMark, auxMenu));
+      effortTrigger.setAttribute('aria-label', effortLabel);
+      await sleep(0);
+      add(
+        'an accessible name change restores only the unique model control',
+        true,
+        !!glyph(modelTrigger) && !glyph(effortTrigger) && !!glyph(selected) && document.activeElement === selected,
+      );
+      triggerMenu.after(effortMenu);
+      hint.remove();
       const accountPath = ['modelIcons', config.accountProvider.id, 'deepseek-flash'];
       form.mutate([{ op: 'set', path: accountPath, value: 'letter' }]);
       add(
@@ -6044,6 +6088,7 @@ async function browserDriver(
     renderNavIcons();
     await sleep(300);
     verifyPickerDisposal?.();
+    add('the DOM probe drops its mounted state on disposal', true, globalThis.__dshModelLogos?.inspectDom() === null);
 
     const markerCount = qa('[data-dshml-vendor]', root || document).length;
     const rowMarkerCount = qa('[data-dshml-model-row]', root || document).length;

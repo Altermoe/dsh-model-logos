@@ -18,7 +18,9 @@
  * Every inserted node carries `data-dshml-owner`, so disposal removes only our
  * nodes and restores the native select.
  */
-import { DSHML_PLUGIN_MODELS, DSHML_PORTAL_MENU, dshmlDecorateAuxiliary } from './auxiliary';
+import { isPickerDirectory, readAuxiliary, type AuxiliaryTarget } from './adapters/auxiliary';
+import { dshmlModelIdentity, dshmlProviderForName, readSettings, type ModelRow } from './adapters/settings';
+import { hasModelSurface, isIdentityMutation, rendersModelSurface } from './adapters/surfaces';
 import { dshmlT } from './i18n';
 import {
   dshmlCatalogState,
@@ -30,7 +32,7 @@ import {
 } from './overrides';
 import { dshmlOpenIconPicker } from './picker';
 import { dshmlAttachPlayableMark, dshmlDetachPlayableMark } from './playable-mark';
-import type { CatalogProvider, DshContext, ModelDirectories, ModelMark } from './types';
+import type { CatalogProvider, DshContext, ModelDirectories, ModelLogosDiagnostics, ModelMark } from './types';
 
 /** Placeholder mark for a model row that has no icon yet (clickable picker seat). */
 const DSHML_PLACEHOLDER_SVG =
@@ -39,14 +41,6 @@ const DSHML_PLACEHOLDER_SVG =
 /** Chevron for the custom provider combobox. */
 const DSHML_CHEVRON_SVG =
   '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-/** The settings dialog root. */
-const DSHML_SETTINGS_ROOT = '[data-shortcut-modal="settings"]';
-const DSHML_MODEL_SURFACES = [DSHML_SETTINGS_ROOT, DSHML_PLUGIN_MODELS].join(', ');
-const DSHML_DECORATION_ROOTS = DSHML_MODEL_SURFACES + ', ' + DSHML_PORTAL_MENU;
-
-// The Models section renders this outlet even when no plugin contributes to it.
-const DSHML_MODELS_FOOTER = DSHML_SETTINGS_ROOT + ' div[class$="_section"] > [data-slot="settings.models.footer"]';
 
 /** Last text this module wrote into each inserted element (the combobox face). */
 const dshmlWrittenText = new WeakMap<Element, string>();
@@ -67,57 +61,6 @@ function dshmlIsSelfMutation(record: MutationRecord): boolean {
   const target = record.target;
   const element = target instanceof Element ? target : target.parentElement;
   return element !== null && element.closest('[data-dshml-owner="1"]') !== null;
-}
-
-/**
- * Whether a page mutation renders Settings, a task selector or its portal.
- *
- * Check both the mutation target and the roots of newly inserted subtrees.
- * These records are decorated synchronously because a
- * MutationObserver callback runs in the microtask checkpoint after the task that
- * made the change — before style, layout and paint. A seat inserted there is
- * already present on the dialog's first painted frame, so rows do not shift when
- * the decoration lands a frame or two later.
- * @param record - a mutation record from the body observer.
- */
-function dshmlRendersSettingsRoot(record: MutationRecord): boolean {
-  const target = record.target;
-  const element = target instanceof Element ? target : target.parentElement;
-  if (element !== null && element.closest(DSHML_DECORATION_ROOTS) !== null) return true;
-  for (const node of record.addedNodes) {
-    if (!(node instanceof Element)) continue;
-    if (node.matches(DSHML_DECORATION_ROOTS)) return true;
-    if (node.querySelector(DSHML_MODEL_SURFACES) !== null) return true;
-  }
-  return false;
-}
-
-// DSH CSS modules compile to [hash]_[local]. Limit each local name to the
-// relationship in ModelsSection, ProviderEditor and ModelRow that owns it.
-const DSHML_ROW_NAME = '[class$="_rowHead"] > [class$="_rowIdentity"] > span[class$="_rowName"]';
-const DSHML_EDITOR_TITLE =
-  ':is([class$="_editor"], [class$="_addBlock"]) > [class$="_editorHeader"] > span[class$="_editorTitle"]';
-const DSHML_CATALOG_PANEL = '[id$="-catalog-panel"]';
-const DSHML_CUSTOM_PANEL = '[id$="-custom-panel"]';
-const DSHML_ADD_CARD = ':scope > div[class$="_addBlock"] > div[class$="_addCard"]';
-const DSHML_PROVIDER_SELECT = ':scope > div[class$="_field"] > select';
-const DSHML_MODEL_GRID = 'div[class$="_modelEntry"] > div[class$="_modelRow"]';
-const DSHML_MODEL_SUMMARY = '[data-row-key] > div[class$="_modelRow"] > div[class$="_modelSummary"]';
-// The expanded grid starts with the ID label. Its generated class contains a
-// trailing space; only the name label has a second, nonempty class token.
-const DSHML_MODEL_ID = ':scope > label:first-of-type > input';
-const DSHML_MODEL_NAME = ':scope > label[class$="_modelName"] > input';
-
-/** One provider or model identity as resolved for a settings-page row. */
-interface RowIdentity {
-  id: string;
-  name: string;
-}
-
-/** Fully resolved identity of one model configuration row. */
-interface ModelRowIdentity {
-  provider: RowIdentity;
-  model: RowIdentity;
 }
 
 /** The custom provider combobox painted over one native <select>. */
@@ -198,24 +141,6 @@ function dshmlModelButton(mark: ModelMark | null, onClick: (button: HTMLButtonEl
 function dshmlCatalogProvidersNow(): readonly CatalogProvider[] {
   const catalog = dshmlCatalogState();
   return Array.isArray(catalog.providers) ? catalog.providers : [];
-}
-
-/** Read the display name of a provider row / editor title element. */
-function dshmlTextOf(element: Element | null): string {
-  return element !== null ? String(element.textContent ?? '').trim() : '';
-}
-
-/** An open editor can disambiguate providers that share a display name by their route. */
-function dshmlProviderForName(target: Element, providers: readonly CatalogProvider[]): CatalogProvider | null {
-  const identity = target.parentElement;
-  const route = dshmlTextOf(identity?.querySelector(':scope > span[class$="_editorRoute"]') ?? null);
-  // DSH localizes the account row independently of the directory. Only that
-  // row renders accountStatus, including in languages the plugin does not ship.
-  const providerId = identity?.querySelector(':scope > span[class$="_accountStatus"]') ? 'deepseek-account' : route;
-  if (providerId !== '') return providers.find((entry) => entry.providerId === providerId) ?? null;
-  const name = dshmlTextOf(target);
-  const matching = providers.filter((entry) => entry.displayName === name);
-  return matching.length === 1 ? (matching[0] ?? null) : null;
 }
 
 /** Whether a provider entry is an official channel (vendor mark eligible). */
@@ -417,43 +342,6 @@ function dshmlOpenSeatPicker(seat: HTMLButtonElement, target: Element): void {
   });
 }
 
-/** Resolve the model only inside its saved card or the add panel that owns it. */
-function dshmlModelIdentity(grid: HTMLElement, providers: readonly CatalogProvider[]): ModelRowIdentity | null {
-  const idField = grid.querySelector<HTMLInputElement>(DSHML_MODEL_ID);
-  const summary = grid.querySelector(DSHML_MODEL_SUMMARY);
-  const modelId =
-    idField?.value.trim() ??
-    dshmlTextOf(summary?.querySelector(':scope > span[class$="_modelSummaryId"]:not([data-unnamed])') ?? null);
-  if (modelId === '') return null;
-  const card = grid.closest('li, ' + DSHML_CATALOG_PANEL + ', ' + DSHML_CUSTOM_PANEL);
-  if (card === null) return null;
-  let providerId: string;
-  if (card.matches(DSHML_CATALOG_PANEL)) {
-    providerId = card.querySelector<HTMLSelectElement>(DSHML_PROVIDER_SELECT)?.value ?? '';
-  } else if (card.matches(DSHML_CUSTOM_PANEL)) {
-    // CustomProviderCard gives the route input this locale-independent example.
-    providerId =
-      card
-        .querySelector<HTMLInputElement>(
-          ':scope > [class$="_editor"] [class$="_field"] > input[placeholder="acme-gateway"]',
-        )
-        ?.value.trim() ?? '';
-  } else {
-    const name =
-      card.querySelector(':scope > ' + DSHML_ROW_NAME) ?? card.querySelector(':scope > ' + DSHML_EDITOR_TITLE);
-    providerId = name === null ? '' : (dshmlProviderForName(name, providers)?.providerId ?? '');
-  }
-  if (providerId === '') return null;
-  const entry = providers.find((candidate) => candidate.providerId === providerId);
-  const modelName =
-    grid.querySelector<HTMLInputElement>(DSHML_MODEL_NAME)?.value.trim() ??
-    dshmlTextOf(summary?.querySelector(':scope > span[class$="_modelSummaryName"]') ?? null);
-  return {
-    provider: { id: providerId, name: entry?.displayName ?? providerId },
-    model: { id: modelId, name: modelName || modelId },
-  };
-}
-
 /**
  * Update all model rows in the dialog.
  *
@@ -461,13 +349,8 @@ function dshmlModelIdentity(grid: HTMLElement, providers: readonly CatalogProvid
  * In the folded summary it stays inside the existing text grid cell, beside
  * the ID and clear of the grip and action buttons.
  */
-function dshmlDecorateModelRows(root: Element, providers: readonly CatalogProvider[]): void {
-  for (const grid of root.querySelectorAll<HTMLElement>(DSHML_MODEL_GRID)) {
-    if (grid.closest('[data-slot^="settings.models."]')) continue;
-    const row =
-      grid.querySelector<HTMLElement>(DSHML_MODEL_SUMMARY) ??
-      grid.querySelector<HTMLInputElement>(DSHML_MODEL_ID)?.parentElement;
-    if (row == null) continue;
+function dshmlDecorateModelRows(rows: readonly ModelRow[], providers: readonly CatalogProvider[]): void {
+  for (const { grid, seat: row } of rows) {
     if (row.dataset.dshmlModelRow !== '1') {
       row.dataset.dshmlModelRow = '1';
     }
@@ -491,24 +374,6 @@ function dshmlDecorateModelRows(root: Element, providers: readonly CatalogProvid
     // Keep the seat's width while the row's identity is still unresolved.
     dshmlWriteModelMark(button, identity === null ? null : dshmlModelMark(identity.provider, identity.model));
     if (row.firstElementChild !== button) row.insertBefore(button, row.firstChild);
-  }
-}
-
-/**
- * Reserve and fill the 22px mark seat before provider-row names and editor titles.
- *
- * Create the seat before the directory can name the provider. A catalog match
- * fills it for an official channel; hand-declared providers keep the same
- * reserved width so neither name moves when the directory arrives.
- * @param root - the settings dialog root.
- * @param providers - current provider directory.
- */
-function dshmlDecorateProviderNames(root: Element, providers: readonly CatalogProvider[]): void {
-  for (const name of root.querySelectorAll(
-    'li > ' + DSHML_ROW_NAME + ', li > ' + DSHML_EDITOR_TITLE + ', ' + DSHML_CATALOG_PANEL + ' > ' + DSHML_EDITOR_TITLE,
-  )) {
-    if (name.closest('[data-slot^="settings.models."]')) continue;
-    dshmlDecorateVendorSeat(name, dshmlProviderForName(name, providers));
   }
 }
 
@@ -755,9 +620,7 @@ function dshmlRestoreSelect(select: HTMLSelectElement): void {
 }
 
 /** Decorate the catalog draft's select; a custom draft can stay mounted beside it. */
-function dshmlDecorateProviderSelect(root: Element | null, state: DecorState): void {
-  const panel = root?.querySelector(DSHML_ADD_CARD + ' > ' + DSHML_CATALOG_PANEL);
-  const select = panel?.querySelector<HTMLSelectElement>(DSHML_PROVIDER_SELECT) ?? null;
+function dshmlDecorateProviderSelect(select: HTMLSelectElement | null, state: DecorState): void {
   if (state.combo !== null) {
     if (select === state.combo.select && state.combo.wrapper.previousElementSibling === select) {
       state.combo.sync();
@@ -775,26 +638,48 @@ function dshmlDecorateProviderSelect(root: Element | null, state: DecorState): v
   state.combo = combo;
 }
 
-/** One decoration pass. */
+/** Keep the host button, its accessible label and the selection check intact. */
+function paintAuxiliary({ button, provider, model }: AuxiliaryTarget, active: Set<HTMLElement>): void {
+  const mark = dshmlModelMark(provider, model);
+  if (mark.svg === null) return;
+  let icon = button.querySelector<HTMLElement>(':scope > .dshml-aux-mark');
+  if (icon === null) {
+    icon = document.createElement('span');
+    icon.className = 'dshml-aux-mark';
+    icon.dataset.dshmlOwner = '1';
+    icon.setAttribute('aria-hidden', 'true');
+    button.prepend(icon);
+  }
+  dshmlAttachPlayableMark(icon, mark, 'settings');
+  active.add(icon);
+}
+
+/** Release closed portals and remove stale marks from reused buttons. */
+function dshmlDecorateAuxiliary(targets: readonly AuxiliaryTarget[], previous: Set<HTMLElement>): Set<HTMLElement> {
+  const active = new Set<HTMLElement>();
+  for (const target of targets) paintAuxiliary(target, active);
+  for (const icon of previous) {
+    if (active.has(icon)) continue;
+    dshmlDetachPlayableMark(icon);
+    icon.remove();
+  }
+  return active;
+}
+
+/** Read both surfaces before painting. A task and a modal can coexist. */
 function dshmlDecorate(state: DecorState): void {
   if (state.disposed) return;
-  const root = document.querySelector(DSHML_MODELS_FOOTER)?.parentElement ?? null;
-  // Rebind only to the current Models section, task triggers and open menus.
-  // A plugin task and a modal can be mounted at the same time.
   state.identityObserver.disconnect();
-  if (root !== null) {
-    state.identityObserver.observe(root, {
-      subtree: true,
-      characterData: true,
-      attributeFilter: ['data-unnamed', 'disabled'],
-    });
-  }
-  state.auxiliaryMarks = dshmlDecorateAuxiliary(root, state.directory, state.identityObserver, state.auxiliaryMarks);
-  dshmlDecorateProviderSelect(root, state);
-  if (root === null) return;
+  const settings = readSettings(state.identityObserver);
+  const auxiliary = readAuxiliary(settings?.root ?? null, state.directory, state.identityObserver);
+  state.auxiliaryMarks = dshmlDecorateAuxiliary(auxiliary, state.auxiliaryMarks);
+  dshmlDecorateProviderSelect(settings?.providerSelect ?? null, state);
+  if (!settings) return;
   const providers = dshmlCatalogProvidersNow();
-  dshmlDecorateProviderNames(root, providers);
-  dshmlDecorateModelRows(root, providers);
+  for (const name of settings.providerNames) {
+    dshmlDecorateVendorSeat(name, dshmlProviderForName(name, providers));
+  }
+  dshmlDecorateModelRows(settings.modelRows, providers);
 }
 
 /** Debounced schedule. */
@@ -818,7 +703,7 @@ function dshmlScheduleDecorate(state: DecorState): void {
  */
 function dshmlPaintSettingsNow(state: DecorState): void {
   if (state.disposed) return;
-  if (document.querySelector(DSHML_MODEL_SURFACES) === null) return;
+  if (!hasModelSurface()) return;
   dshmlDecorate(state);
 }
 
@@ -845,6 +730,21 @@ function dshmlClearDecorations(state: DecorState): void {
 /** Currently mounted decorator state (diagnostics / manual re-run). */
 let dshmlActiveDecorState: DecorState | null = null;
 
+/** Probe host matching on demand without painting or changing subscriptions. */
+export const dshmlInspectDom: ModelLogosDiagnostics['inspectDom'] = () => {
+  const state = dshmlActiveDecorState;
+  if (!state) return null;
+  const settings = readSettings();
+  return {
+    settingsModels: settings !== null,
+    providerNames: settings?.providerNames.length ?? 0,
+    modelRows: settings?.modelRows.length ?? 0,
+    providerSelect: settings?.providerSelect != null,
+    sharedPicker: state.directory !== null,
+    auxiliaryChoices: readAuxiliary(settings?.root ?? null, state.directory).length,
+  };
+};
+
 /** Re-run the decorator now (diagnostics only). */
 export function dshmlDecorateNow(): void {
   if (dshmlActiveDecorState !== null) dshmlDecorate(dshmlActiveDecorState);
@@ -869,17 +769,7 @@ export function dshmlMountSettingsDecorator(ctx: DshContext): () => void {
     directory: null,
     auxiliaryMarks: new Set(),
     identityObserver: new MutationObserver((records) => {
-      const changed = records.some(({ target }) => {
-        const span = target instanceof Element ? target : target.parentElement;
-        return (
-          span === state.combo?.select ||
-          span?.matches('button[class$="_preferenceTrigger"]') === true ||
-          span?.closest(DSHML_PORTAL_MENU) != null ||
-          span?.parentElement?.matches(DSHML_MODEL_SUMMARY) === true ||
-          !!span?.matches(DSHML_ROW_NAME + ', ' + DSHML_EDITOR_TITLE + ', span[class$="_editorRoute"]')
-        );
-      });
-      if (changed) dshmlDecorate(state);
+      if (records.some(({ target }) => isIdentityMutation(target, state.combo?.select))) dshmlDecorate(state);
     }),
   };
   dshmlActiveDecorState = state;
@@ -892,7 +782,7 @@ export function dshmlMountSettingsDecorator(ctx: DshContext): () => void {
     for (const record of records) {
       if (dshmlIsSelfMutation(record)) continue;
       relevant = true;
-      if (dshmlRendersSettingsRoot(record)) {
+      if (rendersModelSurface(record)) {
         repaint = true;
         break;
       }
@@ -925,9 +815,8 @@ export function dshmlMountSettingsDecorator(ctx: DshContext): () => void {
   const offIcons = dshmlSubscribeIconState(() => dshmlPaintSettingsNow(state));
   const offCatalog = dshmlSubscribeCatalog(() => dshmlPaintSettingsNow(state));
   ctx.inject?.(['modelDirectories'], (scope) => {
-    const directory = scope.get?.('modelDirectories') as ModelDirectories | undefined;
-    // The 0.3 service only has per-session directories.
-    if (!directory?.catalogState || !directory.pickerGroups) return;
+    const directory = scope.get?.('modelDirectories');
+    if (!isPickerDirectory(directory)) return;
     state.directory = directory;
     const repaint = () => dshmlPaintSettingsNow(state);
     const unsubscribe = directory.catalogState.subscribe(repaint);

@@ -630,7 +630,25 @@ function DshmlModelIconsSection(props) → React element
 
 ## 7. Decoration contract (fixture + implementation)
 
-The fixture mirrors the markup consumed by `src/decorate.ts` and `src/auxiliary.ts`.
+The package version range controls loading. At runtime the plugin uses slot,
+DOM and service capabilities. Keep host-specific selectors, layout rules and
+identity resolution in `src/adapters/`. The Settings adapter returns provider
+names, model rows and the native select. The auxiliary adapter returns only
+buttons with unambiguous catalog choices. Both can register observations on
+the shared identity observer. The surface filters decide which host mutations
+require a synchronous pass.
+
+`src/decorate.ts` owns scheduling, subscriptions, painting and cleanup. It
+re-reads the row identity when a user clicks a seat. Adapters never write to
+host nodes or create playback attachments. Changes to shared icon behavior
+belong in the renderer or resolver and apply across host versions.
+
+For a live check, call `globalThis.__dshModelLogos?.inspectDom()` in the
+browser console. It reports the Models section, counts of provider names
+and model rows, presence of the native provider select, availability of the
+shared picker and the number of resolved auxiliary choices, including open
+menu items. It performs a fresh read without installing observers or exposing
+model names. A policy choice such as Automatic has no resolved model.
 
 1. **Models section.** Inside `[data-shortcut-modal="settings"]`, the parent of
    the `settings.models.footer` outlet is the ready Models section. The decorator
@@ -675,11 +693,13 @@ The fixture mirrors the markup consumed by `src/decorate.ts` and `src/auxiliary.
 5. **Auxiliary selectors in DSH 0.4.0-alpha.1.** The default lives in a direct
    `section.auxiliary` child of Models. Task overrides live in
    `section[data-plugin-models]` contributed by the Models plugin to
-   `plugins.item` or `plugins.bundle.settings`. The first menu in each
-   `.auxiliaryRow` chooses a model. Its button value encodes the provider and
-   model IDs as a JSON pair. The next menu controls reasoning effort.
-   - Subscribe to `modelDirectories.catalogState` when available. Use the
-     host's `pickerGroups` for the same localized names as the selector.
+   `plugins.item` or `plugins.bundle.settings`. The model button in each
+   `.auxiliaryRow` repeats the row caption in its `aria-label`. Require one
+   such match even if the host reorders the reasoning effort control.
+   Its button value encodes the provider and model IDs as a JSON pair.
+   - Enable this adapter when `modelDirectories.catalogState` offers both
+     `getSnapshot` and `subscribe` and the host supplies `pickerGroups` for
+     the same localized names as the selector.
    - Match an expanded trigger's `anchor-name` with the body menu's
      `position-anchor`. Menu items lack route IDs, so require a matching
      group heading and a unique model and provider label. Leave policies,

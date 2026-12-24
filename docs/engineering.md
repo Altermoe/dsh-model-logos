@@ -273,10 +273,16 @@ src/playable-mark.ts
                     DshmlPlayableMark, dshmlAttachPlayableMark — the React and
                     plain-DOM playback surfaces (always / hover / never, reduced
                     motion, focus-within)
-src/decorate.ts     dshmlMountSettingsDecorator, dshmlDecorateNow,
-                    dshmlRequestDecorate
-src/auxiliary.ts    Model marks on DSH 0.4 auxiliary selectors and their
-                    portaled menus in Settings and Plugins
+src/adapters/settings.ts
+                    Models section, provider and model identities, native select
+src/adapters/auxiliary.ts
+                    Optional shared picker service, triggers and portal choices
+src/adapters/surfaces.ts
+                    Host surface detection and identity mutation filters
+src/adapters/styles.ts
+                    Composer and Settings layout rules tied to host markup
+src/decorate.ts     Shared rendering, observers, subscriptions, cleanup and
+                    read-only DOM diagnostics
 src/nav-icon.ts     The Settings navigation SVG artwork shared by the preview
                     and the settings.section.icon contribution in src/client.ts
 src/section.ts      DshmlModelIconsSection

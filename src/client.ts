@@ -19,6 +19,7 @@ import type { ReactNode } from 'react';
 import { getCatalogBadgeTag, h } from './runtime';
 import type { DshContext, Identity, ModelLabelInput, ModelMark } from './types';
 import { dshmlT } from './i18n';
+import { DSHML_COMPACT_TRIGGER_CSS, DSHML_SETTINGS_LAYOUT_CSS } from './adapters/styles';
 import { DSHML_UI_CSS } from './ui-css';
 import { DSHML_BRAND_ARTWORK_CSS } from './brand-artwork';
 import {
@@ -31,7 +32,7 @@ import {
   dshmlSubscribeIconState,
   dshmlUseIconState,
 } from './overrides';
-import { dshmlDecorateNow, dshmlMountSettingsDecorator, dshmlRequestDecorate } from './decorate';
+import { dshmlDecorateNow, dshmlInspectDom, dshmlMountSettingsDecorator, dshmlRequestDecorate } from './decorate';
 import { DSHML_NAV_ICON_TILES, DSHML_NAV_ICON_VIEW_BOX } from './nav-icon';
 import { DshmlPlayableMark } from './playable-mark';
 import { DshmlModelIconsSection } from './section';
@@ -58,25 +59,7 @@ const LABEL_CSS = `
 .dshml-option { gap: 6px; }
 .dshml-badge { flex: none; }
 
-/* The compact glyph is the only visible Team indicator in DSH 0.4. Keep
-   the host's compact layout there. Otherwise replace its generic glyph
-   with the model mark, leaving the sibling effort caption hidden. */
-[data-model-compact] button[aria-haspopup="menu"]:not(:has([data-slot="conversation.input.model.teamIcon"])) {
-  &:has(> span > [data-model-id] .dshml-trigger > .dshml-mark) {
-    --dsh-composer-model-icon-display: none;
-  }
-  & > span:has(> [data-model-id] .dshml-trigger > .dshml-mark) {
-    --dsh-composer-model-text-display: block;
-  }
-}
-[data-model-compact] .dshml-trigger:has(> .dshml-mark) > :is(.dshml-text, .dshml-badge) {
-  display: none;
-}
-[data-model-compact] .dshml-trigger > .dshml-mark {
-  width: var(--dshml-compact-edge, 16px);
-  height: var(--dshml-compact-edge, 16px);
-  margin-inline: calc((20px - var(--dshml-compact-edge, 16px)) / 2);
-}
+${DSHML_COMPACT_TRIGGER_CSS}
 
 /* Settings → Models: inserted vendor / model marks. */
 .dshml-insert { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; }
@@ -98,24 +81,7 @@ const LABEL_CSS = `
    and chevron. Keep the label beside the mark when the button is wide. */
 .dshml-aux-mark { display: inline-flex; flex: none; width: var(--dshml-list-edge, 22px); height: var(--dshml-list-edge, 22px); line-height: 0; }
 .dshml-aux-mark > svg { display: block; width: 100%; height: 100%; }
-.dshml-aux-mark + span[id] { flex: 1; min-width: 0; text-align: start; }
-/* The host can load its column-flex field CSS after the plugin. Align the
-   icon with the ID, preserving a separate line for a field validation error. */
-[data-dshml-model-row="1"] {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-}
-[data-dshml-model-row="1"] > input {
-  min-width: 0;
-}
-label[data-dshml-model-row="1"]:has(> input[aria-invalid="true"]) {
-  display: grid !important;
-  grid-template-columns: auto minmax(0, 1fr);
-}
-label[data-dshml-model-row="1"] > span[class$="_error"] {
-  grid-column: 1 / -1;
-}
+${DSHML_SETTINGS_LAYOUT_CSS}
 
 /* Settings → Models: custom provider combobox over the native select. */
 .dshml-combo { position: relative; width: 100%; max-width: 240px; }
@@ -275,6 +241,7 @@ export function apply(ctx: DshContext): void {
   // Read-only diagnostics for maintainers and the live verification harness.
   try {
     globalThis.__dshModelLogos = {
+      inspectDom: dshmlInspectDom,
       iconState: () => dshmlIconState(),
       catalog: () => dshmlCatalogState(),
       refreshCatalog: () => dshmlRefreshCatalog(),

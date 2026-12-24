@@ -438,6 +438,14 @@ export interface DshContext {
  * and the live-verification harness.
  */
 export interface ModelLogosDiagnostics {
+  inspectDom(): {
+    settingsModels: boolean;
+    providerNames: number;
+    modelRows: number;
+    providerSelect: boolean;
+    sharedPicker: boolean;
+    auxiliaryChoices: number;
+  } | null;
   iconState(): IconState;
   catalog(): CatalogState;
   refreshCatalog(): Promise<void>;
