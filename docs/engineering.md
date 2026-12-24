@@ -875,3 +875,12 @@ that recorded them, not from the current build.
   Edge with a byte-identical copy of the release bundle. `pnpm run verify:live`
   confirmed that DSH 0.3.0-rc.1 served the current build. `pnpm run preview`
   generated both design sheets and reproduced the checked-in appearance preview.
+- **The 0.11.0 release run.** `pnpm run verify` passed all 241 tests across 17
+  files, checked 64 vendor and 47 model icons and their rankings, rebuilt both
+  entry points and verified artifact freshness. `pnpm run verify:dom` passed
+  231 assertions each on the DSH `0.3.0-rc.1` and `0.3.0-rc.5` fixtures and 252
+  on `0.4.0-alpha.1` in headless Edge. `pnpm run verify:live` confirmed that the
+  running Web GUI served the current build. `pnpm run verify:host` exercised the
+  auxiliary model and plugin task menus in an isolated DSH `0.4.0-alpha.1` profile.
+  `pnpm run preview` regenerated both sheets and reproduced the tracked
+  appearance preview.

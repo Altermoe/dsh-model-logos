@@ -344,6 +344,13 @@ per `provider + model` override picker persisted in the DSH settings document.
   correct provider and leave the host's validation and disabled controls intact.
   The release notes include the SHA-256 of `dsh-model-logos.tgz` and the npm
   integrity value. The existing marketplace entry follows npm automatically.
+- **v0.11.0** (2026-12-24) — [npm](https://www.npmjs.com/package/dsh-model-logos/v/0.11.0)
+  and [GitHub](https://github.com/Altermoe/dsh-model-logos/releases/tag/v0.11.0).
+  This release adds support for DSH `0.4.0-alpha.1` alongside `>=0.3.0-rc.1 <0.4.0-0`.
+  On that alpha, model icons now appear in the default auxiliary model selector
+  and the task menus in Plugins. The compact composer keeps the Team icon.
+  Users can assign Basalt to a local provider while keeping each model's own icon.
+  Qwen, Kimi and MiniMax have updated brand colors.
 
 ## 9. Updating the listed copy
 
