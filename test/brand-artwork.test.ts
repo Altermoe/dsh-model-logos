@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DSHML_BRAND_ARTWORK_CSS } from '../src/brand-artwork';
 import { LOGOS } from '../src/logos';
 
 describe('brand appearance artwork', () => {
@@ -30,6 +31,31 @@ describe('brand appearance artwork', () => {
     expect(svg.match(/dshml-art-neutral/g)).toHaveLength(6);
     expect(svg).toContain('class="dshml-art-tone"');
     expect(svg).not.toMatch(/<defs|<linearGradient|url\(/i);
+  });
+
+  it('uses Qwen blue on the plate and switches only the bare mark to white in dark mode', () => {
+    const svg = LOGOS['qwen']?.svg;
+    expect(svg).toContain('rx="6" fill="#082DFF"');
+    expect(svg).toContain('--dshml-bare-ink:light-dark(#082DFF,#FFFFFF)');
+  });
+
+  it('keeps the blue Kimi dot separate from the neutral K and unifies both in grayscale', () => {
+    const svg = LOGOS['kimi']?.svg ?? '';
+    expect(svg).toContain('rx="6" fill="#000000"');
+    expect(svg).toContain('fill="#1783FF" class="dshml-art-tone"');
+    expect(svg).toContain('fill="#FFFFFF" class="dshml-art-tone dshml-art-neutral"');
+    expect(svg.match(/--dshml-tone:100%/g)).toHaveLength(2);
+  });
+
+  it('uses the fitted MiniMax waveform alone as a local mask, without shared SVG IDs', () => {
+    const svg = LOGOS['minimax']?.svg ?? '';
+    expect(svg).toContain('class="dshml-art-minimax"');
+    expect(svg).not.toMatch(/<defs|<linearGradient|url\(/i);
+    const mask = DSHML_BRAND_ARTWORK_CSS.match(/mask: url\("data:image\/svg\+xml,([^"]+)"/)?.[1];
+    const decoded = decodeURIComponent(mask ?? '');
+    expect(decoded).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(decoded).not.toContain('<rect');
+    expect(decoded.match(/<g .+<\/g>/)?.[0]).toBe(svg.match(/<g .+<\/g>/)?.[0]);
   });
 
   it('preserves separate grayscale tones for facial details, shading and stripes', () => {

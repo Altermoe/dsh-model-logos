@@ -4844,6 +4844,88 @@ async function browserDriver(
           restored === true && preview()?.dataset.dshmlColor === 'mono',
           preview()?.outerHTML.slice(0, 130) ?? 'missing preview',
         );
+
+        // The global appearance is still transparent and grayscale. Switch
+        // individual previews back to brand colors through the real controls.
+        await chooseAppearance(scope, 'qwen');
+        await chooseAppearance(field('color'), 'brand');
+        const qwenPreview = preview();
+        const qwenPath = qwenPreview?.querySelector('path');
+        if (!qwenPreview || !qwenPath) throw new Error('Missing Qwen preview');
+        qwenPreview.style.colorScheme = 'light';
+        const qwenLight = getComputedStyle(qwenPath).fill;
+        qwenPreview.style.colorScheme = 'dark';
+        const qwenDark = getComputedStyle(qwenPath).fill;
+        add(
+          'transparent Qwen follows the active color scheme without remounting',
+          true,
+          qwenLight === 'rgb(8, 45, 255)' && qwenDark === 'rgb(255, 255, 255)',
+          JSON.stringify({ qwenLight, qwenDark }),
+        );
+
+        await chooseAppearance(scope, 'kimi');
+        const kimiFills = () =>
+          Array.from(preview()?.querySelectorAll('path') ?? [], (path) => getComputedStyle(path).fill);
+        const grayKimi = kimiFills();
+        await chooseAppearance(field('color'), 'brand');
+        const bareKimi = kimiFills();
+        const kimiForeground = getComputedStyle(preview() ?? appearancePanel).color;
+        await chooseAppearance(field('plate'), 'tile');
+        const tiledKimi = kimiFills();
+        add(
+          'Kimi keeps the blue dot in brand color and merges both parts in grayscale',
+          true,
+          grayKimi.length === 2 &&
+            grayKimi[0] === grayKimi[1] &&
+            bareKimi[0] === 'rgb(23, 131, 255)' &&
+            bareKimi[1] === kimiForeground &&
+            tiledKimi[0] === bareKimi[0] &&
+            tiledKimi[1] === 'rgb(255, 255, 255)',
+          JSON.stringify({ grayKimi, bareKimi, kimiForeground, tiledKimi }),
+        );
+
+        await chooseAppearance(scope, 'minimax');
+        const waveStyle = () => {
+          const wave = preview();
+          if (!wave) throw new Error('Missing MiniMax preview');
+          const style = getComputedStyle(wave);
+          return {
+            background: style.backgroundImage,
+            mask: style.maskImage.includes('data:image/svg+xml,') ? 'waveform' : style.maskImage,
+            size: style.maskSize,
+            radius: style.borderRadius,
+          };
+        };
+        const grayWave = waveStyle();
+        await chooseAppearance(field('color'), 'brand');
+        const bareWave = waveStyle();
+        await chooseAppearance(scope, '');
+        await chooseAppearance(field('sizing'), 'optical');
+        await chooseAppearance(scope, 'minimax');
+        const opticalWave = waveStyle();
+        add(
+          'optical sizing enlarges the transparent MiniMax waveform',
+          true,
+          bareWave.mask === 'waveform' &&
+            bareWave.size === '100% auto' &&
+            opticalWave.mask === 'waveform' &&
+            opticalWave.size === '110% auto',
+          JSON.stringify({ bareWave, opticalWave }),
+        );
+        await chooseAppearance(field('plate'), 'tile');
+        const tiledWave = waveStyle();
+        add(
+          'MiniMax applies the gradient to the bare waveform or the rounded plate and leaves grayscale unmasked',
+          true,
+          grayWave.background === 'none' &&
+            grayWave.mask === 'none' &&
+            bareWave.background.includes('rgb(226, 22, 126)') &&
+            bareWave.background.includes('rgb(254, 96, 60)') &&
+            tiledWave.background === bareWave.background &&
+            tiledWave.mask === 'none' &&
+            tiledWave.radius === '25%',
+          JSON.stringify({ grayWave, bareWave, tiledWave }),
+        );
         form.mutate([{ op: 'unset', path: ['appearance'] }]);
 
         // Motion playback per surface: four rows, three modes each, and the

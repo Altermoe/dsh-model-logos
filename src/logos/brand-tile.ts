@@ -29,7 +29,7 @@ const FACE_INK: Readonly<Record<string, number>> = {
   '#3A3B45': 100,
 };
 
-export function brandTile(svg: string, mode: InkMode, bareColor?: string): string {
+export function brandTile(svg: string, mode: InkMode, bareColor?: string, darkBareColor?: string): string {
   const parts = /^(<svg\b[^>]*>)(<rect width="24" height="24" rx="6" fill="(#[A-F\d]{6})"\/>)([\s\S]+)<\/svg>$/i.exec(
     svg,
   );
@@ -39,7 +39,8 @@ export function brandTile(svg: string, mode: InkMode, bareColor?: string): strin
   const plate = rect.replace('<rect ', '<rect class="dshml-art-plate" ');
   if (mode === 'mono') {
     const ink = bareColor ?? tile;
-    const style = isNeutral(ink) ? '' : ` style="--dshml-bare-ink:${ink}"`;
+    const paint = darkBareColor ? `light-dark(${ink},${darkBareColor})` : ink;
+    const style = !darkBareColor && isNeutral(ink) ? '' : ` style="--dshml-bare-ink:${paint}"`;
     return `${root}${plate}<g class="dshml-art-single"${style}>${body}</g></svg>`;
   }
 

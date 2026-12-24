@@ -273,6 +273,7 @@ ${mockBlock()}
 const sheetHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>dsh-model-logos preview</title>
 <style>
+  ${DSHML_BRAND_ARTWORK_CSS}
   :root { color-scheme: light dark; font-family: "Segoe UI", system-ui, sans-serif; }
   body { margin: 0; padding: 24px; background: #f3f4f7; color: #1b1f27; }
   h2 { font-size: 15px; margin: 26px 0 10px; font-weight: 600; }

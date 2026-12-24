@@ -1,5 +1,26 @@
+import { LOGOS } from './logos';
+import { dshmlOpticalScale } from './logos/optical-size';
+
+// Share one local alpha mask across every transparent MiniMax mark. Reuse the
+// fitted vector so the waveform needs neither a second path nor a document ID.
+const minimaxMask = LOGOS['minimax']?.svg
+  .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+  .replace(/<rect class="dshml-art-plate"[^>]*\/>/, '');
+
 /** Alternative appearances for the plugin's annotated, inline brand SVGs. */
 export const DSHML_BRAND_ARTWORK_CSS = `
+@media (forced-colors: none) {
+  svg.dshml-art-minimax:not([data-dshml-color="mono"]) {
+    background: linear-gradient(90deg, #E2167E, #FE603C);
+    & > .dshml-art-plate { display: none; }
+    &:not([data-dshml-plate="none"]) { border-radius: 25%; }
+    &[data-dshml-plate="none"] {
+      mask: url("data:image/svg+xml,${encodeURIComponent(minimaxMask ?? '')}") center / 100% no-repeat;
+      & > .dshml-art-single { display: none; }
+      &:has(> .dshml-art-single[transform]) { mask-size: ${Math.round(100 * dshmlOpticalScale('minimax'))}%; }
+    }
+  }
+}
 svg[data-dshml-plate="none"] > .dshml-art-plate { display: none; }
 svg[data-dshml-plate="none"]:not([data-dshml-color="mono"]) > .dshml-art-single {
   color: var(--dshml-bare-ink, inherit);

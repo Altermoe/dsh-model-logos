@@ -577,12 +577,12 @@
     "kimi": {
       "title": "Kimi",
       "group": "model",
-      "slug": "kimi",
-      "file": "kimi.svg",
-      "sha256": "ed08131b46acf70e6e2144eceb775e74098b58ea65fa21eaee04be7b05cfe63b",
-      "mode": "mono",
-      "tile": "#12161F",
-      "glyph": "#FFFFFF",
+      "slug": "kimi-color",
+      "file": "kimi-color.svg",
+      "sha256": "0bdb95375d7c6e90a1850e91cd36770da2bc98fa33ec2d783f4a8fed027da85f",
+      "mode": "color",
+      "tile": "#000000",
+      "glyph": "official",
       "scale": 0.8,
       "aliases": []
     },
@@ -863,7 +863,7 @@
       "file": "qwen.svg",
       "sha256": "b2c16efc3bd32b88a941842d41222e1e1e0e40441222218b725afc0aef6d9a36",
       "mode": "mono",
-      "tile": "#6B57FF",
+      "tile": "#082DFF",
       "glyph": "#FFFFFF",
       "scale": 0.8,
       "aliases": []

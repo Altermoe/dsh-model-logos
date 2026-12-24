@@ -403,6 +403,14 @@ private primitives internals.
   and the default size. The annotated inline SVGs distinguish the removable plate
   from paths, strokes and colored details. Adaptive grayscale draws from the local
   foreground, with lighter layers blended toward the surface or the plate.
+- In brand colors, transparent Qwen follows the host's color scheme, using
+  [blue on light surfaces](https://github.com/QwenLM) and [white on dark
+  surfaces](https://www.qianwen.com/). [Kimi](https://www.kimi.com/resources/kimi-brand)
+  keeps its blue dot while the K follows the foreground on transparent surfaces.
+  [MiniMax](https://www.minimax.io/) uses the pink and orange stops from Lobe's
+  [color vector](https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/minimax-color.svg).
+  CSS paints the gradient on the plate or through a local mask made from the
+  same fitted waveform. Multiple copies can share the mask without SVG IDs.
 - The global `appearance.sizing` defaults to `original`. In `optical` mode,
   `src/logos/optical-size.ts` supplies the scale for each built-in glyph. The SVG
   renderer scales the foreground about the center of its 24-unit viewBox. The

@@ -354,7 +354,7 @@ function extractGlyph(source: string, mark: ManifestMark, key: string): { glyph:
   const match = source.match(/^<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/);
   if (match === null) throw new Error(`reference/official/${key}: not a single <svg> document`);
   const rootAttributes = match[1] ?? '';
-  const inner = (match[2] ?? '').replace(/<title>[\s\S]*?<\/title>/gi, '').trim();
+  let inner = (match[2] ?? '').replace(/<title>[\s\S]*?<\/title>/gi, '').trim();
   if (inner === '') throw new Error(`reference/official/${key}: empty glyph`);
 
   for (const tagMatch of inner.matchAll(/<\s*\/?\s*([a-zA-Z][\w:-]*)/g)) {
@@ -381,6 +381,9 @@ function extractGlyph(source: string, mark: ManifestMark, key: string): { glyph:
       }
     }
   } else {
+    // Kimi's blue dot is fixed. Resolve the K against its black plate before
+    // annotating neutral ink for the transparent and grayscale appearances.
+    if (key === 'kimi') inner = inner.replace('fill="currentColor"', 'fill="#FFFFFF"');
     if (inner.includes('currentColor')) {
       throw new Error(`reference/official/${key}: multi-colour source must not use currentColor`);
     }
@@ -405,16 +408,17 @@ function renderLogo(mark: ManifestMark, source: string, key: string): string {
   const fill = mark.mode === 'mono' ? ` fill="${mark.glyph}"` : '';
   const fillRule = evenOdd ? ' fill-rule="evenodd"' : '';
   const svg =
-    `<svg viewBox="0 0 ${TILE_SIZE} ${TILE_SIZE}">` +
+    `<svg viewBox="0 0 ${TILE_SIZE} ${TILE_SIZE}"${key === 'minimax' ? ' class="dshml-art-minimax"' : ''}>` +
     `<rect width="${TILE_SIZE}" height="${TILE_SIZE}" rx="${TILE_RADIUS}" fill="${mark.tile}"/>` +
     `<g transform="${transform}"${fill}${fillRule}>${glyph}</g>` +
     '</svg>';
   if (mark.mode === 'mono') {
+    if (key === 'qwen') return brandTile(svg, 'mono', mark.tile, '#FFFFFF');
     // The tile usually carries the brand hue. Baseten instead supplies it on the glyph.
     return brandTile(svg, 'mono', key === 'baseten' ? mark.glyph : mark.tile);
   }
   if (key === 'huggingface') return brandTile(svg, 'face');
-  if (key === 'google' || key === 'microsoft') return brandTile(svg, 'silhouette');
+  if (key === 'google' || key === 'microsoft' || key === 'kimi') return brandTile(svg, 'silhouette');
   // Some upstream "-color" files paint a single hue. LongCat also has two
   // unpainted eye shapes that inherit the foreground, so it remains layered.
   const fills = new Set(Array.from(glyph.matchAll(/ fill="(#[\da-f]{6})"/gi), (match) => match[1]));
