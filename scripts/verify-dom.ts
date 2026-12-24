@@ -1831,6 +1831,11 @@ async function browserDriver(
     };
 
     add(
+      'fixture: the browser allows motion for the playback checks',
+      true,
+      window.matchMedia('(prefers-reduced-motion: no-preference)').matches,
+    );
+    add(
       'fixture: settings dialog root present',
       true,
       !!root,
@@ -7126,6 +7131,9 @@ async function runHost(host: DomHost, clientJs: string, multiple: boolean): Prom
     const harnessPath = join(tmpDir, 'settings-models-verify.html');
     writeFileSync(harnessPath, harness);
     const url = pathToFileURL(harnessPath).href + '?mode=verify';
+    // Headless Edge inherits Windows accessibility settings. Exercise actual
+    // playback on both verification paths without changing screenshot settings.
+    const verifyArgs = [...edgeArgsBase, '--force-prefers-no-reduced-motion'];
     // Read the result over CDP, in real time. The old `--virtual-time-budget` +
     // `--dump-dom` path fast-forwarded the driver's own waits: once the motion
     // sampler moved its encodes off the synchronous path (async `toBlob` /
@@ -7133,14 +7141,14 @@ async function runHost(host: DomHost, clientJs: string, multiple: boolean): Prom
     // real encode did, so the gate failed on how fast the machine was. CDP polls
     // the result block the driver writes after its last assertion, exactly like the
     // screenshot path already did for the same reason.
-    let result = await readResultViaCdp(edge, edgeArgsBase, `${profileDir}-cdp`, url);
+    let result = await readResultViaCdp(edge, verifyArgs, `${profileDir}-cdp`, url);
     if (result === null) {
       // Keep the one-shot dump as a diagnostic fallback for an environment where
       // the CDP reader cannot attach; the harness is identical.
       console.log('note: the CDP reader carried no result block; retrying with a DOM dump');
       const run = runEdge(
         edge,
-        [...edgeArgsBase, `--user-data-dir=${profileDir}`, '--virtual-time-budget=95000', '--dump-dom', url],
+        [...verifyArgs, `--user-data-dir=${profileDir}`, '--virtual-time-budget=95000', '--dump-dom', url],
         150000,
       );
       result = parseResult(run.stdout);
