@@ -50,3 +50,35 @@ jobs:
 
       - name: Generated artifacts match their sources
         run: pnpm run check
+
+  dom-matrix:
+    name: Read DSH fixtures
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.fixtures.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: fixtures
+        run: node -p '"versions=" + JSON.stringify(Object.keys(require("./test/fixtures/hosts.json")))' >> "$GITHUB_OUTPUT"
+
+  dom:
+    name: Edge (DSH ${{ matrix.dsh }})
+    needs: dom-matrix
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dsh: ${{ fromJSON(needs.dom-matrix.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - name: Verify the generated bundle in Edge
+        env:
+          DSH_VERSION: ${{ matrix.dsh }}
+        run: pnpm run verify:dom --require-build --dsh-version "$env:DSH_VERSION"

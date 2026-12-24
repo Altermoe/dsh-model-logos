@@ -470,7 +470,7 @@ private primitives internals.
 | Lead          | `index.js`, `package.json`, `cordis.patch.yml`, `.gitignore`, `src/match.mjs`, `src/resolve.mjs`, `src/i18n.js`, `src/overrides.js`, `src/decorate.js`, `src/label.js`, `scripts/build-client.mjs`, `client.js` (generated), `README.md`, `docs/architecture.md` |
 | artwork       | `src/logos-vendors.mjs` (new), `src/artwork.mjs` (new), `scripts/preview-logos.mjs`, `.preview/*`                                                                                                                                                                |
 | ui-components | `src/picker.js` (new), `src/section.js` (new)                                                                                                                                                                                                                    |
-| fixture       | `test/fixtures/settings-models.html`, `scripts/verify-dom.mjs`, `docs/preview-settings.png`                                                                                                                                                                      |
+| fixture       | `test/fixtures/settings-models.html`, `scripts/verify-dom.ts`, `docs/preview-settings.png`                                                                                                                                                                       |
 | tests         | `test/*.test.mjs` (new + updates)                                                                                                                                                                                                                                |
 
 Nobody but the Lead runs `node scripts/build-client.mjs` (it rewrites
@@ -698,11 +698,12 @@ The fixture mirrors the markup consumed by `src/decorate.ts` and `src/auxiliary.
   coverage), `test/artwork.test.ts`, `test/resolve.test.ts`.
 - Bundle tests: `test/client.test.ts` for the factory requires and context
   services; label override/auto/none cases.
-- DOM fixture harness (`scripts/verify-dom.ts` + `test/fixtures/settings-models.html`):
-  load the real generated `client.js` in headless Edge with React/ReactDOM UMD and
-  a stub `window.__ModuleLoader__` + fake ctx; drive the faithful Settings markup;
-  assert vendor/model logos, combobox, picker override write; screenshot
-  `docs/preview-settings.png`.
+- The DOM harness in `scripts/verify-dom.ts` loads the generated `client.js` in
+  headless Edge with React/ReactDOM UMD and a stub `window.__ModuleLoader__`.
+  Each version in `test/fixtures/hosts.json` pairs the common Settings page
+  with its own composer markup and directory capabilities. All hosts run the
+  provider, model, combobox, override and cleanup checks. Shared-catalog
+  hosts also exercise the auxiliary controls, Team mode and portal cleanup.
 - Gates: `pnpm run verify` (typecheck + lint + fmt:check + test + check),
   `pnpm run verify:dom`, `pnpm run preview`, `pnpm run verify:live`.
 - Drag-performance probe (`pnpm run verify:motion-perf`): replays one synthesized

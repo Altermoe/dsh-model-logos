@@ -26,7 +26,8 @@
  *   - dispose removes the nav slot contribution and restores the native select
  *
  * Usage:
- *   pnpm exec tsx scripts/verify-dom.ts                          # assertions (exit 1 on failure)
+ *   pnpm run verify:dom                                         # all supported fixtures
+ *   pnpm run verify:dom --dsh-version 0.3.0-rc.1                 # one host
  *   pnpm exec tsx scripts/verify-dom.ts --json .preview/dom.json # also save the raw result
  *   pnpm exec tsx scripts/verify-dom.ts --screenshot docs/preview-settings.png
  *                                                                # decorated page screenshot
@@ -50,9 +51,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, wri
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createDirectoryFixture, hostMarkup, readFixture, selectHosts, type DomHost } from './dom-fixtures.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURE = join(ROOT, 'test', 'fixtures', 'settings-models.html');
 const CLIENT = join(ROOT, 'client.js');
 // A checkout hosted in WSL is driven by the Windows Edge binary (that is the
 // browser this gate targets), and Windows cannot follow pnpm's symlinks over
@@ -75,8 +76,7 @@ const valueAfter = (flag: string): string | null => {
 const hasFlag = (flag: string): boolean => args.includes(flag);
 const screenshotPath = valueAfter('--screenshot');
 const openMode = valueAfter('--open') ?? 'combobox';
-const jsonPath = valueAfter('--json');
-const keptHarnessPath = valueAfter('--harness');
+
 const requireBuild = hasFlag('--require-build');
 const scale = Number(valueAfter('--scale') ?? 2) || 2;
 const motionGifPath = valueAfter('--motion-gif');
@@ -367,7 +367,11 @@ declare global {
  * Runs inside headless Edge. Must stay a pure browser function: it is serialized
  * with `Function.prototype.toString` and injected into the harness page.
  */
-async function browserDriver(config: DriverConfig): Promise<void> {
+async function browserDriver(
+  config: DriverConfig,
+  fixtureHost: DomHost,
+  makeDirectories: typeof createDirectoryFixture,
+): Promise<void> {
   'use strict';
 
   /** JSON round-trip used to snapshot recorded operations. */
@@ -790,28 +794,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       });
     },
   };
-  // The auxiliary picker uses the host's shared catalog and localized groups.
-  // These two gateways deliberately expose indistinguishable menu labels.
-  const pickerGroups = [
-    { id: config.accountProvider.id, name: 'DeepSeek Account', models: config.accountModels },
-    ...['gateway-a', 'gateway-b'].map((id) => ({ id, name: 'Gateway', models: [{ id: 'claude', name: 'Claude' }] })),
-  ];
-  let pickerCatalog = { value: { groups: pickerGroups }, status: 'ready', error: null };
-  const pickerListeners = new Set<() => void>();
-  const modelDirectories = {
-    catalogState: {
-      getSnapshot: () => pickerCatalog,
-      subscribe(listener: () => void) {
-        pickerListeners.add(listener);
-        return () => pickerListeners.delete(listener);
-      },
-    },
-    pickerGroups(groups: typeof pickerGroups) {
-      return groups.map((group) =>
-        group.id === config.accountProvider.id ? { ...group, name: config.accountProvider.displayName } : group,
-      );
-    },
-  };
+  const { service: modelDirectories, picker: sharedPicker } = makeDirectories(fixtureHost.template, config);
   const remote = {
     llm,
     models: modelsService,
@@ -1720,8 +1703,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     // result block, which tells the caller nothing. The watchdog publishes the
     // assertions completed so far plus the page errors when the regular write
     // never happens (thrown driver step or an exhausted virtual-time budget).
-    window.setTimeout(() => {
+    const incomplete = (): void => {
       if (document.getElementById('dshml-result') !== null) return;
+      add('driver completed all checks through disposal', true, false, pageErrors.at(-1) ?? 'timed out');
       const watchdogResult: VerifyResult = {
         ok: false,
         mode: 'verify',
@@ -1743,7 +1727,9 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       pre.textContent = JSON.stringify(watchdogResult, null, 2);
       pre.style.display = 'none';
       document.body.appendChild(pre);
-    }, 25000);
+    };
+    window.addEventListener('unhandledrejection', incomplete);
+    window.setTimeout(incomplete, 90000);
 
     /* ------------- motion-studio paint/encode probe (structural) ------------ */
     // These counters are what turn the plan's "no encoding inside the drag
@@ -1855,6 +1841,16 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       true,
       rowCards.length === config.providerRows && modelRows.length === config.modelRows,
       'provider rows=' + rowCards.length + ', model rows=' + modelRows.length,
+    );
+
+    add(
+      'DSH ' + fixtureHost.version + ' exposes its own directory service and model selectors',
+      true,
+      fixtureHost.template === 'shared'
+        ? !!q('#dshml-fixture-auxiliary') && sharedPicker?.listeners.size === 1
+        : !q('#dshml-fixture-auxiliary') &&
+            !('catalogState' in modelDirectories) &&
+            !('pickerGroups' in modelDirectories),
     );
 
     // The first decoration pass runs synchronously inside `apply()`. If it were
@@ -3871,7 +3867,12 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       const resultButton = studio !== null ? qa<HTMLButtonElement>('.dshml-motion-seg-btn', studio)[0] : null;
       const sourceButton = studio !== null ? qa<HTMLButtonElement>('.dshml-motion-seg-btn', studio)[1] : null;
       if (sourceButton) clickable(sourceButton).click();
-      const cropped = await waitFor(() => (stage !== null ? q('.reactEasyCrop_Container', stage) : null), 4000);
+      // The container can consume a wheel before the image loads. react-easy-crop
+      // enables zoom only when it has measured the image and rendered the crop area.
+      const cropped = await waitFor(
+        () => (stage !== null ? q('.reactEasyCrop_Container:has(.reactEasyCrop_CropArea)', stage) : null),
+        4000,
+      );
       const zoomPill = stage !== null ? q('.dshml-motion-zoom', stage) : null;
       // The same wheel contract as the still cropper: zoom while there is room,
       // hand the gesture back to the modal at the limit. Read while the source
@@ -5573,18 +5574,11 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       `;
       const probe = document.createElement('div');
       probe.id = 'dshml-composer-probe';
-      probe.innerHTML = `
-        <button type="button" class="dshml-composer-trigger" aria-haspopup="menu" aria-expanded="false">
-          <svg class="dshml-composer-stock-icon" width="16" height="16" aria-hidden="true"></svg>
-          <span class="dshml-composer-label">
-            <span data-provider-id="" data-model-id=""><span data-slot="conversation.input.model.label" style="display: contents"></span></span>
-          </span>
-          <span class="dshml-composer-effort">High</span>
-          <svg class="dshml-composer-chevron" width="12" height="12" aria-hidden="true"></svg>
-        </button>
-      `;
+      const composer = q<HTMLTemplateElement>('#dshml-fixture-composer');
+      if (!composer) throw new Error('missing composer template');
+      probe.append(composer.content.cloneNode(true));
       const trigger = q('button', probe);
-      const stockIcon = q<SVGElement>('.dshml-composer-stock-icon', probe);
+      const stockIcon = q<SVGElement>('svg.dshml-composer-stock-icon, .dshml-composer-stock-icon > svg', probe);
       const label = q('.dshml-composer-label', probe);
       const labelSlot = q('[data-provider-id][data-model-id]', label);
       const labelOutlet = q('[data-slot="conversation.input.model.label"]', labelSlot);
@@ -5789,46 +5783,47 @@ async function browserDriver(config: DriverConfig): Promise<void> {
           'expanded mark width: ' + updated?.getBoundingClientRect().width,
         );
 
-        // In 0.4 the first glyph lives in a wrapper. Team mode renders two
-        // inline slot outlets so the host can swap glyphs as the row shrinks.
-        const iconWrapper = document.createElement('span');
-        iconWrapper.className = 'dshml-composer-stock-icon';
-        stockIcon.replaceWith(iconWrapper);
-        stockIcon.removeAttribute('class');
-        const teamIcon = document.createElement('span');
-        teamIcon.className = 'dshml-composer-team-icon';
-        label.after(teamIcon);
-        trigger.classList.add('dshml-composer-team');
-        for (const [container, size] of [
-          [iconWrapper, 16],
-          [teamIcon, 14],
-        ] as const) {
-          container.innerHTML = `<span data-slot="conversation.input.model.teamIcon" style="display: contents"><svg width="${size}" height="${size}" aria-hidden="true"></svg></span>`;
+        if (fixtureHost.template === 'shared') {
+          // Team swaps the contents of the existing triggerIcon wrapper.
+          const iconWrapper = q('.dshml-composer-stock-icon', trigger);
+          if (!iconWrapper || stockIcon.parentElement !== iconWrapper) throw new Error('missing triggerIcon');
+          const teamIcon = document.createElement('span');
+          teamIcon.className = 'dshml-composer-team-icon';
+          label.after(teamIcon);
+          trigger.classList.add('dshml-composer-team');
+          for (const [container, size] of [
+            [iconWrapper, 16],
+            [teamIcon, 14],
+          ] as const) {
+            container.innerHTML = `<span data-slot="conversation.input.model.teamIcon" style="display: contents"><svg width="${size}" height="${size}" aria-hidden="true"></svg></span>`;
+          }
+          const compactTeam = q<SVGElement>('svg', iconWrapper);
+          const expandedTeam = q<SVGElement>('svg', teamIcon);
+          add(
+            'expanded Team trigger shows the model mark and the host Team indicator together',
+            true,
+            visible(updated) && visible(expandedTeam) && !visible(compactTeam) && visible(effort) && visible(badge),
+            trigger.innerHTML.slice(0, 200),
+          );
+          probe.setAttribute('data-model-compact', '');
+          add(
+            'compact Team trigger preserves the host Team glyph and chevron without a second mark',
+            true,
+            visible(compactTeam) && !visible(expandedTeam) && !visible(label) && !visible(effort) && visible(chevron),
+            trigger.innerHTML.slice(0, 200),
+          );
+          trigger.classList.remove('dshml-composer-team');
+          teamIcon.remove();
+          iconWrapper.replaceChildren(stockIcon);
+          add(
+            'leaving Team mode restores the compact model mark with the wrapped host icon',
+            true,
+            visible(updated) && !visible(stockIcon) && !visible(effort) && visible(chevron),
+            trigger.innerHTML.slice(0, 200),
+          );
+        } else {
+          probe.setAttribute('data-model-compact', '');
         }
-        const compactTeam = q<SVGElement>('svg', iconWrapper);
-        const expandedTeam = q<SVGElement>('svg', teamIcon);
-        add(
-          'expanded Team trigger shows the model mark and the host Team indicator together',
-          true,
-          visible(updated) && visible(expandedTeam) && !visible(compactTeam) && visible(effort) && visible(badge),
-          trigger.innerHTML.slice(0, 200),
-        );
-        probe.setAttribute('data-model-compact', '');
-        add(
-          'compact Team trigger preserves the host Team glyph and chevron without a second mark',
-          true,
-          visible(compactTeam) && !visible(expandedTeam) && !visible(label) && !visible(effort) && visible(chevron),
-          trigger.innerHTML.slice(0, 200),
-        );
-        trigger.classList.remove('dshml-composer-team');
-        teamIcon.remove();
-        iconWrapper.replaceChildren(stockIcon);
-        add(
-          'leaving Team mode restores the compact model mark with the wrapped host icon',
-          true,
-          visible(updated) && !visible(stockIcon) && !visible(effort) && visible(chevron),
-          trigger.innerHTML.slice(0, 200),
-        );
         form.mutate([{ op: 'set', path: overridePath, value: 'none' }]);
         const fallback = await waitFor(() => q('.dshml-mark', labelSlot) === null && visible(stockIcon), 4000);
         add(
@@ -5867,154 +5862,167 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       }
     }
 
-    // In 0.4, AuxiliaryModels renders the model and effort as adjacent Menu
-    // controls. Only their anchor names connect them to the portals on body.
-    const auxiliary = q<HTMLTemplateElement>('#dshml-fixture-auxiliary')?.content;
-    const card = auxiliary?.querySelector('section');
-    const auxMenu = auxiliary?.querySelector<HTMLElement>('[role="menu"]');
-    const modelTrigger = card?.querySelector('button');
-    const modelLabel = card?.querySelector('#aux-model');
-    const effortTrigger = card?.querySelector<HTMLButtonElement>('[aria-describedby="aux-effort"]');
-    const row = card?.querySelector<HTMLElement>('[class$="_auxiliaryRow"]');
-    const selected = auxMenu?.querySelector<HTMLButtonElement>('.menu_selected');
-    if (
-      !root ||
-      !footerOutlet ||
-      !card ||
-      !auxMenu ||
-      !modelTrigger ||
-      !modelLabel ||
-      !effortTrigger ||
-      !row ||
-      !selected
-    )
-      throw new Error('incomplete auxiliary model fixture');
-    const auxMark = 'span.dshml-aux-mark[data-dshml-owner="1"]';
-    const glyph = (button: Element) => q<SVGElement>(':scope > ' + auxMark + ' > svg', button);
-    const route = modelTrigger.value;
-    const accountLabel = text(modelLabel);
-    const unrelated = auxMenu.cloneNode(true) as HTMLElement;
-    unrelated.style.setProperty('position-anchor', '--dsh-menu-trigger-other');
-    const foreign = card.cloneNode(true) as HTMLElement;
-    // An effort ID is opaque. Even one that looks like a route must be ignored.
-    effortTrigger.value = route;
-    footerOutlet.append(foreign);
-    footerOutlet.before(card);
-    document.body.append(unrelated, auxMenu);
-    selected.focus();
-    await sleep(80);
-    const accountGlyph = glyph(modelTrigger)?.outerHTML;
-    add(
-      'auxiliary model mark precedes the intact native value and leaves effort and contributed controls alone',
-      true,
-      !!accountGlyph &&
-        modelLabel.previousElementSibling?.matches(auxMark + '[aria-hidden="true"]') === true &&
-        modelTrigger.getAttribute('aria-describedby') === modelLabel.id &&
-        text(modelLabel) === accountLabel &&
-        qa(auxMark, card).length === 1 &&
-        !q(auxMark, foreign),
-    );
-    add(
-      'only the uniquely named localized model in the matching portal receives a mark',
-      true,
-      !!accountGlyph &&
-        glyph(selected)?.outerHTML === accountGlyph &&
-        selected.firstElementChild?.matches(auxMark + '[aria-hidden="true"]') === true &&
-        qa(auxMark, auxMenu).length === 1 &&
-        !q(auxMark, unrelated) &&
-        !!q('.menu_check', selected) &&
-        document.activeElement === selected,
-    );
-    foreign.remove();
-    unrelated.remove();
-    const accountPath = ['modelIcons', config.accountProvider.id, 'deepseek-flash'];
-    form.mutate([{ op: 'set', path: accountPath, value: 'letter' }]);
-    add(
-      'an override repaints the auxiliary selection and its open option in place',
-      true,
-      !!glyph(modelTrigger)?.querySelector('text') &&
-        glyph(selected)?.outerHTML === glyph(modelTrigger)?.outerHTML &&
-        document.activeElement === selected,
-    );
-    form.mutate([{ op: 'set', path: accountPath, value: 'none' }]);
-    add('no-icon overrides remove both auxiliary marks', true, !q(auxMark, card) && !q(auxMark, auxMenu));
-    form.mutate([{ op: 'unset', path: accountPath }]);
+    let verifyPickerDisposal: (() => void) | undefined;
+    if (fixtureHost.template === 'shared') {
+      if (!sharedPicker) throw new Error('missing picker service');
+      // In 0.4, AuxiliaryModels renders the model and effort as adjacent Menu
+      // controls. Only their anchor names connect them to the portals on body.
+      const auxiliary = q<HTMLTemplateElement>('#dshml-fixture-auxiliary')?.content;
+      const card = auxiliary?.querySelector('section');
+      const auxMenu = auxiliary?.querySelector<HTMLElement>('[role="menu"]');
+      const modelTrigger = card?.querySelector('button');
+      const modelLabel = card?.querySelector('#aux-model');
+      const effortTrigger = card?.querySelector<HTMLButtonElement>('[aria-describedby="aux-effort"]');
+      const row = card?.querySelector<HTMLElement>('[class$="_auxiliaryRow"]');
+      const selected = auxMenu?.querySelector<HTMLButtonElement>('.menu_selected');
+      if (
+        !root ||
+        !footerOutlet ||
+        !card ||
+        !auxMenu ||
+        !modelTrigger ||
+        !modelLabel ||
+        !effortTrigger ||
+        !row ||
+        !selected
+      )
+        throw new Error('incomplete auxiliary model fixture');
+      const auxMark = 'span.dshml-aux-mark[data-dshml-owner="1"]';
+      const glyph = (button: Element) => q<SVGElement>(':scope > ' + auxMark + ' > svg', button);
+      const route = modelTrigger.value;
+      const accountLabel = text(modelLabel);
+      const unrelated = auxMenu.cloneNode(true) as HTMLElement;
+      unrelated.style.setProperty('position-anchor', '--dsh-menu-trigger-other');
+      const foreign = card.cloneNode(true) as HTMLElement;
+      // An effort ID is opaque. Even one that looks like a route must be ignored.
+      effortTrigger.value = route;
+      footerOutlet.append(foreign);
+      footerOutlet.before(card);
+      document.body.append(unrelated, auxMenu);
+      selected.focus();
+      await sleep(80);
+      const accountGlyph = glyph(modelTrigger)?.outerHTML;
+      add(
+        'auxiliary model mark precedes the intact native value and leaves effort and contributed controls alone',
+        true,
+        !!accountGlyph &&
+          modelLabel.previousElementSibling?.matches(auxMark + '[aria-hidden="true"]') === true &&
+          modelTrigger.getAttribute('aria-describedby') === modelLabel.id &&
+          text(modelLabel) === accountLabel &&
+          qa(auxMark, card).length === 1 &&
+          !q(auxMark, foreign),
+      );
+      add(
+        'only the uniquely named localized model in the matching portal receives a mark',
+        true,
+        !!accountGlyph &&
+          glyph(selected)?.outerHTML === accountGlyph &&
+          selected.firstElementChild?.matches(auxMark + '[aria-hidden="true"]') === true &&
+          qa(auxMark, auxMenu).length === 1 &&
+          !q(auxMark, unrelated) &&
+          !!q('.menu_check', selected) &&
+          document.activeElement === selected,
+      );
+      foreign.remove();
+      unrelated.remove();
+      const accountPath = ['modelIcons', config.accountProvider.id, 'deepseek-flash'];
+      form.mutate([{ op: 'set', path: accountPath, value: 'letter' }]);
+      add(
+        'an override repaints the auxiliary selection and its open option in place',
+        true,
+        !!glyph(modelTrigger)?.querySelector('text') &&
+          glyph(selected)?.outerHTML === glyph(modelTrigger)?.outerHTML &&
+          document.activeElement === selected,
+      );
+      form.mutate([{ op: 'set', path: accountPath, value: 'none' }]);
+      add('no-icon overrides remove both auxiliary marks', true, !q(auxMark, card) && !q(auxMark, auxMenu));
+      form.mutate([{ op: 'unset', path: accountPath }]);
 
-    const gatewayPath = ['modelIcons', 'gateway-b', 'claude'];
-    form.mutate([{ op: 'set', path: gatewayPath, value: 'letter' }]);
-    modelLabel.textContent = 'Claude · Gateway';
-    modelTrigger.value = '["gateway-a","claude"]';
-    await sleep(0);
-    const firstGateway = glyph(modelTrigger)?.outerHTML;
-    modelTrigger.value = '["gateway-b","claude"]';
-    await sleep(0);
-    add(
-      'a value-only provider switch resolves identical display names by the full route',
-      true,
-      !!firstGateway && firstGateway !== glyph(modelTrigger)?.outerHTML && !!glyph(modelTrigger)?.querySelector('text'),
-    );
-    const checkUnmarked = async (value: string): Promise<void> => {
-      modelTrigger.value = value;
+      const gatewayPath = ['modelIcons', 'gateway-b', 'claude'];
+      form.mutate([{ op: 'set', path: gatewayPath, value: 'letter' }]);
+      modelLabel.textContent = 'Claude · Gateway';
+      modelTrigger.value = '["gateway-a","claude"]';
       await sleep(0);
-      add('auxiliary choice stays undecorated for ' + value, true, !q(auxMark, card));
-    };
-    await checkUnmarked('automatic');
-    await checkUnmarked('auxiliary');
-    await checkUnmarked('primary');
-    await checkUnmarked('["broken"');
-    await checkUnmarked('["archived","claude"]');
-    form.mutate([{ op: 'unset', path: gatewayPath }]);
-    pickerCatalog = { ...pickerCatalog, value: { groups: pickerGroups.filter((group) => group.id !== 'gateway-b') } };
-    for (const listener of pickerListeners) listener();
-    await sleep(0);
-    add(
-      'catalog changes disambiguate a live menu without moving focus',
-      true,
-      qa(auxMark, auxMenu).length === 2 && document.activeElement === selected,
-    );
-    auxMenu.remove();
+      const firstGateway = glyph(modelTrigger)?.outerHTML;
+      modelTrigger.value = '["gateway-b","claude"]';
+      await sleep(0);
+      add(
+        'a value-only provider switch resolves identical display names by the full route',
+        true,
+        !!firstGateway &&
+          firstGateway !== glyph(modelTrigger)?.outerHTML &&
+          !!glyph(modelTrigger)?.querySelector('text'),
+      );
+      const checkUnmarked = async (value: string): Promise<void> => {
+        modelTrigger.value = value;
+        await sleep(0);
+        add('auxiliary choice stays undecorated for ' + value, true, !q(auxMark, card));
+      };
+      await checkUnmarked('automatic');
+      await checkUnmarked('auxiliary');
+      await checkUnmarked('primary');
+      await checkUnmarked('["broken"');
+      await checkUnmarked('["archived","claude"]');
+      form.mutate([{ op: 'unset', path: gatewayPath }]);
+      sharedPicker.removeGroup('gateway-b');
+      await sleep(0);
+      add(
+        'catalog changes disambiguate a live menu without moving focus',
+        true,
+        qa(auxMark, auxMenu).length === 2 && document.activeElement === selected,
+      );
+      auxMenu.remove();
 
-    // Built-in tasks use the Plugins item page. Bundle tasks live in a
-    // separate settings slot, outside the built-in configuration section.
-    card.remove();
-    card.dataset.pluginModels = 'true';
-    row.dataset.auxiliarySlot = 'session-title';
-    modelLabel.textContent = accountLabel;
-    modelTrigger.value = route;
-    modelTrigger.setAttribute('aria-expanded', 'false');
-    const pluginPage = document.createElement('section');
-    pluginPage.setAttribute('data-plugin-config', '');
-    const pluginSlot = document.createElement('div');
-    pluginSlot.dataset.slot = 'plugins.item';
-    const slotItem = document.createElement('div');
-    slotItem.dataset.slotItem = '';
-    slotItem.dataset.plugin = '@deepseek-ai/dsh-client-ui-settings-models';
-    slotItem.append(card);
-    pluginSlot.append(slotItem);
-    pluginPage.append(pluginSlot);
-    root.replaceWith(pluginPage);
-    await sleep(80);
-    add(
-      'Plugins task models render without an open Settings dialog',
-      true,
-      !!accountGlyph && glyph(modelTrigger)?.outerHTML === accountGlyph,
-    );
-    pluginPage.removeAttribute('data-plugin-config');
-    pluginPage.setAttribute('role', 'tabpanel');
-    pluginSlot.dataset.slot = 'plugins.bundle.settings';
-    row.dataset.auxiliarySlot = 'bundle-task';
-    modelTrigger.value = 'primary';
-    await sleep(0);
-    add('a task following the primary model drops its old mark', true, !q(auxMark, card));
-    modelTrigger.value = route;
-    await sleep(0);
-    add(
-      'bundle settings resolve the task model on an in-place value change',
-      true,
-      !!accountGlyph && glyph(modelTrigger)?.outerHTML === accountGlyph,
-    );
-    pluginPage.before(root);
-    await sleep(80);
+      // Built-in tasks use the Plugins item page. Bundle tasks live in a
+      // separate settings slot, outside the built-in configuration section.
+      card.remove();
+      card.dataset.pluginModels = 'true';
+      row.dataset.auxiliarySlot = 'session-title';
+      modelLabel.textContent = accountLabel;
+      modelTrigger.value = route;
+      modelTrigger.setAttribute('aria-expanded', 'false');
+      const pluginPage = document.createElement('section');
+      pluginPage.setAttribute('data-plugin-config', '');
+      const pluginSlot = document.createElement('div');
+      pluginSlot.dataset.slot = 'plugins.item';
+      const slotItem = document.createElement('div');
+      slotItem.dataset.slotItem = '';
+      slotItem.dataset.plugin = '@deepseek-ai/dsh-client-ui-settings-models';
+      slotItem.append(card);
+      pluginSlot.append(slotItem);
+      pluginPage.append(pluginSlot);
+      root.replaceWith(pluginPage);
+      await sleep(80);
+      add(
+        'Plugins task models render without an open Settings dialog',
+        true,
+        !!accountGlyph && glyph(modelTrigger)?.outerHTML === accountGlyph,
+      );
+      pluginPage.removeAttribute('data-plugin-config');
+      pluginPage.setAttribute('role', 'tabpanel');
+      pluginSlot.dataset.slot = 'plugins.bundle.settings';
+      row.dataset.auxiliarySlot = 'bundle-task';
+      modelTrigger.value = 'primary';
+      await sleep(0);
+      add('a task following the primary model drops its old mark', true, !q(auxMark, card));
+      modelTrigger.value = route;
+      await sleep(0);
+      add(
+        'bundle settings resolve the task model on an in-place value change',
+        true,
+        !!accountGlyph && glyph(modelTrigger)?.outerHTML === accountGlyph,
+      );
+      pluginPage.before(root);
+      await sleep(80);
+      verifyPickerDisposal = () => {
+        add(
+          'dispose clears auxiliary marks and the shared catalog subscription',
+          true,
+          !q(auxMark, pluginPage) && modelTrigger.firstElementChild === modelLabel && sharedPicker.listeners.size === 0,
+        );
+        pluginPage.remove();
+      };
+    }
 
     add('no uncaught page errors during decoration', true, pageErrors.length === 0, JSON.stringify(pageErrors));
 
@@ -6026,7 +6034,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       owners: qa('[data-dshml-owner="1"]', root || document).length,
       styleTags: qa('style[data-plugin="dsh-model-logos"]').length,
     };
-    for (const dispose of H.cleanups.slice().reverse()) {
+    for (const dispose of H.cleanups.toReversed()) {
       try {
         dispose();
       } catch (error) {
@@ -6035,12 +6043,7 @@ async function browserDriver(config: DriverConfig): Promise<void> {
     }
     renderNavIcons();
     await sleep(300);
-    add(
-      'dispose clears auxiliary marks and the shared catalog subscription',
-      true,
-      !q(auxMark, pluginPage) && modelTrigger.firstElementChild === modelLabel && pickerListeners.size === 0,
-    );
-    pluginPage.remove();
+    verifyPickerDisposal?.();
 
     const markerCount = qa('[data-dshml-vendor]', root || document).length;
     const rowMarkerCount = qa('[data-dshml-model-row]', root || document).length;
@@ -6140,7 +6143,10 @@ async function browserDriver(config: DriverConfig): Promise<void> {
       clone.remove();
     }
 
-    add('no errors thrown while disposing', true, H.errors.length === 0, JSON.stringify(H.errors));
+    add('no errors thrown while disposing', true, H.errors.length === 0 && pageErrors.length === 0, [
+      ...H.errors,
+      ...pageErrors,
+    ]);
 
     const result: VerifyResult = {
       ok: assertions.every((assertion) => !assertion.required || assertion.ok),
@@ -6175,11 +6181,10 @@ async function browserDriver(config: DriverConfig): Promise<void> {
 /* -------------------------------------------------------------------------- */
 
 /** Serialize the in-page driver with its config (a screenshot run can inject its own GIF). */
-function driverSource(config: DriverConfig = DRIVER_CONFIG): string {
-  return '(' + browserDriver.toString() + ')(' + JSON.stringify(config) + ');';
+function driverSource(host: DomHost, config: DriverConfig = DRIVER_CONFIG): string {
+  const driver = hostMarkup(browserDriver.toString(), host);
+  return `(${driver})(${JSON.stringify(config)}, ${JSON.stringify(host)}, ${createDirectoryFixture.toString()});`;
 }
-
-const DRIVER_SOURCE = driverSource();
 
 /** True for any non-null object (arrays included). */
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -6224,7 +6229,7 @@ function readRequired(path: string, label: string): string {
 }
 
 /** Insert the harness scripts before `</body>`; CSS/markup live in the fixture itself. */
-function buildHarness(fixtureHtml: string, clientJs: string, headExtra: string, driver = DRIVER_SOURCE): string {
+function buildHarness(fixtureHtml: string, clientJs: string, headExtra: string, driver: string): string {
   const react = readRequired(REACT_UMD, 'React development UMD');
   const reactDom = readRequired(REACT_DOM_UMD, 'ReactDOM development UMD');
   const loaderStub = `// tsx compiles this script with esbuild's keepNames transform, so the serialized
@@ -6823,9 +6828,16 @@ function printAssertions(result: VerifyResult): number {
   return failed;
 }
 
-async function main(): Promise<void> {
-  const fixtureHtml = readRequired(FIXTURE, 'settings fixture');
-  const clientJs = readRequired(CLIENT, 'generated client bundle');
+async function runHost(host: DomHost, clientJs: string, multiple: boolean): Promise<void> {
+  const fixtureHtml = readFixture(host);
+  const output = (flag: string): string | null => {
+    const path = valueAfter(flag);
+    if (!multiple || path === null) return path;
+    const extension = extname(path);
+    return join(dirname(path), basename(path, extension) + '-' + host.version + extension);
+  };
+  const jsonPath = output('--json');
+  const keptHarnessPath = output('--harness');
 
   const buildMarkers: Record<string, boolean> = {
     'settings decorator (data-dshml-vendor)': clientJs.indexOf('dshml-vendor') >= 0,
@@ -6980,9 +6992,7 @@ async function main(): Promise<void> {
         if (customZoom !== undefined) driverConfig.customZoom = customZoom;
         if (customFocus !== undefined) driverConfig.customFocus = customFocus;
       }
-      const driver =
-        motionSample !== null || motionPause || customImage !== null ? driverSource(driverConfig) : DRIVER_SOURCE;
-      const harness = buildHarness(fixtureHtml, clientJs, extraStyle, driver);
+      const harness = buildHarness(fixtureHtml, clientJs, extraStyle, driverSource(host, driverConfig));
       const harnessPath = join(tmpDir, 'settings-models-screenshot.html');
       writeFileSync(harnessPath, harness);
       const url = pathToFileURL(harnessPath).href + query;
@@ -7067,7 +7077,7 @@ async function main(): Promise<void> {
       return;
     }
 
-    const harness = buildHarness(fixtureHtml, clientJs, extraStyle);
+    const harness = buildHarness(fixtureHtml, clientJs, extraStyle, driverSource(host));
     const harnessPath = join(tmpDir, 'settings-models-verify.html');
     writeFileSync(harnessPath, harness);
     const url = pathToFileURL(harnessPath).href + '?mode=verify';
@@ -7085,41 +7095,38 @@ async function main(): Promise<void> {
       console.log('note: the CDP reader carried no result block; retrying with a DOM dump');
       const run = runEdge(
         edge,
-        [...edgeArgsBase, `--user-data-dir=${profileDir}`, '--virtual-time-budget=30000', '--dump-dom', url],
+        [...edgeArgsBase, `--user-data-dir=${profileDir}`, '--virtual-time-budget=95000', '--dump-dom', url],
         150000,
       );
       result = parseResult(run.stdout);
       if (result === null) {
         console.error('error: the harness page produced no result block.');
         if (run.stderr) console.error(run.stderr.slice(0, 4000));
-        const dumpPath = join(tmpDir, 'dump.html');
+        const dumpPath = join(ROOT, '.preview', 'dump-' + host.version + '.html');
+        mkdirSync(dirname(dumpPath), { recursive: true });
         writeFileSync(dumpPath, run.stdout || '');
         console.error('kept dumped DOM: ' + dumpPath + ' (' + (run.stdout || '').length + ' bytes)');
       }
     }
-    if (result === null || result.mode !== 'verify') {
-      console.error('error: the harness page produced no verify result block.');
-      if (keptHarnessPath) writeFileSync(resolve(ROOT, keptHarnessPath), harness);
-      process.exit(1);
-    }
-    if (jsonPath) {
-      const target = resolve(ROOT, jsonPath);
-      mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(target, JSON.stringify(result, null, 2));
-      console.log('result: ' + target);
-    }
-    const failed = printAssertions(result);
     if (keptHarnessPath) {
       const target = resolve(ROOT, keptHarnessPath);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, harness);
       console.log('harness: ' + target);
     }
-    if (failed > 0) {
-      const failedHarness = join(tmpDir, 'settings-models-verify.html');
-      console.log('harness: ' + failedHarness);
-      process.exit(1);
+    if (result === null || result.mode !== 'verify') {
+      console.error('error: the harness page produced no verify result block.');
+      throw new Error('No DOM result for DSH ' + host.version);
     }
+    if (jsonPath) {
+      const target = resolve(ROOT, jsonPath);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, JSON.stringify({ dshVersion: host.version, ...result }, null, 2));
+      console.log('result: ' + target);
+    }
+    const failed = printAssertions(result);
+    if (failed > 0) throw new Error(failed + ' failed DOM assertions for DSH ' + host.version);
+    if (result.ok !== true || result.assertions.length === 0) throw new Error('Incomplete DOM verification');
   } finally {
     // The user-data-dir can be held briefly by a just-exited browser; cleanup is
     // best-effort and must never mask the run's result.
@@ -7127,6 +7134,22 @@ async function main(): Promise<void> {
       rmSync(tmpDir, { recursive: true, force: true, maxRetries: 3 });
     } catch {
       /* Windows may still hold the profile lock; the OS temp cleaner handles it. */
+    }
+  }
+}
+
+async function main(): Promise<void> {
+  const version = hasFlag('--dsh-version') ? (valueAfter('--dsh-version') ?? '') : null;
+  const hosts = selectHosts(version, screenshotPath !== null);
+  const clientJs = readRequired(CLIENT, 'generated client bundle');
+  // Run serially so focus checks and motion timing have the browser to themselves.
+  for (const host of hosts) {
+    console.log('DSH ' + host.version + ' (' + host.template + ')');
+    try {
+      await runHost(host, clientJs, hosts.length > 1);
+    } catch (error) {
+      console.error('DSH ' + host.version + ': ' + readableError(error));
+      process.exitCode = 1;
     }
   }
 }

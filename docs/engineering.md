@@ -46,9 +46,29 @@ pnpm run release      # interactive release: gates, commit, push, tag, publish, 
 pnpm publish         # prepublishOnly runs verify, then packs the prebuilt artifacts
 ```
 
-`verify:dom` needs the Windows Edge binary and reads two fixtures through
-`node_modules`; a checkout hosted inside WSL can be driven from the Windows side
-without reinstalling anything:
+`pnpm run verify:dom` reads the generated client once and runs every version in
+[`test/fixtures/hosts.json`](../test/fixtures/hosts.json) in a fresh Edge profile.
+CI uses its keys for independent Windows jobs. To reproduce one, run
+`pnpm run verify:dom --require-build --dsh-version 0.4.0-alpha.1`. Unknown
+versions fail. Multi-host runs suffix `--json` and `--harness` filenames with
+the DSH version. Screenshots use the last listed host unless selected explicitly.
+
+The Settings shell, provider editor and add panel are shared. The two 0.3
+tags have the same relevant markup in ModelSelect and Settings. They use
+`session.html` and a per-session directory service. The 0.4 prerelease uses
+`shared.html`, a wrapped compact icon, Team slots, auxiliary menus and a
+subscribable picker catalog. The fixture harness varies CSS Modules prefixes
+using samples from the original capture and the packaged or built hosts.
+`scripts/dom-fixtures.ts` applies those prefixes only to fixture and test code.
+
+For a new host, compare the tagged component and service sources, add the
+version to the manifest and pin the expected contract in
+`test/dom-fixtures.test.ts`. Share a template only when the contract matches.
+Check the new sample against a real GUI before widening `engines.dsh`.
+`verify:live` checks the served artifact. The matrix drives simulated pages.
+
+Edge needs the React UMD builds from `node_modules`. A checkout hosted inside
+WSL can be driven from the Windows side without reinstalling anything.
 
 ```bash
 # Windows shell, repo reachable as \\wsl.localhost\<distro>\…\dsh-model-logos
