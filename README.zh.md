@@ -137,6 +137,7 @@ pnpm run build        # 修改 src/** 后重新生成 client.js + index.js
 pnpm run verify       # 完整门禁：类型检查、lint、格式化、测试、图标/排序校验、构建、产物一致性
 pnpm run verify:dom   # 用同一份构建产物在无头 Edge 中逐个验证 DSH 版本夹具
 pnpm run verify:dom --dsh-version 0.3.0-rc.1  # 单独复现一个 CI 任务
+pnpm run verify:host ../deepseek-harness/apps/cli  # 可选，用已构建的 DSH CLI 在隔离环境验证真实界面
 pnpm run preview      # 生成完整图集到 .preview/，同时更新 README 的精简示例图
 pnpm run logo:check   # 校验入库图标与固定版本官方矢量一致
 pnpm run rank:check   # 校验选择器顺序与提交的热度快照一致

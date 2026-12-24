@@ -16,6 +16,7 @@ module graph, a real bundler, a linter/formatter pair and a test runner.
 | Script runner       | tsx (Node ESM + TS without a build step)                                                          | `pnpm run build`, `verify:*`, `preview` |
 | Unit/bundle tests   | Vitest (node environment)                                                                         | `vitest.config.ts`, `test/**/*.test.ts` |
 | DOM verification    | headless Edge driver script                                                                       | `scripts/verify-dom.ts`                 |
+| Host smoke          | playwright-core using local Edge and a built DSH CLI                                              | `scripts/verify-host.ts`                |
 | Lint                | oxlint                                                                                            | `.oxlintrc.json`                        |
 | Format              | oxfmt (Prettier-compatible options)                                                               | `.oxfmtrc.json`, `.editorconfig`        |
 | Commit gate         | simple-git-hooks + lint-staged                                                                    | `package.json`                          |
@@ -39,6 +40,7 @@ pnpm run rank         # refresh the visibility snapshot (network; optional proxy
 pnpm run rank:check   # offline: recompute the snapshot and compare the ranks
 pnpm run verify:dom   # headless-Edge DOM fixture harness (needs Edge)
 pnpm run verify:live  # assert the running GUI serves this exact client.js
+pnpm run verify:host ../deepseek-harness/apps/cli  # smoke a built DSH CLI in a temporary profile
 pnpm run verify:motion-perf  # manual CDP probe: motion-studio drag encodes / long tasks (needs Edge)
 pnpm run verify       # typecheck + lint + fmt:check + test + logo:check + rank:check + build + check
 pnpm run release:dry-run  # rehearse a release: state + credentials + pack, publishes nothing
@@ -66,6 +68,22 @@ version to the manifest and pin the expected contract in
 `test/dom-fixtures.test.ts`. Share a template only when the contract matches.
 Check the new sample against a real GUI before widening `engines.dsh`.
 `verify:live` checks the served artifact. The matrix drives simulated pages.
+
+For a real GUI smoke, run `pnpm run build` and then
+`pnpm run verify:host ../deepseek-harness/apps/cli` for a built sibling checkout,
+or supply the path to the installed `@deepseek-ai/dsh` package containing
+`lib/bin.js`. Its package version must have a fixture entry. The smoke uses
+`playwright-core` and the installed Edge browser. Set `EDGE` to a Chromium
+executable to use another installation. It needs no browser download.
+
+The smoke starts a loopback server on a dynamically allocated port in a
+temporary home. It links the local plugin and sets up a test provider with
+two models. It checks the client bytes in the browser, changes the composer
+selection, opens the model editor and changes the add-provider selection.
+On the shared catalog host it also selects and clears a default auxiliary
+model and selects a task model in Plugins. It closes the browser and server
+and deletes the temporary profile. The default CI gates use local fixtures
+so contributors can run them without installing the DSH CLI.
 
 Edge needs the React UMD builds from `node_modules`. A checkout hosted inside
 WSL can be driven from the Windows side without reinstalling anything.

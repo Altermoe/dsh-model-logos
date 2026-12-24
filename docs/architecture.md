@@ -724,6 +724,9 @@ model names. A policy choice such as Automatic has no resolved model.
   with its own composer markup and directory capabilities. All hosts run the
   provider, model, combobox, override and cleanup checks. Shared-catalog
   hosts also exercise the auxiliary controls, Team mode and portal cleanup.
+- `pnpm run verify:host <dsh-package>` launches the actual CLI in a disposable
+  profile. Run it for each affected DSH build to check the assumptions in
+  the fixtures against the real Settings, composer and plugin task UIs.
 - Gates: `pnpm run verify` (typecheck + lint + fmt:check + test + check),
   `pnpm run verify:dom`, `pnpm run preview`, `pnpm run verify:live`.
 - Drag-performance probe (`pnpm run verify:motion-perf`): replays one synthesized

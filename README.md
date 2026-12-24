@@ -311,6 +311,7 @@ pnpm run build        # regenerate client.js + index.js after editing src/**
 pnpm run verify       # full gate: types, lint, format, tests, artwork/rank checks, build, artifact check
 pnpm run verify:dom   # drive the built client against every DSH fixture in headless Edge
 pnpm run verify:dom --dsh-version 0.3.0-rc.1  # reproduce one CI job
+pnpm run verify:host ../deepseek-harness/apps/cli  # optional smoke with a built DSH CLI
 pnpm run preview      # generate the full design sheet in .preview/ and refresh the compact README image
 pnpm run logo:check   # prove the checked-in marks match the pinned official vectors
 pnpm run rank:check   # prove the picker order matches the committed ranking snapshot
