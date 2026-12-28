@@ -890,3 +890,11 @@ that recorded them, not from the current build.
   auxiliary model and plugin task menus in an isolated DSH `0.4.0-alpha.1` profile.
   `pnpm run preview` regenerated both sheets and reproduced the tracked
   appearance preview.
+- **The 0.11.1 release run.** `pnpm run verify` passed 242 tests across 17
+  files, checked all 111 icons and their rankings, rebuilt both entry points
+  and verified artifact freshness. `pnpm run verify:dom` passed 966 assertions
+  in headless Edge, with 231 each on `0.3.0-rc.1` and `0.3.0-rc.5` and 252 each
+  on `0.4.0-alpha.1` and `0.4.0-rc.1`. `pnpm run verify:live` confirmed the
+  running Web GUI served the release build. `pnpm run verify:host` checked
+  the compact and expanded composer, Settings and plugin task menus in an
+  isolated DSH `0.4.0-rc.1` profile.

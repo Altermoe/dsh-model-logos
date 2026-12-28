@@ -351,6 +351,11 @@ per `provider + model` override picker persisted in the DSH settings document.
   and the task menus in Plugins. The compact composer keeps the Team icon.
   Users can assign Basalt to a local provider while keeping each model's own icon.
   Qwen, Kimi and MiniMax have updated brand colors.
+- **v0.11.1** (2026-12-28) — [npm](https://www.npmjs.com/package/dsh-model-logos/v/0.11.1)
+  and [GitHub](https://github.com/Altermoe/dsh-model-logos/releases/tag/v0.11.1).
+  DSH `0.4.0-rc.1` can now load the plugin. The supported range is
+  `>=0.3.0-rc.1 <0.5.0-0`, including the 0.4 prereleases. The model icons
+  and user settings are unchanged.
 
 ## 9. Updating the listed copy
 
