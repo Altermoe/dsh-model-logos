@@ -148,10 +148,10 @@ Recommendation: leave it in `dependencies` unless a clean-profile test proves th
 it. The peer-declaration item is "recommended" and not CI-checked; installability comes first.
 
 **DSH compatibility.** The host and dshmarket read the top-level `engines.dsh` range
-`>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-alpha.1` from `package.json`. The 0.3.x line
+`>=0.3.0-rc.1 <0.5.0-0` from `package.json`. The 0.3.x line
 provides the Models settings markup, catalog badges and `remote.models.catalog()`
-API. The additional exact version covers the auxiliary selectors and Team
-indicator verified against the 0.4.0-alpha.1 UI.
+API. DSH 0.4.x adds auxiliary selectors and a Team indicator. The Edge
+matrix covers both `0.4.0-alpha.1` and `0.4.0-rc.1`.
 
 dshmarket reads the requirement from the npm `latest` manifest (the catalog entry's `npm`
 name), so the updated declaration reaches the Discover card and the install preflight

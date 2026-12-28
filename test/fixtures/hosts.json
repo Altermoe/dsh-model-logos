@@ -1,5 +1,6 @@
 {
-  "0.3.0-rc.1": { "template": "session", "modelsClassPrefix": "jrmgQW" },
-  "0.3.0-rc.5": { "template": "session", "modelsClassPrefix": "zGbnIq" },
-  "0.4.0-alpha.1": { "template": "shared", "modelsClassPrefix": "QdwASG" }
+  "0.3.0-rc.1": { "template": "session", "modelsClassPrefix": "jrmgQW", "scopedModelSlot": false },
+  "0.3.0-rc.5": { "template": "session", "modelsClassPrefix": "zGbnIq", "scopedModelSlot": false },
+  "0.4.0-alpha.1": { "template": "shared", "modelsClassPrefix": "QdwASG", "scopedModelSlot": false },
+  "0.4.0-rc.1": { "template": "shared", "modelsClassPrefix": "QdwASG", "scopedModelSlot": true }
 }

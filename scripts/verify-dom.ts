@@ -5655,7 +5655,7 @@ async function browserDriver(
       probeStyle.id = 'dshml-composer-probe-style';
       probeStyle.textContent = `
         #dshml-composer-probe { position: fixed; left: -10000px; top: 0; width: 420px; font-family: var(--dsw-font-family); }
-        #dshml-composer-probe[data-model-compact] {
+        #dshml-composer-probe[data-model-compact]${fixtureHost.scopedModelSlot ? ' .dshml-composer-model' : ''} {
           --dsh-composer-model-text-display: none;
           --dsh-composer-model-icon-display: block;
         }
@@ -5676,7 +5676,14 @@ async function browserDriver(
       probe.id = 'dshml-composer-probe';
       const composer = q<HTMLTemplateElement>('#dshml-fixture-composer');
       if (!composer) throw new Error('missing composer template');
-      probe.append(composer.content.cloneNode(true));
+      // Newer InputBar versions scope the compact variables to the model slot.
+      let modelSlot = probe;
+      if (fixtureHost.scopedModelSlot) {
+        modelSlot = probe.appendChild(document.createElement('div'));
+        modelSlot.className = 'dshml-composer-model';
+        modelSlot.style.display = 'contents';
+      }
+      modelSlot.append(composer.content.cloneNode(true));
       const trigger = q('button', probe);
       const stockIcon = q<SVGElement>('svg.dshml-composer-stock-icon, .dshml-composer-stock-icon > svg', probe);
       const label = q('.dshml-composer-label', probe);

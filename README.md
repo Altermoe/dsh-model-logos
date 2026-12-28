@@ -70,7 +70,7 @@ The verification harness renders these examples from the shipped page markup.
   the dialog's first paint — the decorator runs from the DOM observer's callback,
   ahead of layout, not from a timer — so reopening Settings never shows an un-seated
   row that then jumps sideways.
-- **Auxiliary models in DSH 0.4.0-alpha.1** — the default selector in Settings
+- **Auxiliary models in DSH 0.4.x** — the default selector in Settings
   and the task selectors in Plugins show the selected model's icon. Their menus
   show icons for uniquely identifiable models. Automatic and inherited choices
   keep their original labels, as do the reasoning levels.
@@ -245,8 +245,9 @@ approval is needed:
 dsh plugin --profile web add dsh-model-logos
 ```
 
-This checkout supports **DSH 0.3.x from 0.3.0-rc.1** and **0.4.0-alpha.1**.
-DSH checks the installed package's `engines.dsh` range before loading it.
+This checkout supports **DSH 0.3.x from 0.3.0-rc.1** and **0.4.x**,
+including `0.4.0-alpha.1` and `0.4.0-rc.1`. DSH checks the installed package's
+`engines.dsh` range (`>=0.3.0-rc.1 <0.5.0-0`) before loading it.
 
 Alternatively, add the public repository directly. A source install builds the
 plugin on your machine — the tracked `prepare` script runs `pnpm run build` — so

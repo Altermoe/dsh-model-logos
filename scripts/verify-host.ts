@@ -118,9 +118,10 @@ async function checkMark(locator: Locator, expected: string): Promise<void> {
 
 async function probe(browser: Browser, url: string, host: DomHost): Promise<void> {
   const origin = new URL(url).origin;
+  const viewport = { width: 1440, height: 950 };
   const context = await browser.newContext({
     locale: 'en-US',
-    viewport: { width: 1440, height: 950 },
+    viewport,
     serviceWorkers: 'block',
   });
   await context.route('**/*', (route) =>
@@ -162,10 +163,22 @@ async function probe(browser: Browser, url: string, host: DomHost): Promise<void
   assert(claudeMark !== geminiMark, 'Expected distinct model artwork');
   const changeToGemini = (await claude.getAttribute('aria-checked')) === 'true';
   await (changeToGemini ? gemini : claude).click();
-  await checkMark(
-    composer.locator('.dshml-trigger > .dshml-mark[title=' + (changeToGemini ? 'Gemini' : 'Claude') + '] > svg'),
-    changeToGemini ? geminiMark : claudeMark,
+  const mark = composer.locator(
+    '.dshml-trigger > .dshml-mark[title=' + (changeToGemini ? 'Gemini' : 'Claude') + '] > svg',
   );
+  const expected = changeToGemini ? geminiMark : claudeMark;
+  await checkMark(mark, expected);
+
+  // Let InputBar measure the row and switch its own compact variables.
+  const label = composer.locator('.dshml-text');
+  await visible(label);
+  await page.setViewportSize({ ...viewport, width: 280 });
+  await checkMark(page.locator('[data-model-compact]').locator(mark), expected);
+  assert.equal((await mark.boundingBox())?.width, 16);
+  assert(await label.isHidden());
+  await page.setViewportSize(viewport);
+  await visible(label);
+  assert.equal((await mark.boundingBox())?.width, 20);
 
   await button('Account menu').click();
   await page.getByRole('menuitem', { name: 'Settings', exact: true }).click();

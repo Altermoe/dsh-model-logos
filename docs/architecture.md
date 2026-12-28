@@ -698,7 +698,7 @@ model names. A policy choice such as Automatic has no resolved model.
    { bubbles: true })`; the displayed face also re-syncs on `change` and on
    mutations. Keyboard: Enter/Space/ArrowDown open, arrows move the active item,
    Enter picks, Escape closes.
-5. **Auxiliary selectors in DSH 0.4.0-alpha.1.** The default lives in a direct
+5. **Auxiliary selectors in DSH 0.4.x.** The default lives in a direct
    `section.auxiliary` child of Models. Task overrides live in
    `section[data-plugin-models]` contributed by the Models plugin to
    `plugins.item` or `plugins.bundle.settings`. The model button in each

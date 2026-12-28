@@ -6,11 +6,12 @@ export interface DomHost {
   version: string;
   template: 'session' | 'shared';
   modelsClassPrefix: string;
+  scopedModelSlot: boolean;
 }
 
-const profiles: DomHost[] = Object.entries(hosts).map(([version, { template, modelsClassPrefix }]) => {
+const profiles: DomHost[] = Object.entries(hosts).map(([version, { template, modelsClassPrefix, scopedModelSlot }]) => {
   if (template !== 'session' && template !== 'shared') throw new Error('Unknown DOM template for DSH ' + version);
-  return { version, template, modelsClassPrefix };
+  return { version, template, modelsClassPrefix, scopedModelSlot };
 });
 
 export function selectHosts(version: string | null, screenshot: boolean): DomHost[] {

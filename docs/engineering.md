@@ -9,7 +9,7 @@ module graph, a real bundler, a linter/formatter pair and a test runner.
 | Concern             | Tool                                                                                              | Where                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Runtime             | Node.js ≥ 24.22.2 (the Brotli decoder fix landed in 24.22.1, so older 24.x is not acceptable)     | `package.json` (`engines`)              |
-| DSH host            | 0.3.x from `0.3.0-rc.1` and the exact prerelease `0.4.0-alpha.1`                                  | `package.json` (`engines.dsh`)          |
+| DSH host            | `>=0.3.0-rc.1 <0.5.0-0`                                                                           | `package.json` (`engines.dsh`)          |
 | Language            | TypeScript 7 (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`) | `tsconfig.json`                         |
 | Package manager     | pnpm 12 (pinned by `packageManager`; lockfile committed)                                          | `package.json`, `pnpm-workspace.yaml`   |
 | Bundle + host build | esbuild (programmatic API)                                                                        | `scripts/build.ts`                      |
@@ -51,15 +51,18 @@ pnpm publish         # prepublishOnly runs verify, then packs the prebuilt artif
 `pnpm run verify:dom` reads the generated client once and runs every version in
 [`test/fixtures/hosts.json`](../test/fixtures/hosts.json) in a fresh Edge profile.
 CI uses its keys for independent Windows jobs. To reproduce one, run
-`pnpm run verify:dom --require-build --dsh-version 0.4.0-alpha.1`. Unknown
+`pnpm run verify:dom --require-build --dsh-version 0.4.0-rc.1`. Unknown
 versions fail. Multi-host runs suffix `--json` and `--harness` filenames with
 the DSH version. Screenshots use the last listed host unless selected explicitly.
 
 The Settings shell, provider editor and add panel are shared. The two 0.3
 tags have the same relevant markup in ModelSelect and Settings. They use
-`session.html` and a per-session directory service. The 0.4 prerelease uses
+`session.html` and a per-session directory service. Both 0.4 samples use
 `shared.html`, a wrapped compact icon, Team slots, auxiliary menus and a
-subscribable picker catalog. The fixture harness varies CSS Modules prefixes
+subscribable picker catalog. In `0.4.0-alpha.1`, the composer row sets the
+compact display variables. In `0.4.0-rc.1`, InputBar scopes them to a
+`display: contents` wrapper around the model slot. The `scopedModelSlot`
+fixture flag reproduces that change. The harness varies CSS Modules prefixes
 using samples from the original capture and the packaged or built hosts.
 `scripts/dom-fixtures.ts` applies those prefixes only to fixture and test code.
 
@@ -67,6 +70,8 @@ For a new host, compare the tagged component and service sources, add the
 version to the manifest and pin the expected contract in
 `test/dom-fixtures.test.ts`. Share a template only when the contract matches.
 Check the new sample against a real GUI before widening `engines.dsh`.
+DSH evaluates ranges with `includePrerelease: true`, so `<0.5.0-0` excludes
+even the first 0.5 prerelease.
 `verify:live` checks the served artifact. The matrix drives simulated pages.
 
 For a real GUI smoke, run `pnpm run build` and then
@@ -79,7 +84,8 @@ executable to use another installation. It needs no browser download.
 The smoke starts a loopback server on a dynamically allocated port in a
 temporary home. It links the local plugin and sets up a test provider with
 two models. It checks the client bytes in the browser, changes the composer
-selection, opens the model editor and changes the add-provider selection.
+selection, verifies the mark in compact and expanded layouts, opens the
+model editor and changes the add-provider selection.
 On the shared catalog host it also selects and clears a default auxiliary
 model and selects a task model in Plugins. It closes the browser and server
 and deletes the temporary profile. The default CI gates use local fixtures
